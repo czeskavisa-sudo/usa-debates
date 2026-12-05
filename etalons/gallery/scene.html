@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/fonts/fonts.css">
+<link rel="stylesheet" href="../../kit/style.css">
+<script src="../../kit/vendor/gsap.min.js"></script>
+</head>
+<body>
+<!-- @@META:BEGIN -->
+<div id="root" data-title="kit gallery" data-start="0" data-duration="6"></div>
+<!-- @@META:END -->
+<script src="../../kit/engine.js"></script>
+<script src="../../kit/draw.js"></script>
+<script src="../../kit/fx.js"></script>
+<script src="../../kit/sound.js"></script>
+<script>
+/* ГАЛЕРЕЯ KIT — каталог у картинках усіх обʼєктів draw.js і прийомів fx.js. Сторінки стоять у світі одна під одною,
+   ?page=N наводить камеру на сторінку N. Знімок: npm run shoot -- "etalons/gallery/scene.html?page=N&t=4" etalons/gallery/page-N.jpg 1920 1080
+   Без ?page будуються всі сторінки (так ?check перевіряє весь kit). */
+
+/* @@BUILD:BEGIN */
+const bgFar = $('bgFar'), mid = $('mid');
+const Q = new URLSearchParams(location.search), PAGE = +Q.get('page') || 1, ALL = Q.has('check');
+const PAGES = ['NATURE & GROUND', 'BUILDINGS & FORTIFICATIONS', 'PEOPLE & ANIMALS', 'VEHICLES, ARTILLERY & CAMP',
+  'ARMS, FLAGS, MAPS & DOCUMENTS', 'FX — RETENTION COMPONENTS', 'FX — STAT PANEL & GENRE SHIFT',
+  'AIRCRAFT & AIRFIELD (KIT 1.1.0)', 'MODERN PEOPLE & PROPS (KIT 1.1.0)'];
+// сторінки 1–7 — стовпчик; 8+ — другий стовпчик праворуч (далеко вниз не можна: парення світу #float зносить далекі сторінки вбік)
+const PX = i => Math.floor(i / 7) * 2000, PY = i => (i % 7) * 1080;
+F(bgFar, rectD(-900, -700, 5900, 1080 * 7 + 1400), 'var(--paper)');
+const pages = PAGES.map((t, i) => {
+  const g = el(mid, 'g', { transform: `translate(${PX(i)} ${PY(i)})` });
+  TX(g, 960, 62, `KIT GALLERY  ·  ${i + 1}/${PAGES.length}  ·  ${t}`, 38, { ls: 2 });
+  return g;
+});
+// плитка: обʼєкт малюється двічі — спершу для мірки (getBBox), потім у масштабі s, що вписує його в плитку
+const TW = 360, TH = 226;
+function tile(pi, n, label, draw, drop) {
+  const col = n % 5, row = Math.floor(n / 5), x0 = 36 + col * (TW + 12), y0 = 96 + row * (TH + 12), pg = pages[pi];
+  P(pg, rrectD(x0, y0, TW, TH, 12), 'var(--white)', 'd');
+  TX(pg, x0 + TW / 2, y0 + TH - 12, label, 19, { font: 'Golos Text', weight: 500, fill: 'var(--hXD)' });
+  const tmp = el(pg, 'g'); draw(tmp, 1); const bb = tmp.getBBox();
+  if (drop) tmp.remove(); else tmp.setAttribute('visibility', 'hidden');   // не видаляти там, де є buildWord: він перекладає літери після шрифтів; drop — для сторінок без buildWord (легший файл)
+  const aw = TW - 36, ah = TH - 58, k = Math.min(aw / Math.max(bb.width, 1), ah / Math.max(bb.height, 1), 2.4);
+  const cx = x0 + TW / 2, cy = y0 + 14 + ah / 2;
+  draw(el(pg, 'g', { transform: `translate(${cx - (bb.x + bb.width / 2) * k} ${cy - (bb.y + bb.height / 2) * k})` }), k);
+}
+// для функцій без параметра s: група з масштабом і тією ж товщиною лінії, що й у кадрі
+const S = (g, s, lw = 3) => el(g, 'g', { transform: `scale(${s})` }, `--lw:${(lw / s).toFixed(3)}px`);
+const add = (pi, list, drop) => list.forEach(([label, draw], i) => tile(pi, i, label, draw, drop));
+
+add(0, [
+  ['sun', (g, s) => sun(S(g, s), 0, 0, 54)],
+  ['cloud', (g, s) => cloud(S(g, s), 0, 0, 1.2)],
+  ['hillBand', (g, s) => hillBand(S(g, s), 1000, 150, 260, 'var(--hill)', 0, 1040)],
+  ['palm', (g, s) => palm(g, 0, 0, s)],
+  ['palm · dead', (g, s) => palm(g, 0, 0, s, { dead: true, trunk: 'var(--hXD)', frond: 'var(--hD)' })],
+  ['tree', (g, s) => tree(S(g, s), 0, 0, 1)],
+  ['tree · burnt', (g, s) => tree(S(g, s), 0, 0, 1, false, true)],
+  ['grass', (g, s) => { const q = S(g, s); for (let i = 0; i < 5; i++) grass(q, i * 22, 0, 1.2); }],
+  ['bush', (g, s) => bush(g, 0, 0, s)],
+  ['reeds', (g, s) => reeds(g, 0, 0, s)],
+  ['fgClump', (g, s) => fgClump(g, 0, 0, s)],
+  ['fgClump · mud', (g, s) => fgClump(g, 0, 0, s, { mud: true })],
+  ['smoke', (g, s) => smoke(S(g, s), 0, 0, 300, 1)],
+  ['smokeCol', (g, s) => smokeCol(g, 0, 0, s)],
+  ['river · street · rails (00a layout)', (g, s) => { const q = S(g, s); river(q); street(q); rails(q); }],
+]);
+add(1, [
+  ['wing', (g, s) => wing(S(g, s), { x: 0, y: 0, w: 300, roofH: 70, windows: 2, balc: true, clockAt: 150, arch: 111 })],
+  ['wing · dmg', (g, s) => wing(S(g, s), { x: 0, y: 0, w: 300, roofH: 70, windows: 2, balc: true, clockAt: 150, arch: 111 }, true)],
+  ['wing · church', (g, s) => wing(S(g, s), { x: 0, y: 0, w: 300, roofH: 110, windows: 2, balc: false, arch: 111, church: true })],
+  ['wing · awning, double door', (g, s) => wing(S(g, s), { x: 0, y: 0, w: 280, roofH: 60, windows: 1, balc: false, dbl: true, awn: true, tone: 'var(--wall2)' })],
+  ['roof · roof dmg', (g, s) => { const q = S(g, s); roof(q, 0, 0, 200, 60); roof(q, 260, 0, 200, 60, true); }],
+  ['shutter', (g, s) => shutter(S(g, s), 0, 0, 30, 78)],
+  ['win · win dmg', (g, s) => { const q = S(g, s); win(q, 0, 0, 56, 78); win(q, 130, 0, 56, 78, true); }],
+  ['balcony · dmg', (g, s) => { const q = S(g, s); balcony(q, 0, 0, 220); balcony(q, 260, 0, 220, true); }],
+  ['clock · dmg', (g, s) => { const q = S(g, s); clock(q, 0, 0, 22); clock(q, 70, 0, 22, true); }],
+  ['archDoor · dmg', (g, s) => { const q = S(g, s); archDoor(q, 0, 0, 78, 152); archDoor(q, 110, 0, 78, 152, true); }],
+  ['doubleDoor · dmg', (g, s) => { const q = S(g, s); doubleDoor(q, 0, 0, 112, 152); doubleDoor(q, 150, 0, 112, 152, true); }],
+  ['awning · dmg', (g, s) => { const q = S(g, s); awning(q, 0, 0, 160); awning(q, 200, 0, 160, true); }],
+  ['bellTower · dmg', (g, s) => { const q = S(g, s); bellTower(q, 0, 0); bellTower(q, 100, 0, true); }],
+  ['crack · rubble', (g, s) => { const q = S(g, s); P(q, rectD(0, -10, 120, 160), 'var(--wall)'); crack(q, 30, 0, 140); rubble(q, 140, 150, 140); }],
+  ['fortress', (g, s) => fortress(g, 0, 0, s)],
+  ['watchTower', (g, s) => watchTower(g, 0, 0, s)],
+  ['gabion · fascine', (g, s) => { gabion(g, 0, 0, s); fascine(g, 70 * s, 0, s); }],
+  ['sandbags', (g, s) => sandbags(g, 0, 0, s)],
+]);
+add(2, [
+  ...['top', 'soldier', 'brim', 'scarf', 'kepi', 'shako', 'bicorne'].map(h => [`person · ${h}`, (g, s) => person(g, 0, 0, s, h)]),
+  ['person · dmg (sad face)', (g, s) => person(g, 0, 0, s, 'scarf', true)],
+  ['trooper · al', (g, s) => trooper(g, 0, 0, s)],
+  ['trooper · py', (g, s) => trooper(g, 0, 0, s, { side: 'py' })],
+  ['trooper · aim', (g, s) => trooper(g, 0, 0, s, { item: 'aim' })],
+  ['trooper · rammer', (g, s) => trooper(g, 0, 0, s, { side: 'py', item: 'rammer' })],
+  ['trooper · flag, walk', (g, s) => trooper(g, 0, 0, s, { side: 'py', flag: true, walk: true })],
+  ['horse · rider', (g, s) => horse(g, 0, 0, s)],
+  ['horse', (g, s) => horse(g, 0, 0, s, { rider: false })],
+  ['dog', (g, s) => dog(g, 0, 0, s)],
+  ['ox', (g, s) => ox(g, 0, 0, s)],
+  ['armyRow · 3 rows', (g, s) => armyRow(g, 0, 0, s, { rows: 3, w: 600 * s })],
+]);
+add(3, [
+  ['cart · dmg', (g, s) => { cart(g, 0, 0, s); cart(g, 200 * s, 0, s, true); }],
+  ['waterCart', (g, s) => waterCart(g, 0, 0, s)],
+  ['train', (g, s) => train(g, 0, 0, s)],
+  ['train · dmg', (g, s) => train(g, 0, 0, s, true)],
+  ['flatcar', (g, s) => flatcar(g, 0, 0, s)],
+  ['wheel', (g, s) => wheel(S(g, s), 0, 0, 30, 8)],
+  ['steamboat + waterCover', (g, s) => { steamboat(g, 0, 0, s); waterCover(S(g, s), -120, 16, 240, 30); }],
+  ['ironclad', (g, s) => ironclad(g, 0, 0, s)],
+  ['cannon', (g, s) => cannon(g, 0, 0, s)],
+  ['ballPile', (g, s) => ballPile(g, 0, 0, s)],
+  ['supplyPile', (g, s) => supplyPile(g, 0, 0, s)],
+  ['barrel · dmg', (g, s) => { barrel(g, 0, 0, s); barrel(g, 70 * s, 0, s, true); }],
+  ['crate · sack · ropeCoil', (g, s) => { crate(g, 0, 0, s); const q = S(g, s); sack(q, 60, 0); ropeCoil(g, 120 * s, 0, s); }],
+  ['lamppost · lit', (g, s) => { const q = S(g, s); lamppost(q, 0, 0, 180); lamppost(q, 60, 0, 180, true); }],
+  ['telegraphPole · dmg', (g, s) => { const q = S(g, s); telegraphPole(q, 0, 0, 300); telegraphPole(q, 120, 0, 300, true); }],
+  ['pier', (g, s) => pier(S(g, s), 0, 0, 350, 100)],
+  ['tent', (g, s) => tent(g, 0, 0, s)],
+  ['campfire', (g, s) => campfire(g, 0, 0, s)],
+]);
+add(4, [
+  ['musket', (g, s) => musket(g, 0, 0, s)],
+  ['musketStack', (g, s) => musketStack(g, 0, 0, s)],
+  ['sabre', (g, s) => sabre(g, 0, 0, s)],
+  ['flagPole · FLAG_PY', (g, s) => flagPole(g, 0, 0, s, { stripes: FLAG_PY })],
+  ['flagPole · FLAG_AR', (g, s) => flagPole(g, 0, 0, s, { stripes: FLAG_AR })],
+  ['flagPole · FLAG_BR', (g, s) => flagPole(g, 0, 0, s, { stripes: FLAG_BR })],
+  ['flagPole · FLAG_UY', (g, s) => flagPole(g, 0, 0, s, { stripes: FLAG_UY })],
+  ['graveCross', (g, s) => graveCross(g, 0, 0, s)],
+  ['signPost', (g, s) => signPost(g, 0, 0, s)],
+  ['placard', (g, s) => placard(g, 0, 0, s)],
+  ['treaty', (g, s) => treaty(g, 0, 0, s)],
+  ['map: Sheet · Pin · Route · Arrow', (g, s) => { const m = mapSheet(g, 0, 0, s);
+    mapRoute(m.content, -180, -60, 1, { d: 'M 0 0 Q 120 40 200 140', dashed: false }); mapRoute(m.content, 40, -100, 1, { d: 'M 0 0 L 160 30' });
+    mapArrow(m.content, 60, 60, 1, { len: 90, rot: -20 }); mapPin(m.content, -180, -60, 1); mapPin(m.content, 20, 80, 1, { tone: 'var(--hM)' }); }],
+  ['labelPlate', (g, s) => labelPlate(S(g, s), 0, 0, 'PARAGUAY, 1864', 44, 'Golos Text', 'galLabel', true)],
+  ['TX · fonts', (g, s) => { const q = S(g, s); TX(q, 0, 0, 'Podkova 800', 40); TX(q, 0, 50, 'Golos Text 500', 36, { font: 'Golos Text', weight: 500 });
+    TX(q, 0, 100, 'Unbounded 800', 34, { font: 'Unbounded' }); TX(q, 0, 150, 'Caveat 700', 44, { font: 'Caveat', weight: 700 }); }],
+  ['buildWord (typeIn / punchIn letters)', (g, s) => buildWord(S(g, s), 'ARGENTINA', { x: 0, y: 0, size: 80, maxW: 900 })],
+]);
+// сторінки 8–9: предмети XX століття (kit 1.1.0)
+add(7, [
+  ['mig25 · side', (g, s) => mig25(g, 0, 0, s)],
+  ['mig25 · top', (g, s) => mig25(g, 0, 0, s, { view: 'top' })],
+  ['mig25 · front', (g, s) => mig25(g, 0, 0, s, { view: 'front' })],
+  ['mig25 · shiny (imagined Foxbat)', (g, s) => mig25(g, 0, 0, s, { shiny: true })],
+  ['mig25 · shiny, front', (g, s) => mig25(g, 0, 0, s, { view: 'front', shiny: true })],
+  ['mig25 · flip, chute, flat tire, canopy', (g, s) => mig25(g, 0, 0, s, { flip: true, chute: true, tire: 'burst', canopyOpen: true })],
+  ['mig25 · no gear, flame', (g, s) => mig25(g, 0, 0, s, { gear: false, flame: true })],
+  ['mig25 · top, chute, flame', (g, s) => mig25(g, 0, 0, s, { view: 'top', chute: true, flame: true })],
+  ['mig25 · rivets, welds', (g, s) => mig25(g, 0, 0, s, { rivets: true, welds: true, number: '31' })],
+  ['mig25 · top, rivets, welds', (g, s) => mig25(g, 0, 0, s, { view: 'top', rivets: true, welds: true })],
+  ['runway · end right', (g, s) => runway(g, 0, 0, s, { w: 700, end: 'right' })],
+  ['radioMast', (g, s) => radioMast(g, 0, 0, s)],
+  ['controlTower', (g, s) => controlTower(g, 0, 0, s)],
+  ['hangar · open', (g, s) => { hangar(g, 0, 0, s); hangar(g, 470 * s, 0, s, { open: true }); }],
+  ['windsock', (g, s) => windsock(g, 0, 0, s)],
+  ['gauge · gauge redFrom', (g, s) => { gauge(g, 0, 0, s); gauge(g, 170 * s, 0, s, { min: 0, max: 8, ticks: 4, label: 'FUEL', redFrom: 6 }); }],
+], true);
+add(8, [
+  ...['pilot', 'peaked', 'police', 'cap', 'fedora', 'none', 'marine'].map(h => [`person · ${h}`, (g, s) => person(g, 0, 0, s, h)]),
+  ['person · cap back', (g, s) => person(g, 0, 0, s, 'cap', false, false, LWc, { back: true })],
+  ['person · none, outfit flight', (g, s) => person(g, 0, 0, s, 'none', false, false, LWc, { outfit: 'flight', coat: 'var(--leafDk)', pants: 'var(--leafDk)' })],
+  ['person · none, outfit overalls', (g, s) => person(g, 0, 0, s, 'none', false, false, LWc, { outfit: 'overalls', coat: 'var(--hL)', pants: 'var(--hL)', hair: 'var(--roof)' })],
+  ['person · top, outfit suit', (g, s) => person(g, 0, 0, s, 'top', false, false, LWc, { outfit: 'suit' })],
+  ['person · peaked, mood grim, hatTone', (g, s) => person(g, 0, 0, s, 'peaked', false, false, LWc, { mood: 'grim', coat: 'var(--glass)', hatTone: 'var(--glass)', band: 'var(--hL)' })],
+  ['person · fedora, mood sad, look', (g, s) => person(g, 0, 0, s, 'fedora', false, false, LWc, { mood: 'sad', look: 1.5 })],
+  ['trooper · hat pilot', (g, s) => trooper(g, 0, 0, s, { hat: 'pilot', mood: 'calm' })],
+  ['trooper · hat marine, walk', (g, s) => trooper(g, 0, 0, s, { hat: 'marine', walk: true })],
+  ['trooper · outfit suit', (g, s) => trooper(g, 0, 0, s, { outfit: 'suit', mood: 'sad' })],
+  ['child · toy plane', (g, s) => child(g, 0, 0, s)],
+  ['child · no toy, sad', (g, s) => child(g, 0, 0, s, { toy: null, mood: 'sad', coat: 'var(--hL)', hat: 'var(--hXD)' })],
+  ['magnet', (g, s) => magnet(g, 0, 0, s)],
+  ['thoughtBubble + content', (g, s) => { const t = thoughtBubble(g, 0, 0, s); mig25(t.content, 0, 4, .34, { gear: false, lw: LWc * s }); }],
+], true);
+
+/* сторінки 6–7: прийоми fx у стані «показано» (знімок ?t=4); плашки екранних прийомів тут — у світі сторінки */
+const P6 = pages[5], P7 = pages[6];
+const cap = (pg, x, y, t) => TX(pg, x, y, t, 22, { font: 'Golos Text', weight: 500, fill: 'var(--hXD)' });
+const wTI = buildWord(P6, 'TYPE IN', { x: 260, y: 600, size: 70 }); cap(P6, 260, 670, 'typeIn(letters, at)');
+const wPI = buildWord(P6, 'PUNCH!', { x: 260, y: 790, size: 80, fill: 'var(--accent)' }); cap(P6, 260, 860, 'punchIn(letters, at)');
+const paper = el(P6, 'g', { transform: 'translate(700 650) rotate(-3)' });
+P(paper, 'M -152 -54 L 126 -54 L 152 -28 L 152 54 L -152 54 Z', 'var(--white)'); TX(paper, 0, 14, 'PERMISSION', 33, { ls: 1 });
+cap(P6, 760, 780, 'stamp(word, at) · crossOut(parent, at)');
+cap(P6, 1150, 780, 'counter(at, {ticks})');
+const sbG = el(P6, 'g'); cap(P6, 1615, 810, 'statBar(parent, bars, at)');
+cap(P6, 960, 455, 'achievement(text, sub, at)');
+const p7scene = el(P7, 'g');
+palm(p7scene, 300, 980, 1.6); tent(p7scene, 620, 980, 1); cannon(p7scene, 1000, 980, 1.2); trooper(p7scene, 1300, 980, 1.3); flagPole(p7scene, 1600, 980, .9);
+cap(P7, 960, 1040, 'genreShift(at) — the whole world turns grey and heavy; HUD layers stay in colour');
+/* @@BUILD:END */
+
+/* @@SET:BEGIN */
+gsap.set(cam, C(1, 960 + PX(PAGE - 1), 540 + PY(PAGE - 1)));
+/* @@SET:END */
+
+/* @@TIMELINE:BEGIN */
+quiet(0, DUR);   // галерея навмисно без звуку
+typeIn(wTI, .5);
+punchIn(wPI, .8);
+stamp('NO', 1.2, { parent: P6, x: 880, y: 590, size: 70 });
+crossOut(paper, 1.5, { w: 256, h: 74, y: 1 });
+counter(1.0, { parent: P6, x: 1150, y: 640, from: 0, ticks: [1.8, 2.4] });
+statBar(sbG, [{ x: 1500, h: 90, tone: 'var(--accent)', dot: 'var(--accentDk)' }, { x: 1700, w: 180, h: 300 }], .6, { y: 770, base: [1410, 1820] });
+achievement('SPEEDRUNNING EVERY MISTAKE', 'Lost the entire navy in one day', .4, { parent: P6, y: 250, out: 5.5 });
+aside('(aside — it gets worse)', 1.0, 4.4, { parent: P6, x: 760, y: 950 });
+toast('Declared War on an Empire', .7, { parent: P6, x: 1530, y: 960, out: 5.5 });
+if (PAGE === 6 || ALL) speedrun(.2, { zero: 0, stop: 3.5 });
+if (PAGE === 7 || ALL) {   // екранні шари (HUD) лише на своїй сторінці: вони не їдуть з камерою
+  statPanel([{ label: 'MEN LOST', value: 1 }, { label: 'GROUND TAKEN', value: 0 }], .3, { note: 'IN A COUPLE OF HOURS', noteAt: 1.4 });
+  genreShift(.5);
+}
+/* @@TIMELINE:END */
+
+/* @@LIVE:BEGIN */
+function live(g, cx, cy, s) {
+  libLive(g);
+}
+/* @@LIVE:END */
+
+/* @@SOUND:BEGIN — галерея беззвучна */
+function sound() {
+}
+/* @@SOUND:END */
+</script>
+</body>
+</html>

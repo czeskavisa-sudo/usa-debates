@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/fonts/fonts.css">
+<link rel="stylesheet" href="../../kit/style.css">
+<script src="../../kit/vendor/gsap.min.js"></script>
+</head>
+<body>
+<!-- @@META:BEGIN -->
+<div id="root" data-title="kit gallery 7" data-start="0" data-duration="6"></div>
+<!-- @@META:END -->
+<script src="../../kit/engine.js"></script>
+<script src="../../kit/draw.js"></script>
+<script src="../../kit/fx.js"></script>
+<script src="../../kit/sound.js"></script>
+<script>
+/* ГАЛЕРЕЯ KIT, ФАЙЛ 7 — сторінки 27–28 (kit 1.12.0, шортс short-10 «Ghost Tape #10»: 27 — касета, дека, пульт, мікрофон, гучномовець, Huey з прорізом дверей;
+   28 — каплиця для блукаючих душ, бліде світло, пляма ліхтаря, пробковий шолом, календар із роком). Тим самим способом, що файл 6:
+   сторінки стоять у світі одна під одною, ?page=N (N = 27…) наводить камеру.
+   Знімок: npm run shoot -- "etalons/gallery/scene-7.html?page=N&t=4" etalons/gallery/page-N.jpg 1920 1080
+   Перевірка всього файла: node tools/render.js check etalons/gallery/scene-7.html */
+
+/* @@BUILD:BEGIN */
+const bgFar = $('bgFar'), mid = $('mid');
+const Q = new URLSearchParams(location.search), FIRST = 27, PAGE = +Q.get('page') || FIRST;
+const PAGES = ['CASSETTE, DECK, CONSOLE, MIC, SPEAKERS, HUEY CABIN (KIT 1.12.0)',
+  'SHRINE, WISP, LIGHT POOL, PITH HELMET, CALENDAR YEAR (KIT 1.12.0)'];
+const TOTAL = FIRST - 1 + PAGES.length, PY = i => i * 1080;
+F(bgFar, rectD(-900, -700, 3900, 1080 * PAGES.length + 1400), 'var(--paper)');
+const pages = PAGES.map((t, i) => {
+  const g = el(mid, 'g', { transform: `translate(0 ${PY(i)})` });
+  TX(g, 960, 62, `KIT GALLERY  ·  ${FIRST + i}/${TOTAL}  ·  ${t}`, 34, { ls: 2 });
+  return g;
+});
+// плитка: обʼєкт малюється двічі — спершу для мірки (getBBox), потім у масштабі s, що вписує його в плитку
+const TW = 360, TH = 226;
+function tile(pi, n, label, draw) {
+  const col = n % 5, row = Math.floor(n / 5), x0 = 36 + col * (TW + 12), y0 = 96 + row * (TH + 12), pg = pages[pi];
+  P(pg, rrectD(x0, y0, TW, TH, 12), 'var(--white)', 'd');
+  TX(pg, x0 + TW / 2, y0 + TH - 12, label, 19, { font: 'Golos Text', weight: 500, fill: 'var(--hXD)' });
+  const tmp = el(pg, 'g'); draw(tmp, 1); const bb = tmp.getBBox(); tmp.remove();
+  const aw = TW - 36, ah = TH - 58, k = Math.min(aw / Math.max(bb.width, 1), ah / Math.max(bb.height, 1), 2.4);
+  const cx = x0 + TW / 2, cy = y0 + 14 + ah / 2;
+  return draw(el(pg, 'g', { transform: `translate(${cx - (bb.x + bb.width / 2) * k} ${cy - (bb.y + bb.height / 2) * k})` }), k);
+}
+const add = (pi, list) => list.map(([label, draw], i) => tile(pi, i, label, draw));
+// персонажі — як у bible short-10
+const crew27 = (p, x, y, s, lw) => person(p, x, y, s, 'pilot', false, false, lw, { coat: 'var(--leafDk)', mood: 'calm' });
+const officer27 = (p, x, y, s, lw) => person(p, x, y, s, 'peaked', false, false, lw, { outfit: 'uniform', coat: 'var(--leafDk)', pants: 'var(--leafDk)', hatTone: 'var(--leafDk)', mood: 'calm' });
+const night27 = (g, s, x, y, w, h, tone = 'var(--night3)') => F(g, rectD(x * s, y * s, w * s, h * s), tone);
+// Huey з повним екіпажем у прорізі (bible short-10): бортмеханік у g.cabin, дека на рамі, гучномовець у g.cabinOut
+function huey27(g, s, flip) {
+  const h = helicopter(g, 0, 0, s, { type: 'huey', gear: false, flip, cabin: true }), d = flip ? -1 : 1;
+  crew27(h.cabin, -6 * d, 30, .5, LWc / s);
+  const dk = tapeDeck(h.cabin, 30 * d, -2, .2, { lit: true, lw: LWc / s }); cassette(dk.inSlot, 0, 0, 1, { lw: LWc / s / .2 });
+  speakerPod(h.cabinOut, 36 * d, -10, .6, { flip, rot: 30 * d, lw: LWc / s });
+  return h;
+}
+
+const k27 = add(0, [
+  ['cassette (GHOST TAPE #10)', (g, s) => cassette(g, 0, 0, s)],
+  ['cassette · reels spin; s 2 / .7, rot', (g, s) => { cassette(g, -70 * s, 0, 2 * s, { rot: -8 }); return cassette(g, 85 * s, 10 * s, .7 * s, { label: 'MIXTAPE VOL. 2' }); }],
+  ['tapeDeck (empty slot)', (g, s) => tapeDeck(g, 0, 0, s)],
+  ['tapeDeck + cassette in g.inSlot, lit', (g, s) => { const d = tapeDeck(g, 0, 0, s, { lit: true }); cassette(d.inSlot, 0, 0, 1, { lw: LWc / s }); return d; }],
+  ['tapeDeck · flip; REC key, eject', (g, s) => { const d = tapeDeck(g, 0, 0, s, { flip: true }); d.tape = cassette(d.inSlot, 0, 0, 1, { lw: LWc / s }); return d; }],
+  ['mixConsole (faders down)', (g, s) => mixConsole(g, 0, 0, s)],
+  ['mixConsole + deck · faders, VU, REC', (g, s) => { const c = mixConsole(g, 0, 0, s);
+    const d = tapeDeck(g, c.deckAt[0] * s, c.deckAt[1] * s, c.deckS * s); cassette(d.inSlot, 0, 0, 1, { lw: LWc / s / c.deckS }); c.deck = d; return c; }],
+  ['studioMic + officer (headphones)', (g, s) => { officer27(g, -40 * s, 0, 1.6 * s, LWc); headphones(g, -40 * s, 0, 1.6 * s, { lw: LWc / 1.6 / s }); studioMic(g, 30 * s, 0, .8 * s); return studioMic(g, 110 * s, 0, s); }],
+  ['speakerPod', (g, s) => speakerPod(g, 0, 0, s)],
+  ['speakerPod · waves, dent, sparks', (g, s) => speakerPod(g, 0, 0, s, { flip: true, rot: -20 })],
+  ["helicopter huey · cabin (door shut)", (g, s) => helicopter(g, 0, 0, s, { type: 'huey', gear: false, cabin: true })],
+  ['huey cabin · door → doorOpen, crew', (g, s) => huey27(g, s, false)],
+  ['huey cabin · flip (bible short-10)', (g, s) => huey27(g, s, true)],
+  ['huey cabin · door open, empty', (g, s) => { const h = helicopter(g, 0, 0, s, { type: 'huey', gear: true, cabin: true, flip: true }); return h; }],
+  ['one scale: deck, cassette, mic, pod', (g, s) => { crew27(g, -90 * s, 0, s, LWc); tapeDeck(g, 10 * s, 0, .5 * s); cassette(g, 75 * s, -20 * s, .5 * s);
+    studioMic(g, 130 * s, 0, s); speakerPod(g, 170 * s, -60 * s, .7 * s); }],
+]);
+const k28 = add(1, [
+  ['spiritShrine (incense out)', (g, s) => { const sh = spiritShrine(g, 0, 0, s); if (s === 1) sh.smoke.remove(); return sh; }],
+  ['spiritShrine · tips → 1, smoke grows', (g, s) => { night27(g, s, -160, -800, 320, 810); return spiritShrine(g, 0, 0, s); }],
+  ['spiritShrine · smoke, skewX (lean)', (g, s) => { night27(g, s, -160, -800, 320, 810); return spiritShrine(g, 0, 0, s, { smoke: true }); }],
+  ['wisp (core + halo)', (g, s) => { night27(g, s, -60, -40, 120, 80); return wisp(g, 0, 0, s); }],
+  ['wisp · flicker; helmet, shrine', (g, s) => { night27(g, s, -110, -250, 300, 262, 'var(--night2)'); F(g, rectD(-110 * s, 0, 300 * s, 12 * s), 'var(--soilDk)');
+    hatProp(g, -60 * s, 2 * s, .9 * s, { type: 'pith', buried: true }); spiritShrine(g, 120 * s, 2 * s, 1.1 * s, { smoke: true }).smoke.remove();
+    return wisp(g, -10 * s, -60 * s, s); }],
+  ['hatProp pith · plain, buried', (g, s) => { hatProp(g, -40 * s, 0, s, { type: 'pith' }); return hatProp(g, 40 * s, 0, s, { type: 'pith', buried: true }); }],
+  ['hatProp pith · buried, leaf falls', (g, s) => { F(g, rectD(-70 * s, 2 * s, 140 * s, 6 * s), 'var(--soilDk)'); return hatProp(g, 0, 2 * s, s, { type: 'pith', buried: true }); }],
+  ['hatProp pith · leaf:true, hatTone', (g, s) => { hatProp(g, -40 * s, 0, s, { type: 'pith', buried: true, leaf: true });
+    return hatProp(g, 40 * s, 0, s, { type: 'pith', leaf: true, hatTone: 'var(--leafDk)', band: 'var(--ironXD)' }); }],
+  ['lightPool (rx = ry) on night veil', (g, s) => { night27(g, s, -200, -170, 400, 340, 'var(--soilDk)'); F(g, rectD(-200 * s, -170 * s, 400 * s, 340 * s), 'var(--night4)');
+    return lightPool(g, 0, 0, s); }],
+  ['lightPool · ellipse; finds helmet', (g, s) => { night27(g, s, -200, -110, 400, 220, 'var(--soilDk)');
+    hatProp(g, 0, 20 * s, 2 * s, { type: 'pith', buried: true, leaf: true }); el(g, 'path', { d: rectD(-200 * s, -110 * s, 400 * s, 220 * s), class: 'n' }, 'fill:var(--night4);opacity:.55');
+    return lightPool(g, 0, 0, s, { rx: 120, ry: 70 }); }],
+  ["calendarPage · day '1966', fit:true", (g, s) => calendarPage(g, 0, 0, s, { pages: ['1966', '1967', '1968'].map(y => ({ day: y, month: '', year: '' })), fit: true })],
+  ["calendarPage · '1966' without fit", (g, s) => calendarPage(g, 0, 0, s, { day: '1966', month: '', year: '' })],
+  ["calendarPage · fit: '2009'; MAY, VIETNAM", (g, s) => { calendarPage(g, -90 * s, 0, s, { day: '2009', month: '', year: '', fit: true });
+    return calendarPage(g, 90 * s, 0, s, { day: '1966', month: 'MAY', year: 'VIETNAM', fit: true }); }],
+  ['under the canopy (bible short-10)', (g, s) => { night27(g, s, -420, -290, 760, 305, 'var(--night2)'); F(g, rectD(-420 * s, 0, 760 * s, 15 * s), 'var(--soilDk)');
+    palm(g, -330 * s, 2 * s, 1.6 * s, { frond: 'var(--leafDk)', trunk: 'var(--woodDk)' });
+    calendarPage(g, -315 * s, -110 * s, .5 * s, { day: '1968', month: '', year: '', fit: true });
+    hatProp(g, -60 * s, 3 * s, .9 * s, { type: 'pith', buried: true, leaf: true }); const sh = spiritShrine(g, 230 * s, 3 * s, 1.1 * s, { smoke: true });
+    sh.smoke.remove();   // повний дим (≈ 600) — на плитках угорі; тут лише жар
+    wisp(g, 60 * s, -50 * s, s); lightPool(g, -60 * s, -6 * s, s, { rx: 90, ry: 40 }); }],
+]);
+/* @@BUILD:END */
+
+/* @@SET:BEGIN */
+gsap.set(cam, C(1, 960, 540 + PY(PAGE - FIRST)));
+gsap.set(k27[11].door, { x: 0 });
+gsap.set(k27[12].door, { x: k27[12].doorOpen });
+gsap.set(k27[13].door, { x: k27[13].doorOpen });
+gsap.set(k28[1].tips, { opacity: .3 });
+gsap.set(k28[1].smoke, { opacity: 1, scaleY: 0, svgOrigin: k28[1].smokeAt });
+gsap.set(k28[6].leaf, { opacity: 1, y: -150, rotation: -30, svgOrigin: k28[6].leafAt });
+/* @@SET:END */
+
+/* @@TIMELINE:BEGIN */
+quiet(0, DUR);   // галерея навмисно без звуку
+T(k27[1].reels[0], { rotation: 720, svgOrigin: k27[1].reelAt[0], duration: 3, ease: 'none' }, .5);
+T(k27[1].reels[1], { rotation: 720, svgOrigin: k27[1].reelAt[1], duration: 3, ease: 'none' }, .5);
+T(k27[4].keys[1], { y: 4, duration: .06 }, 1);
+T(k27[4].tape, { y: -18, duration: .5, ease: 'power2.out' }, 1.3);
+T(k27[6].faders[0], { y: -k27[6].travel, duration: .4 }, 1);
+T(k27[6].faders[1], { y: -k27[6].travel * .7, duration: .4 }, 1.4);
+T(k27[6].faders[3], { y: -k27[6].travel, duration: .4 }, 1.8);
+T(k27[6].vu.needle, { rotation: k27[6].vu.deg(9), svgOrigin: '0 0', duration: .5 }, 1.2);
+T(k27[6].recLight, { opacity: 1, duration: .1 }, 1);
+T(k27[6].deck.lamp, { opacity: 1, duration: .1 }, 1);
+T(k27[9].waves, { opacity: 1, duration: .2 }, 1);
+T(k27[9].dent, { opacity: 1, duration: .05 }, 1.5);
+T(k27[9].sparks, { opacity: 1, duration: .05 }, 1.5);
+T(k27[11].door, { x: k27[11].doorOpen, duration: .6 }, 1);
+T(k28[1].tips, { opacity: 1, duration: .6 }, 1);
+T(k28[1].smoke, { scaleY: 1, duration: 1 }, 1.2);
+T(k28[2].smoke, { skewX: -10, svgOrigin: k28[2].smokeAt, duration: 1 }, 1);
+T(k28[4].core, { opacity: .5, duration: .9, ease: 'sine.inOut' }, 1);
+T(k28[4].halo, { opacity: .7, duration: .9, ease: 'sine.inOut' }, 1.3);
+T(k28[6].leaf, { y: 0, rotation: 0, duration: 1.2, ease: 'sine.inOut' }, 1);
+/* @@TIMELINE:END */
+
+/* @@LIVE:BEGIN */
+function live(g, cx, cy, s) {
+  libLive(g);
+}
+/* @@LIVE:END */
+
+/* @@SOUND:BEGIN — галерея беззвучна */
+function sound() {
+}
+/* @@SOUND:END */
+</script>
+</body>
+</html>

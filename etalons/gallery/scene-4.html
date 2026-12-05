@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/fonts/fonts.css">
+<link rel="stylesheet" href="../../kit/style.css">
+<script src="../../kit/vendor/gsap.min.js"></script>
+</head>
+<body>
+<!-- @@META:BEGIN -->
+<div id="root" data-title="kit gallery 4" data-start="0" data-duration="6"></div>
+<!-- @@META:END -->
+<script src="../../kit/engine.js"></script>
+<script src="../../kit/draw.js"></script>
+<script src="../../kit/fx.js"></script>
+<script src="../../kit/sound.js"></script>
+<script>
+/* ГАЛЕРЕЯ KIT, ФАЙЛ 4 — сторінки 20+ (kit 1.9.0: відео 06, друга черга, і шортси 07–09). Окремий файл, щоб сторінки 18–19 (scene-3.html) лишились піксель у піксель:
+   сторінки стоять у світі одна під одною, ?page=N (N = 20…) наводить камеру.
+   Знімок: npm run shoot -- "etalons/gallery/scene-4.html?page=N&t=4" etalons/gallery/page-N.jpg 1920 1080
+   Перевірка всього файла: node tools/render.js check etalons/gallery/scene-4.html */
+
+/* @@BUILD:BEGIN */
+const bgFar = $('bgFar'), mid = $('mid');
+const Q = new URLSearchParams(location.search), FIRST = 20, PAGE = +Q.get('page') || FIRST;
+const PAGES = ['ARCTIC MAP, MIG-17, F-102, RADIO, WINTER GEAR, PROPS (KIT 1.9.0)', 'WHITE HOUSE, CROSS, CABINET, SCALES, K-19, HULL, TUBE (KIT 1.9.0)'];
+const TOTAL = FIRST - 1 + PAGES.length, PY = i => i * 1080;
+F(bgFar, rectD(-900, -700, 3900, 1080 * PAGES.length + 1400), 'var(--paper)');
+const pages = PAGES.map((t, i) => {
+  const g = el(mid, 'g', { transform: `translate(0 ${PY(i)})` });
+  TX(g, 960, 62, `KIT GALLERY  ·  ${FIRST + i}/${TOTAL}  ·  ${t}`, 38, { ls: 2 });
+  return g;
+});
+// плитка: обʼєкт малюється двічі — спершу для мірки (getBBox), потім у масштабі s, що вписує його в плитку; bg — тло поля плитки (вода, ніч, небо)
+const TW = 360, TH = 226;
+function tile(pi, n, label, draw, bg) {
+  const col = n % 5, row = Math.floor(n / 5), x0 = 36 + col * (TW + 12), y0 = 96 + row * (TH + 12), pg = pages[pi];
+  P(pg, rrectD(x0, y0, TW, TH, 12), 'var(--white)', 'd');
+  if (bg) F(pg, rrectD(x0 + 8, y0 + 8, TW - 16, TH - 52, 8), bg);
+  TX(pg, x0 + TW / 2, y0 + TH - 12, label, 19, { font: 'Golos Text', weight: 500, fill: 'var(--hXD)' });
+  const tmp = el(pg, 'g'); draw(tmp, 1); const bb = tmp.getBBox(); tmp.remove();
+  const aw = TW - 36, ah = TH - 58, k = Math.min(aw / Math.max(bb.width, 1), ah / Math.max(bb.height, 1), 2.4);
+  const cx = x0 + TW / 2, cy = y0 + 14 + ah / 2;
+  return draw(el(pg, 'g', { transform: `translate(${cx - (bb.x + bb.width / 2) * k} ${cy - (bb.y + bb.height / 2) * k})` }), k);
+}
+const add = (pi, list) => list.map(([label, draw, bg], i) => tile(pi, i, label, draw, bg));
+
+const p20 = add(0, [
+  ['arcticMap (pole, Alaska, Chukotka)', (g, s) => { const a = arcticMap(g, 0, 0, s);
+    mapRoute(g, 0, 0, s, { d: `M ${a.pt.eielson} Q ${a.pt.barter[0] - 30} ${a.pt.barter[1] - 60} ${a.pt.pole} Q ${a.pt.wrangel[0] - 40} ${a.pt.wrangel[1] - 30} ${a.pt.chukotka}` }); return a; }],
+  ["arcticMap · {w: 520, h: 760} (short)", (g, s) => arcticMap(g, 0, 0, s, { w: 520, h: 760 })],
+  ['arcticMap in mapSheet · g.pt pins', (g, s) => { const m = mapSheet(g, 0, 0, s, { compass: false }); const a = arcticMap(m.content, 0, 0, 1);
+    for (const k of ['eielson', 'barter', 'anadyr', 'kotzebue', 'pole']) mapPin(m.content, a.pt[k][0], a.pt[k][1], .8); return m; }],
+  ["aircraft 'mig17' · side", (g, s) => aircraft(g, 0, 0, s, { type: 'mig17' })],
+  ["mig17 · no gear, flame", (g, s) => aircraft(g, 0, 0, s, { type: 'mig17', gear: false, flame: true })],
+  ["mig17 · top", (g, s) => aircraft(g, 0, 0, s, { type: 'mig17', view: 'top' })],
+  ["aircraft 'f102' · side (delta)", (g, s) => aircraft(g, 0, 0, s, { type: 'f102' })],
+  ['f102 · bay, Falcon out, glow', (g, s) => aircraft(g, 0, 0, s, { type: 'f102', gear: false, bay: true, glow: true, flame: true })],
+  ['f102 · top (delta wing)', (g, s) => aircraft(g, 0, 0, s, { type: 'f102', view: 'top' })],
+  ['radioSet · lit, waves', (g, s) => radioSet(g, 0, 0, s, { waves: true })],
+  ['radioSet · tune .9, dark dial', (g, s) => { radioSet(g, 0, 0, s, { lit: false, tune: .9 }); return radioSet(g, 150 * s, 0, s, { tone: 'var(--woodDk)', tune: .1 }); }],
+  ["person / trooper 'ushanka'", (g, s) => { person(g, 0, 0, s, 'ushanka', false, false, LWc, { mood: 'calm' }); trooper(g, 60 * s, 0, s, { hat: 'ushanka', mood: 'grim' }); }],
+  ["'parka' hood up; ushanka + outfit parka", (g, s) => { person(g, 0, 0, s, 'parka', false, false, LWc, { mood: 'calm' }); trooper(g, 60 * s, 0, s, { hat: 'ushanka', outfit: 'parka', mood: 'calm' }); }],
+  ['skis · on the ground; on skis', (g, s) => { skis(g, 0, 0, s); skis(g, 175 * s, 0, s, { poles: false }); return person(g, 175 * s, 0, s, 'parka', false, false, LWc, { mood: 'calm' }); }],
+  ['skis · upright; on the back', (g, s) => { skis(g, 0, -10 * s, s, { rot: -90 }); skis(g, 96 * s, -70 * s, s * .8, { rot: -20 });
+    return trooper(g, 90 * s, 0, s, { hat: 'ushanka', outfit: 'parka', mood: 'calm' }); }],
+  ['compass · g.needle, g.card', (g, s) => { compass(g, 0, 0, s); return compass(g, 170 * s, 0, s, { heading: 130 }); }],
+  ['balalaika · g.strings', (g, s) => { balalaika(g, 0, 0, s); return balalaika(g, 90 * s, 0, s, { rot: -15 }); }],
+  ['sledgehammer; in fig.hand', (g, s) => { sledgehammer(g, 0, 0, s); const p = person(g, 80 * s, 0, s, 'cap', false, false, LWc, { mood: 'grim' });
+    gsap.set(p.arm, { rotation: -150, svgOrigin: '12.5 -73' }); sledgehammer(p.hand, 0, 10, .7, { rot: 180, lw: LWc / s }); return p; }],
+  ['signalLamp · closed / open (beam)', (g, s) => { signalLamp(g, 0, 0, s); return signalLamp(g, 0, 90 * s, s, { open: 1 }); }],
+  ["hatProp 'beskozyrka' on hooks", (g, s) => { F(g, rectD(-30 * s, -12 * s, 190 * s, 10 * s), 'var(--woodDk)'); for (let i = 0; i < 3; i++) hatProp(g, i * 60 * s, 0, s * 1.4, { hook: true, lw: LWc / s }); }],
+]);
+const p21 = add(1, [
+  ['whiteHouse (north portico)', (g, s) => whiteHouse(g, 0, 0, s)],
+  ['whiteHouse · lit (dusk)', (g, s) => whiteHouse(g, 0, 0, s, { lit: true }), 'var(--dusk1)'],
+  ['airForceCross on foldedFlag', (g, s) => { foldedFlag(g, 0, 0, s); airForceCross(g, 90 * s, -76 * s, s * .9); return airForceCross(g, -10 * s, -66 * s, s * .9, { rot: -30 }); }],
+  ['fileCabinet · labels, plate, lock', (g, s) => fileCabinet(g, 0, 0, s, { labels: ['A–F', 'G–M', 'N–R', 'B-59'], locked: [4], plate: 'THE WAR FILES' })],
+  ['fileCabinet · pose.open, tabs', (g, s) => { fileCabinet(g, 0, 0, s, { open: [2], tabs: [[], ['MIG-25', 'XB-70', 'SR-71']] }); return fileCabinet(g, 130 * s, 0, s, { open: [1, 3], drawers: 3 }); }],
+  ['balance · trays (missiles)', (g, s) => { const b = balance(g, 0, 0, s); for (const tr of [b.trayL, b.trayR]) for (const dx of [-9, 9]) missile(tr, dx, 0, .16, { lw: LWc / s }); return b; }],
+  ['balance · pose.tilt −14', (g, s) => { const b = balance(g, 0, 0, s, { tilt: -14 }); crate(b.trayL, 0, 0, .7); return b; }],
+  ["hatProp · peaked side/top, beskozyrka", (g, s) => { hatProp(g, 0, 0, s, { type: 'peaked', hatTone: 'var(--ink)' }); hatProp(g, 60 * s, -10 * s, s, { type: 'peaked', view: 'top', hatTone: 'var(--ink)' });
+    hatProp(g, 120 * s, -10 * s, s, { view: 'top' }); return hatProp(g, 175 * s, 0, s); }],
+  ["submarine type 'k19' · surfaced", (g, s) => submarine(g, 0, 0, s, { type: 'k19', surfaced: true, tone: 'var(--ironM)', trefoil: true, glow: true })],
+  ["k19 · cutaway (reactor)", (g, s) => submarine(g, 0, 0, s, { type: 'k19', cutaway: true, tone: 'var(--ironM)' })],
+  ['submarine · xray; g.star', (g, s) => submarine(g, 0, 0, s, { xray: true }), 'var(--water)'],
+  ['destroyer · g.bridge, g.deck', (g, s) => { const d = destroyer(g, 0, 0, s, { number: '508' });
+    trooper(d.bridge, 0, 0, 1, { hat: 'sailor', mood: 'calm', lw: LWc / (s * d.bridgeK) }); for (const dx of [0, 40]) trooper(d.deck, dx, 0, 1, { hat: 'sailor', mood: 'calm', lw: LWc / (s * d.bridgeK) }); return d; }],
+  ['subInterior · section (hull ring)', (g, s) => { const r = subInterior(g, 0, 0, s, { w: 1200, h: 675, section: true });
+    person(g, (r.center[0] + 170) * s, r.floorY * s, s * 2.2, 'cap', false, false, LWc, { outfit: 'uniform', coat: 'var(--ironD)', mood: 'grim' }); radioSet(g, (r.center[0] + 70) * s, r.floorY * s, s * 1.6, {}); return r; }],
+  ['section · g.hoops .35, g.red .2', (g, s) => { const r = subInterior(g, 0, 0, s, { w: 1200, h: 675, section: true, red: .2 }); r.hoops.setAttribute('style', 'opacity:.35'); return r; }],
+  ['subInterior · bench, red (1080×1920)', (g, s) => subInterior(g, 0, 0, s, { w: 1080, h: 1920, bench: true, red: .22 })],
+  ['torpedoTube · closed, lever', (g, s) => torpedoTube(g, 0, 0, s)],
+  ['torpedoTube · open, torpedo in g.bore', (g, s) => { const t = torpedoTube(g, 0, 0, s, { open: true, lever: 60 }), k = t.boreR / 18 * .9;
+    torpedo(t.bore, 0, 0, k, { view: 'front', nuclear: true, lw: LWc / s }); t.ballGlow.setAttribute('style', ''); return t; }],
+  ['steelDrum · window, figure inside', (g, s) => { const d = steelDrum(g, 0, 0, s, { window: true }); d.rings.remove(); person(d.content, -16, 0, .62, 'beskozyrka', false, false, LWc / s, { mood: 'grim' });
+    person(d.content, 18, 0, .62, 'cap', false, false, LWc / s, { mood: 'calm' }); return d; }],
+  ['steelDrum · g.dents, g.rings', (g, s) => { const d = steelDrum(g, 0, 0, s); d.dents.forEach(q => q.setAttribute('style', '')); d.rings.setAttribute('style', ''); return d; }, 'var(--nWater)'],
+  ['hatProp · ushanka, sailor, cap', (g, s) => { hatProp(g, 0, 0, s, { type: 'ushanka' }); hatProp(g, 56 * s, 0, s, { type: 'sailor' }); return hatProp(g, 108 * s, 0, s, { type: 'cap', hatTone: 'var(--ironD)' }); }],
+]);
+/* @@BUILD:END */
+
+/* @@SET:BEGIN */
+gsap.set(cam, C(1, 960, 540 + PY(PAGE - FIRST)));
+gsap.set(p21[4].drawers[1].pose, { open: 0 });
+gsap.set(p21[6].pose, { tilt: -14 });
+gsap.set(p20[18].pose, { open: 0 });
+/* @@SET:END */
+
+/* @@TIMELINE:BEGIN */
+quiet(0, DUR);   // галерея навмисно без звуку
+T(p21[4].drawers[1].pose, { open: 1, duration: .8 }, 1);
+T(p21[6].pose, { tilt: 14, duration: 1.2, ease: 'sine.inOut' }, 1);
+T(p20[18].pose, { open: 1, duration: .1 }, 1);
+T(p20[15].needle, { rotation: 400, svgOrigin: '0 0', duration: 2 }, 1);
+T(p20[10].pose, { tune: .9, duration: 2 }, 1);
+/* @@TIMELINE:END */
+
+/* @@LIVE:BEGIN */
+function live(g, cx, cy, s) {
+  libLive(g);
+}
+/* @@LIVE:END */
+
+/* @@SOUND:BEGIN — галерея беззвучна */
+function sound() {
+}
+/* @@SOUND:END */
+</script>
+</body>
+</html>

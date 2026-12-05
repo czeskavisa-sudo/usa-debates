@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/fonts/fonts.css">
+<link rel="stylesheet" href="../../kit/style.css">
+<script src="../../kit/vendor/gsap.min.js"></script>
+</head>
+<body>
+<!-- @@META:BEGIN -->
+<div id="root" data-title="kit gallery 18" data-start="0" data-duration="6"></div>
+<!-- @@META:END -->
+<script src="../../kit/engine.js"></script>
+<script src="../../kit/draw.js"></script>
+<script src="../../kit/fx.js"></script>
+<script src="../../kit/sound.js"></script>
+<script>
+/* ГАЛЕРЕЯ KIT, ФАЙЛ 18 — сторінка 48 (kit 1.23.0, відео 14 «Checkpoint Charlie»):
+   48 — berlinWall (без і зі strip), berlinMap (сектори, кордон, g.pt), checkpointBooth (з label і sign), boomGate (опущений, піднятий, flip),
+   idCard (розкрита й закрита), ticket (цілий і з відірваним g.stub), tank model 'm48' (star, blade) і 't55' (marks, marks:false);
+   ?page=N наводить камеру.
+   Знімок: npm run shoot -- "etalons/gallery/scene-18.html?page=N&t=4" etalons/gallery/page-N.jpg 1920 1080
+   Перевірка всього файла: node tools/render.js check etalons/gallery/scene-18.html */
+
+/* @@BUILD:BEGIN */
+const bgFar = $('bgFar'), mid = $('mid');
+const Q = new URLSearchParams(location.search), FIRST = 48, PAGE = +Q.get('page') || FIRST;
+const PAGES = ['BERLIN WALL, CHECKPOINT, BOOM GATE, PAPERS, MAP, M48 / T-55 (KIT 1.23.0)'];
+const TOTAL = FIRST - 1 + PAGES.length, PY = i => i * 1080;
+F(bgFar, rectD(-900, -700, 3900, 1080 * PAGES.length + 1400), 'var(--paper)');
+const pages = PAGES.map((t, i) => {
+  const g = el(mid, 'g', { transform: `translate(0 ${PY(i)})` });
+  TX(g, 960, 62, `KIT GALLERY  ·  ${FIRST + i}/${TOTAL}  ·  ${t}`, 32, { ls: 2 });
+  return g;
+});
+// плитка: обʼєкт у масштабі s, що вписує рамку box [x, y, w, h] у плитку
+function tileR(pg, x0, y0, tw, th, label, draw, bg, box) {
+  P(pg, rrectD(x0, y0, tw, th, 12), 'var(--white)', 'd');
+  if (bg) F(pg, rrectD(x0 + 8, y0 + 8, tw - 16, th - 50, 8), bg);
+  TX(pg, x0 + tw / 2, y0 + th - 12, label, 19, { font: 'Golos Text', weight: 500, fill: 'var(--hXD)' });
+  const aw = tw - 36, ah = th - 62, k = Math.min(aw / box[2], ah / box[3], 2.4);
+  const cx = x0 + tw / 2, cy = y0 + 14 + ah / 2;
+  return draw(el(pg, 'g', { transform: `translate(${cx - (box[0] + box[2] / 2) * k} ${cy - (box[1] + box[3] / 2) * k})` }), k);
+}
+const SKY = 'var(--sky)';
+const row = (pg, y, h, list) => { let x = 36; const gap = 12, W = (1848 - gap * (list.length - 1)); const sum = list.reduce((a, t) => a + (t[4] || 1), 0);
+  return list.map(([label, draw, bg, box, wt = 1]) => { const tw = Math.round(W * wt / sum); const r = tileR(pg, x, y, tw, h, label, draw, bg, box); x += tw + gap; return r; }); };
+const up = (b, a = -80) => { gsap.set(b.boom, { rotation: a, svgOrigin: b.boomAt }); return b; };
+
+/* ---------- сторінка 48 ---------- */
+const p48a = row(pages[0], 92, 300, [
+  ['berlinWall(p, x, y, 640) · figure for scale', (g, s) => { const w = berlinWall(g, 0, 0, 640, { s });
+    person(g, 230 * s, 0, s, 'peaked', false, false, LWc, { outfit: 'uniform', coat: 'var(--ironM)', mood: 'grim' }); return w; }, SKY, [-330, -264, 660, 272], 1.35],
+  ['berlinWall · strip (sand, lamps)', (g, s) => berlinWall(g, 0, 0, 640, { s, strip: true }), SKY, [-330, -342, 660, 434], 1.15],
+  ['berlinMap · g.sectors · g.border · g.pt', (g, s) => { const m = berlinMap(g, 0, 0, s);
+    for (const [k, tone] of [['brandenburgGate', 'var(--glass)'], ['friedrichstrasse', 'var(--glass)'], ['zimmerstrasse', 'var(--glass)'], ['checkpointCharlie', 'var(--accent)']])
+      mapPin(g, m.pt[k][0] * s, m.pt[k][1] * s, s * .8, { tone });
+    return m; }, SKY, [-206, -184, 412, 368], 1.1],
+]);
+const p48b = row(pages[0], 404, 320, [
+  ['checkpointBooth · g.inside', (g, s) => { const cb = checkpointBooth(g, 0, 0, s); person(cb.inside, 0, -10, 1, 'peaked', false, false, LWc / s, { outfit: 'uniform', coat: 'var(--leafDk)' }); return cb; }, SKY, [-180, -300, 330, 312]],
+  ['label + sign', (g, s) => checkpointBooth(g, 0, 0, s, { label: 'ALLIED CHECKPOINT', sign: 'YOU ARE LEAVING THE AMERICAN SECTOR' }), SKY, [-180, -300, 480, 312], 1.4],
+  ['boomGate', (g, s) => boomGate(g, 0, 0, s), SKY, [-80, -130, 400, 140], .9],
+  ['g.boom −80 · flip', (g, s) => { up(boomGate(g, -60 * s, 0, s)); return up(boomGate(g, 300 * s, 0, s, { flip: true, len: 200 }), -45); }, SKY, [-150, -400, 470, 410], .8],
+  ['idCard (open)', (g, s) => idCard(g, 0, 0, s), SKY, [-130, -86, 260, 172], .9],
+  ['closed', (g, s) => idCard(g, 0, 0, s, { open: false }), SKY, [-70, -86, 140, 172], .6],
+]);
+const p48c = row(pages[0], 736, 336, [
+  ['ticket · torn g.stub', (g, s) => { ticket(g, 0, -50 * s, s); const t = ticket(g, 0, 50 * s, s, { text: 'BERLINER ENSEMBLE' });
+    gsap.set(t.stub, { x: 34, y: 18, rotation: 18, svgOrigin: '60 0' }); return t; }, SKY, [-116, -90, 270, 190], .8],
+  ["tank · model 'm48'", (g, s) => tank(g, 0, 0, s, { model: 'm48' }), SKY, [-172, -182, 412, 192]],
+  ['m48 · blade · star false', (g, s) => tank(g, 0, 0, s, { model: 'm48', blade: true, star: false }), SKY, [-172, -182, 412, 192]],
+  ["model 't55'", (g, s) => tank(g, 0, 0, s, { model: 't55' }), SKY, [-182, -158, 428, 168]],
+  ['t55 · marks false · flip', (g, s) => tank(g, 0, 0, s, { model: 't55', marks: false, flip: true }), SKY, [-246, -158, 428, 168]],
+]);
+/* @@BUILD:END */
+
+/* @@SET:BEGIN */
+gsap.set(cam, C(1, 960, 540 + PY(PAGE - FIRST)));
+/* @@SET:END */
+
+/* @@TIMELINE:BEGIN */
+quiet(0, DUR);   // галерея навмисно без звуку
+/* @@TIMELINE:END */
+
+/* @@LIVE:BEGIN */
+function live(g, cx, cy, s) {
+  libLive(g);
+}
+/* @@LIVE:END */
+
+/* @@SOUND:BEGIN — галерея беззвучна */
+function sound() {
+}
+/* @@SOUND:END */
+</script>
+</body>
+</html>

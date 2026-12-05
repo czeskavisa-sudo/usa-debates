@@ -1,0 +1,71 @@
+/* kit/style.css — затверджений стиль «плаский вектор»: палітра, лінія, шрифти, каркас сцени.
+   Кольори, товщини й шрифти змінюються ТІЛЬКИ тут (нова версія kit). У сцені — лише var(--токен) і класи нижче. */
+
+/* ── каркас (будує engine.js) ── */
+html, body { margin: 0; height: 100%; background: #141414; overflow: hidden; }
+#root { position: absolute; left: 0; top: 0; overflow: hidden; transform-origin: 0 0; background: #efe6d1; }
+#camera, #float, #shake { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+#world { position: absolute; left: 0; top: 0; overflow: visible; }
+#start { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 10; font: 800 46px/1 'Podkova', Georgia, serif; color: #fff8ec; background: #8a3328; border: 4px solid #2a2520; border-radius: 18px; padding: 26px 58px; cursor: pointer; box-shadow: 0 10px 0 #2a2520; }
+#check { position: absolute; left: 20px; top: 20px; z-index: 20; color: #7f7; background: #000d; font: 18px/1.4 monospace; white-space: pre; padding: 12px; display: none; }
+/* екранні шари поза камерою (fx.js): HUD, таймер спідрану, віньєтка жанрового зламу */
+#hud { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+#timer { position: absolute; right: 46px; top: 40px; z-index: 5; pointer-events: none; font: 700 40px/1 'Courier New', monospace; color: var(--txt); background: rgba(43,35,27,.78); border: 3px solid #2b231b; border-radius: 10px; padding: 10px 24px; letter-spacing: 1px; opacity: 0; }
+#vig { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0;
+       background: radial-gradient(ellipse at 50% 46%, rgba(16,16,18,0) 40%, rgba(16,16,18,.36) 74%, rgba(16,16,18,.70) 100%); }
+
+/* ── палітра (затверджена, 1:1 з paraguay-00a / _STYLE_GUIDE_FLAT) ── */
+:root {
+  --line: #2b231b; --lw: 3px; --cl: #2b231b; --clw: 3px;
+  --ink: #2b231b; --txt: #2b231b; --accent: #a13c30; --accentDk: #7e2c23;
+  --paper: #efe6d1; --white: #fbf6ea; --skin: #f3e7d2; --blush: #e2a797;
+  --hL: #e8dcc0; --hM: #c9b48a; --hD: #a8905f; --hXD: #6e5a40;
+  --wall: #ebe0c6; --wall2: #dfd0ad; --roof: #9c7f57; --roofDk: #7f6545;
+  --glass: #4a3e31; --shoe: #3a3027; --smoke: #9a8b74; --smoke2: #b3a58c;
+  --land: #d8c7a0; --landDk: #c7b289; --stone: #cdb990;
+  --water: #b9a881; --waterLt: #d3c5a2; --hill: #e2d6b9; --hill2: #d5c6a3;
+  --leaf: #b5a071; --leafLt: #d3c196; --leafDk: #94804f;
+  --fgA: #8a7553; --fgB: #9c8762;
+}
+/* розширення, які вже є в окремих сценах Paraguay (номер сцени в коментарі); нові — тільки через kit */
+:root {
+  --soil: #b39b6b; --soilDk: #94794f;                                          /* 12 */
+  --board: #d2bf98; --boardLt: #ddcca8; --boardDk: #bfa97f; --boardXD: #a58d62; /* 01 */
+  --mud: #5f4b35; --mudLt: #7d6649;                                             /* 07 */
+  --mudL: #b9a37a; --mudM: #a08a62; --mudD: #86704c; --mudXD: #6a5739;          /* 23 */
+  --ironL: #9a907f; --ironM: #7c7262; --ironD: #5f5749; --ironXD: #463f35;      /* 23 */
+  --sky: #efe6d1;                                                               /* 10, 15 */
+  --wood: #b0936a; --woodLt: #bfa47b; --woodDk: #957a54;                        /* 14 */
+  --waterDk: #a99870;                                                           /* 16 */
+  --nWater: #44382e; --nWaterLt: #5a4b3e; --nWaterDk: #382e26;                  /* 17 */
+  --night1: #5e4e40; --night2: #4b3f34; --night3: #3c3229; --night4: #2e261f;   /* 17 */
+  --flameCore: #f3dca6; --ember: #c4673e;                                       /* 27 */
+  --flame: #d99a45; --flameLt: #f4dca2;                                         /* 28 */
+  --dusk1: #e3d1b2; --dusk2: #e9d7b7; --dusk3: #efdcb9; --sun: #eecb92; --sunHalo: #f4e3c1; /* 29 */
+  --desk: #8a6d4c; --deskDk: #735a3e; --cover: #5a4632;                         /* 32 */
+  --hair: #4b3a2b; --shawl: #4f4034; --skirt: #8b7354;                          /* 32 */
+}
+
+/* ── палітра USA Debate (kit 2.0.0): розірваний екран YES / NO, чорні силуети, рожевий акцент ── */
+:root {
+  --dInk: #0d0a1f; --dShade: #0a0626; --dVig: #0b0730; --dPink: #ff2d78; --dPinkDk: #c81e5c; --dWhite: #ffffff; --dPaper: #f4eeff;
+  --dYes1: #2d44d6; --dYes2: #2436ae; --dYesFloor: #1f2a8e; --dYesLt: #5468f0;
+  --dNo1: #7a2fcc; --dNo2: #5f22a8; --dNoFloor: #4a1c8c; --dNoLt: #9a5be8;
+  --dWin: #1b1470; --dTear: #f4eeff; --dTeal: #36d6c3;
+}
+
+/* ── лінія: .e контур, .e2 подвійний (хмари/крони), .d тонка деталь, .m світла риска, .n без контуру, .c персонажі ── */
+.e  { stroke: var(--line); stroke-width: var(--lw); stroke-linejoin: round; stroke-linecap: round; }
+.c  { stroke: var(--cl); stroke-width: var(--clw); stroke-linejoin: round; stroke-linecap: round; }
+.e2 { stroke: var(--line); stroke-width: calc(var(--lw) * 2); stroke-linejoin: round; stroke-linecap: round; }
+.d  { stroke: var(--line); stroke-width: calc(var(--lw) * .55); stroke-linejoin: round; stroke-linecap: round; }
+.m  { stroke: var(--hL); stroke-width: calc(var(--lw) * .8); stroke-linecap: round; fill: none; }
+.n  { stroke: none; }
+
+/* ── шрифти (тільки ці; файли в kit/fonts) ── */
+.t-podkova   { font-family: 'Podkova', Georgia, serif; font-weight: 800; }
+.t-golos     { font-family: 'Golos Text', sans-serif; font-weight: 500; }
+.t-golosB    { font-family: 'Golos Text', sans-serif; font-weight: 800; }
+.t-unbounded { font-family: 'Unbounded', sans-serif; font-weight: 800; }
+.t-caveat    { font-family: 'Caveat', cursive; font-weight: 700; }
+.t-anton     { font-family: 'Anton', Impact, sans-serif; font-weight: 400; }

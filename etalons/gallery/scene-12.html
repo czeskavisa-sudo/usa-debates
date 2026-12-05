@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/fonts/fonts.css">
+<link rel="stylesheet" href="../../kit/style.css">
+<script src="../../kit/vendor/gsap.min.js"></script>
+</head>
+<body>
+<!-- @@META:BEGIN -->
+<div id="root" data-title="kit gallery 12" data-start="0" data-duration="6"></div>
+<!-- @@META:END -->
+<script src="../../kit/engine.js"></script>
+<script src="../../kit/draw.js"></script>
+<script src="../../kit/fx.js"></script>
+<script src="../../kit/sound.js"></script>
+<script>
+/* ГАЛЕРЕЯ KIT, ФАЙЛ 12 — сторінка 37 (kit 1.17.0, шортс short-15 «F11F Tiger: the jet that shot itself down»):
+   aircraft f11f — side, top, front і стани (flame, flash, intake, crack, gear:false, flip, marks:false) та поруч із f86 в одному масштабі.
+   Тим самим способом, що файли 9–11: сторінки стоять у світі одна під одною, ?page=N (N = 37…) наводить камеру.
+   Знімок: npm run shoot -- "etalons/gallery/scene-12.html?page=N&t=4" etalons/gallery/page-N.jpg 1920 1080
+   Перевірка всього файла: node tools/render.js check etalons/gallery/scene-12.html */
+
+/* @@BUILD:BEGIN */
+const bgFar = $('bgFar'), mid = $('mid');
+const Q = new URLSearchParams(location.search), FIRST = 37, PAGE = +Q.get('page') || FIRST;
+const PAGES = ['F11F TIGER: SIDE, TOP, FRONT · GUNS, INTAKE, CRACK · VS F-86 (KIT 1.17.0)'];
+const TOTAL = FIRST - 1 + PAGES.length, PY = i => i * 1080;
+F(bgFar, rectD(-900, -700, 3900, 1080 * PAGES.length + 1400), 'var(--paper)');
+const pages = PAGES.map((t, i) => {
+  const g = el(mid, 'g', { transform: `translate(0 ${PY(i)})` });
+  TX(g, 960, 62, `KIT GALLERY  ·  ${FIRST + i}/${TOTAL}  ·  ${t}`, 32, { ls: 2 });
+  return g;
+});
+// плитка: обʼєкт у масштабі s, що вписує рамку box [x, y, w, h] у плитку (одна рамка на ряд — один масштаб)
+function tileR(pg, x0, y0, tw, th, label, draw, bg, box) {
+  P(pg, rrectD(x0, y0, tw, th, 12), 'var(--white)', 'd');
+  if (bg) F(pg, rrectD(x0 + 8, y0 + 8, tw - 16, th - 50, 8), bg);
+  TX(pg, x0 + tw / 2, y0 + th - 12, label, 19, { font: 'Golos Text', weight: 500, fill: 'var(--hXD)' });
+  const bb = { x: box[0], y: box[1], width: box[2], height: box[3] };
+  const aw = tw - 36, ah = th - 62, k = Math.min(aw / bb.width, ah / bb.height, 2.4);
+  const cx = x0 + tw / 2, cy = y0 + 14 + ah / 2;
+  return draw(el(pg, 'g', { transform: `translate(${cx - (bb.x + bb.width / 2) * k} ${cy - (bb.y + bb.height / 2) * k})` }), k);
+}
+const SKY = 'var(--sky)', W3 = 604, G3 = 18;
+// снаряд 20 мм для показу g.intake (у сценах його складають так само з примітивів; окремої функції в kit немає)
+const shell = (p, x, y) => { const q = el(p, 'g', { transform: `translate(${x} ${y})` }); P(q, ellD(0, 0, 18, 6.5), 'var(--ironM)'); F(q, rectD(5, -6, 2.4, 12), 'var(--accent)'); return q; };
+
+// ряд 1 — side (одна рамка — один масштаб)
+const SBOX = [-360, -184, 600, 194];
+const kS = [
+  ["aircraft type:'f11f' · side · gear · number:'3' · g.pilot", (g, s) => aircraft(g, 0, 0, s, { type: 'f11f', number: '3' })],
+  ['gear:false · flame (g.flame) · g.smoke', (g, s) => { const j = aircraft(g, 0, 0, s, { type: 'f11f', gear: false, flame: true });
+    for (const [px, py, r] of [[-30, -10, 9], [-62, -18, 12], [-100, -8, 15]]) P(j.smoke, circleD(px, py, r), 'var(--smoke2)', 'd'); return j; }],
+  ['g.flash ×4 (g.gunAt) · shell dives into g.intake', (g, s) => { const j = aircraft(g, 0, 0, s, { type: 'f11f', gear: false });
+    j.shellQ = shell(j.intake, j.intakeAt[0] + 110, j.intakeAt[1]); return j; }],
+].map(([label, draw], i) => tileR(pages[0], 36 + i * (W3 + G3), 92, W3, 236, label, draw, SKY, SBOX));
+// ряд 2 — top
+const TBOX = [-360, -172, 600, 344];
+const kT = [
+  ["view:'top' · marks:'us' · g.pilot", (g, s) => aircraft(g, 0, 0, s, { type: 'f11f', view: 'top' })],
+  ['top · flame · g.flash · shell into g.intake', (g, s) => { const j = aircraft(g, 0, 0, s, { type: 'f11f', view: 'top', flame: true });
+    j.shellQ = shell(j.intake, j.intakeAt[0] + 110, j.intakeAt[1]); return j; }],
+  ['top · flip · marks:false', (g, s) => aircraft(g, 0, 0, s, { type: 'f11f', view: 'top', flip: true, marks: false })],
+].map(([label, draw], i) => tileR(pages[0], 36 + i * (W3 + G3), 340, W3, 236, label, draw, SKY, TBOX));
+// ряд 3 — front (одна рамка — один масштаб) і side flip
+const FBOX = [-175, -182, 350, 190];
+const kF = [
+  ["view:'front' · person in g.cockpit", (g, s) => { const j = aircraft(g, 0, 0, s, { type: 'f11f', view: 'front' });
+    person(j.cockpit, 0, 40, .7, 'pilot', false, false, LWc / s, { outfit: 'flight', mood: 'calm' }); return j; }],
+  ['crack:true (g.crack, g.crackAt)', (g, s) => { const j = aircraft(g, 0, 0, s, { type: 'f11f', view: 'front', crack: true });
+    person(j.cockpit, 0, 40, .7, 'pilot', false, false, LWc / s, { outfit: 'flight', mood: 'calm' }); return j; }],
+  ['front · gear:false · g.flash', (g, s) => aircraft(g, 0, 0, s, { type: 'f11f', view: 'front', gear: false })],
+  ['front · g.intake (clipped)', (g, s) => { const j = aircraft(g, 0, 0, s, { type: 'f11f', view: 'front' });
+    j.shellQ = el(j.intake, 'g', { transform: `translate(${j.intakeAt[0]} ${j.intakeAt[1]})` }); P(j.shellQ, circleD(0, 0, 6.5), 'var(--ironM)'); F(j.shellQ, circleD(0, 0, 2.5), 'var(--accent)'); return j; }],
+].map(([label, draw], i) => tileR(pages[0], 36 + i * (360 + 12), 588, 360, 236, label, draw, SKY, FBOX));
+const kFl = tileR(pages[0], 36 + 4 * (360 + 12), 588, 360, 236, 'side · flip · marks:false', (g, s) => aircraft(g, 0, 0, s, { type: 'f11f', flip: true, marks: false }), SKY, SBOX);
+// ряд 4 — поруч із f86 на тому самому s (≈ 400 проти ≈ 370)
+const kC = [
+  ['f11f (left) and f86 (right) · same s · side', (g, s) => { aircraft(g, -230 * s, 0, s, { type: 'f11f' }); return aircraft(g, 230 * s, 0, s, { type: 'f86' }); }],
+  ['f11f and f86 · same s · top', (g, s) => { aircraft(g, -230 * s, 0, s, { type: 'f11f', view: 'top' }); return aircraft(g, 230 * s, 0, s, { type: 'f86', view: 'top' }); }, [-450, -172, 900, 344]],
+].map(([label, draw, box], i) => tileR(pages[0], 36 + i * (924 + 0), 836, 924, 236, label, draw, SKY, box || [-450, -184, 900, 194]));
+/* @@BUILD:END */
+
+/* @@SET:BEGIN */
+gsap.set(cam, C(1, 960, 540 + PY(PAGE - FIRST)));
+/* @@SET:END */
+
+/* @@TIMELINE:BEGIN */
+quiet(0, DUR);   // галерея навмисно без звуку
+T(kS[2].flash, { opacity: 1, duration: .04 }, 1);
+T(kS[2].shellQ, { x: kS[2].intakeAt[0] + 4, duration: 3, ease: 'none' }, 1);
+T(kT[1].flash, { opacity: 1, duration: .04 }, 1);
+T(kT[1].shellQ, { x: kT[1].intakeAt[0] + 4, duration: 3, ease: 'none' }, 1);
+T(kF[2].flash, { opacity: 1, duration: .04 }, 1);
+T(kF[3].shellQ, { scale: .5, svgOrigin: kF[3].intakeAt.join(' '), duration: 3, ease: 'none' }, 1);
+/* @@TIMELINE:END */
+
+/* @@LIVE:BEGIN */
+function live(g, cx, cy, s) {
+  libLive(g);
+}
+/* @@LIVE:END */
+
+/* @@SOUND:BEGIN — галерея беззвучна */
+function sound() {
+}
+/* @@SOUND:END */
+</script>
+</body>
+</html>

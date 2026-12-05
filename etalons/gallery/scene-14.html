@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/fonts/fonts.css">
+<link rel="stylesheet" href="../../kit/style.css">
+<script src="../../kit/vendor/gsap.min.js"></script>
+</head>
+<body>
+<!-- @@META:BEGIN -->
+<div id="root" data-title="kit gallery 14" data-start="0" data-duration="6"></div>
+<!-- @@META:END -->
+<script src="../../kit/engine.js"></script>
+<script src="../../kit/draw.js"></script>
+<script src="../../kit/fx.js"></script>
+<script src="../../kit/sound.js"></script>
+<script>
+/* ГАЛЕРЕЯ KIT, ФАЙЛ 14 — сторінки 39–41 (kit 1.19.0, відео 10 «Project Azorian»):
+   39 — glomarExplorer, captureVehicle, submarine type 'golf2' (part, wreck, xray);
+   40 — deepSea, liner, hmbBarge, FLAG_SU_NAVY, foldedFlag({stripes}), burialBox, tvSet, courtroom({emblem});
+   41 — картинка-звірка: усі нові предмети разом, у типових для відео поєднаннях.
+   Тим самим способом, що файли 9–13: сторінки стоять у світі одна під одною, ?page=N (N = 39…41) наводить камеру.
+   Знімок: npm run shoot -- "etalons/gallery/scene-14.html?page=N&t=4" etalons/gallery/page-N.jpg 1920 1080
+   Перевірка всього файла: node tools/render.js check etalons/gallery/scene-14.html */
+
+/* @@BUILD:BEGIN */
+const bgFar = $('bgFar'), mid = $('mid');
+const Q = new URLSearchParams(location.search), FIRST = 39, PAGE = +Q.get('page') || FIRST;
+const PAGES = ['GLOMAR EXPLORER, CLEMENTINE, GOLF II (KIT 1.19.0)', 'DEEP SEA, TITANIC, HMB-1, NAVY FLAG, BURIAL, TV, COURT (KIT 1.19.0)', 'PROJECT AZORIAN: ALL NEW ITEMS TOGETHER (KIT 1.19.0)'];
+const TOTAL = FIRST - 1 + PAGES.length, PY = i => i * 1080;
+F(bgFar, rectD(-900, -700, 3900, 1080 * PAGES.length + 1400), 'var(--paper)');
+const pages = PAGES.map((t, i) => {
+  const g = el(mid, 'g', { transform: `translate(0 ${PY(i)})` });
+  TX(g, 960, 62, `KIT GALLERY  ·  ${FIRST + i}/${TOTAL}  ·  ${t}`, 32, { ls: 2 });
+  return g;
+});
+// плитка: обʼєкт у масштабі s, що вписує рамку box [x, y, w, h] у плитку
+function tileR(pg, x0, y0, tw, th, label, draw, bg, box) {
+  P(pg, rrectD(x0, y0, tw, th, 12), 'var(--white)', 'd');
+  if (bg) F(pg, rrectD(x0 + 8, y0 + 8, tw - 16, th - 50, 8), bg);
+  TX(pg, x0 + tw / 2, y0 + th - 12, label, 19, { font: 'Golos Text', weight: 500, fill: 'var(--hXD)' });
+  const aw = tw - 36, ah = th - 62, k = Math.min(aw / box[2], ah / box[3], 2.4);
+  const cx = x0 + tw / 2, cy = y0 + 14 + ah / 2;
+  return draw(el(pg, 'g', { transform: `translate(${cx - (box[0] + box[2] / 2) * k} ${cy - (box[1] + box[3] / 2) * k})` }), k);
+}
+const SKY = 'var(--sky)', SEA = 'var(--water)', DEEP = 'var(--nWater)', NIGHT = 'var(--night3)';
+const row = (pg, y, h, list) => { let x = 36; const gap = 12, W = (1848 - gap * (list.length - 1)); const sum = list.reduce((a, t) => a + (t[4] || 1), 0);
+  return list.map(([label, draw, bg, box, wt = 1]) => { const tw = Math.round(W * wt / sum); const r = tileR(pg, x, y, tw, h, label, draw, bg, box); x += tw + gap; return r; }); };
+
+/* ---------- сторінка 39 ---------- */
+const SHIP = [-620, -476, 1150, 540];
+const p39a = row(pages[0], 92, 318, [
+  ['glomarExplorer · default', (g, s) => glomarExplorer(g, 0, 0, s), SKY, SHIP],
+  ['cutaway · g.poolIn ← claw · doors open', (g, s) => { const e = glomarExplorer(g, 0, 0, s, { cutaway: true, doors: 'open' });
+    e.cv = captureVehicle(e.poolIn, 0, -66, .32, { lw: LWc / s, open: 0 }); return e; }, SKY, SHIP],
+  ['crates 8 · legs 180 · pipe 2 · g.pipeTip', (g, s) => { const e = glomarExplorer(g, 0, 0, s, { crates: 8, legs: 180, pipe: 2 });
+    captureVehicle(e.pipeTip, 0, 0, .32, { lw: LWc / s }); return e; }, SKY, [-620, -476, 1150, 780]],
+]);
+const CVB = [-330, -50, 660, 400];
+const p39b = row(pages[0], 422, 318, [
+  ['captureVehicle · open 1', (g, s) => captureVehicle(g, 0, 0, s), DEEP, CVB],
+  ['close 1 · crack .7', (g, s) => captureVehicle(g, 0, 0, s, { open: 0, crack: .7 }), DEEP, CVB],
+  ["hold 'sub' · close 1", (g, s) => captureVehicle(g, 0, 0, s, { open: 0, hold: 'sub' }), DEEP, [-420, -50, 840, 400]],
+  ["hold 'bow' · close 1", (g, s) => captureVehicle(g, 0, 0, s, { open: 0, hold: 'bow' }), DEEP, CVB],
+  ['g.pairs[1] snapped', (g, s) => captureVehicle(g, 0, 0, s, { open: .4, crack: 1 }), DEEP, CVB],
+]);
+const SUB = [-370, -230, 760, 280];
+const p39c = row(pages[0], 752, 318, [
+  ["submarine · type 'golf2'", (g, s) => submarine(g, 0, 0, s, { type: 'golf2' }), SEA, SUB],
+  ['golf2 · surfaced · xray', (g, s) => submarine(g, 0, 0, s, { type: 'golf2', surfaced: true, xray: true }), SKY, SUB],
+  ["part 'aft' + part 'bow'", (g, s) => { submarine(g, 0, 0, s, { type: 'golf2', part: 'aft' }); return submarine(g, 40 * s, 30 * s, s, { type: 'golf2', part: 'bow' }); }, SEA, SUB],
+  ['golf2 · wreck', (g, s) => submarine(g, 0, 0, s, { type: 'golf2', wreck: true }), DEEP, SUB],
+  ["wreck · part 'bow'", (g, s) => submarine(g, -300 * s, 0, s, { type: 'golf2', wreck: true, part: 'bow' }), DEEP, [-80, -110, 160, 160]],
+]);
+
+/* ---------- сторінка 40 ---------- */
+const p40a = row(pages[1], 92, 330, [
+  ['deepSea · marks', (g, s) => { const d = deepSea(g, 0, 0, s, { w: 1200, h: 2400, size: 60, marks: [[12500, 'TITANIC']] });
+    liner(g, 760 * s, d.yAt(12500) * s, s, { wreck: true, lw: LWc }); submarine(g, 880 * s, (d.seabedY - 6) * s, s * .8, { type: 'golf2', wreck: true, lw: LWc }); return d; }, null, [0, 0, 1200, 2400], .7],
+  ['liner · default', (g, s) => liner(g, 0, 0, s), SEA, [-370, -200, 740, 240]],
+  ['liner · wreck · lights', (g, s) => liner(g, 0, 0, s, { wreck: true, lights: true }), DEEP, [-130, -430, 560, 490]],
+  ['courtroom · emblem false', (g, s) => courtroom(g, 0, 0, s, { emblem: false }), null, [0, 0, 1920, 1080], 1.15],
+]);
+const BAR = [-330, -150, 660, 220];
+const p40b = row(pages[1], 434, 310, [
+  ["hmbBarge · roof 'closed'", (g, s) => hmbBarge(g, 0, 0, s), SEA, BAR],
+  ["roof 'open' · g.inside · g.wall .25", (g, s) => { const h = hmbBarge(g, 0, 0, s, { roof: 'open' }); captureVehicle(h.inside, 0, -118, .45, { lw: LWc / s, open: 0 }); return h; }, SEA, [-640, -150, 1280, 220]],
+  ['pose.sunk .5', (g, s) => hmbBarge(g, 0, 0, s, { sunk: .5 }), SEA, [-330, -150, 660, 360]],
+  ["courtroom · emblem 'us'", (g, s) => courtroom(g, 0, 0, s, { emblem: 'us' }), null, [0, 0, 1920, 1080], 1.15],
+]);
+const p40c = row(pages[1], 756, 316, [
+  ['FLAG_SU_NAVY', (g, s) => { flagPole(g, -40 * s, 40 * s, s * .62, { stripes: FLAG_SU_NAVY, lw: LWc }); return flagTile(g, 40 * s, -130 * s, s, { stripes: FLAG_SU_NAVY, w: 90, h: 60, lw: LWc }); }, SKY, [-80, -180, 230, 230]],
+  ['foldedFlag · stripes', (g, s) => { foldedFlag(g, -70 * s, 0, s, { stripes: FLAG_SU_NAVY }); return foldedFlag(g, 70 * s, 0, s); }, SKY, [-140, -70, 280, 80]],
+  ['burialBox', (g, s) => burialBox(g, 0, 0, s), SKY, [-130, -110, 260, 120]],
+  ['burialBox · tilt 20', (g, s) => { burialBox(g, -60 * s, 0, s * .6, { flag: null, lw: LWc }); return burialBox(g, 40 * s, 0, s * .6, { tilt: 20, lw: LWc }); }, SKY, [-140, -110, 280, 130]],
+  ['tvSet · label', (g, s) => { const t = tvSet(g, 0, 0, s, { label: 'NATIONAL TV' }); studioMic(t.content, 0, 22, .3, { lw: LWc / s }); return t; }, SKY, [-130, -330, 260, 340]],
+  ['tvSet · on:false', (g, s) => tvSet(g, 0, 0, s, { on: false }), SKY, [-130, -330, 260, 340]],
+]);
+
+/* ---------- сторінка 41: звірка ---------- */
+const z = {};
+z.deep = tileR(pages[2], 36, 92, 560, 980, 'deepSea + liner wreck lights + golf2 wreck', (g, s) => { const d = deepSea(g, 0, 0, s, { w: 1200, h: 2160, size: 44, marks: [[12500, 'TITANIC'], [16500, 'K-129']] });
+  liner(g, 780 * s, d.yAt(12500) * s, s, { wreck: true, lights: true, lw: LWc }); submarine(g, 880 * s, (d.seabedY - 6) * s, s * .8, { type: 'golf2', wreck: true, lw: LWc }); return d; }, null, [0, 0, 1200, 2160]);
+z.ship = tileR(pages[2], 608, 92, 1276, 470, 'glomarExplorer cutaway · captureVehicle in g.poolIn holding the bow · crates · flag', (g, s) => {
+  const e = glomarExplorer(g, 0, 0, s, { cutaway: true, crates: 5 }); z.cv = captureVehicle(e.poolIn, 0, -66, .32, { lw: LWc / s, open: 0, hold: 'bow' }); return e; }, SKY, [-620, -476, 1150, 540]);
+z.cv2 = tileR(pages[2], 608, 574, 420, 250, 'captureVehicle · crack · hold sub', (g, s) => captureVehicle(g, 0, 0, s, { open: 0, crack: .8, hold: 'sub' }), DEEP, [-420, -50, 840, 400]);
+z.sub = tileR(pages[2], 1036, 574, 420, 250, 'golf2 · surfaced · xray', (g, s) => submarine(g, 0, 0, s, { type: 'golf2', surfaced: true, xray: true, number: '722' }), SKY, SUB);
+z.barge = tileR(pages[2], 1464, 574, 420, 250, 'hmbBarge · roof open', (g, s) => hmbBarge(g, 0, 0, s, { roof: 'open' }), SEA, [-640, -150, 1280, 220]);
+z.box = tileR(pages[2], 608, 836, 310, 236, 'burialBox · tilt 12', (g, s) => burialBox(g, 0, 0, s, { tilt: 12 }), 'var(--dusk2)', [-130, -130, 280, 140]);
+z.fold = tileR(pages[2], 926, 836, 230, 236, 'foldedFlag · NAVY', (g, s) => foldedFlag(g, 0, 0, s, { stripes: FLAG_SU_NAVY }), SKY, [-70, -70, 140, 80]);
+z.tv = tileR(pages[2], 1164, 836, 230, 236, 'tvSet · NATIONAL TV', (g, s) => { const t = tvSet(g, 0, 0, s, { label: 'NATIONAL TV' }); studioMic(t.content, 0, 22, .3, { lw: LWc / s }); return t; }, SKY, [-130, -330, 260, 340]);
+z.court = tileR(pages[2], 1402, 836, 482, 236, "courtroom · emblem 'us'", (g, s) => courtroom(g, 0, 0, s, { emblem: 'us' }), null, [0, 0, 1920, 1080]);
+/* @@BUILD:END */
+
+/* @@SET:BEGIN */
+gsap.set(cam, C(1, 960, 540 + PY(PAGE - FIRST)));
+gsap.set(p39b[4].pairs[1], { rotation: 34, x: 30, y: 60, opacity: .85, svgOrigin: p39b[4].fingerAt[1] });
+gsap.set(p40b[1].wall, { opacity: .25 });
+gsap.set(z.cv, { opacity: 1 });
+/* @@SET:END */
+
+/* @@TIMELINE:BEGIN */
+quiet(0, DUR);   // галерея навмисно без звуку
+T(p39a[0].pose, { pipe: 0, duration: .3 }, 1);
+T(p39b[0].pose, { close: 0, duration: .3 }, 1);
+T(p40b[2].pose, { sunk: .5, duration: .3 }, 1);
+/* @@TIMELINE:END */
+
+/* @@LIVE:BEGIN */
+function live(g, cx, cy, s) {
+  libLive(g);
+}
+/* @@LIVE:END */
+
+/* @@SOUND:BEGIN — галерея беззвучна */
+function sound() {
+}
+/* @@SOUND:END */
+</script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../../../kit/fonts/fonts.css">
+<link rel="stylesheet" href="../../../../kit/style.css">
+<script src="../../../../kit/vendor/gsap.min.js"></script>
+</head>
+<body>
+<!-- @@META:BEGIN — назва сцени й межі в ролику (секунди). data-start/data-duration пише tools/timeline.py, руками не вигадувати -->
+<div id="root" data-title="04 — Clash 2 NO: SCAN and honeypot, Who's right?" data-start="38.3667" data-duration="15.3666" data-w="1080" data-h="1920"></div>
+<!-- @@META:END -->
+<script src="../../../../kit/engine.js"></script>
+<script src="../../../../kit/draw.js"></script>
+<script src="../../../../kit/fx.js"></script>
+<script src="../../../../kit/debate.js"></script>
+<script src="../../../../kit/sound.js"></script>
+<script>
+/* Сцена = лише блоки нижче й лише виклики kit (довідник kit/KIT.md). Свої кольори, товщини, шрифти,
+   копії функцій kit і Math.random заборонені — `render check` їх ловить. Текст у кадрі — англійською. */
+
+/* @@BUILD:BEGIN — малюнок без анімації. Шари: bgFar (далекий фон, паралакс), mid (усе основне), fg (розмитий передній план) */
+const bgFar = $('bgFar'), mid = $('mid'), fg = $('fg');
+const st = debateStage(bgFar);
+const dust = particles(bgFar, {n: 22, y1: 1450});
+const dust2 = particles(bgFar, {n: 16, y1: 1450, big: true, op: 0});
+const ban = motionBanner(mid, 540, 170, 'BAN SOCIAL MEDIA <16?', {size: 60});
+const yes = debater(mid, 285, 1505, .98, {side: 'YES'});
+const no = debater(mid, 795, 1505, .98, {side: 'NO', mood: 'smug', pose: 'point'});
+const mod = moderator(mid, 540, 1830, .8);
+
+/* вставка NO: посвідчення KID і ADULT під відкритим замком */
+const pile = el(mid, 'g');
+const kidW = el(pile, 'g');
+dIdCard(kidW, 690, 700, .7, {label: 'KID'});
+const adDrop = el(pile, 'g'), adSq = el(adDrop, 'g');
+dIdCard(adSq, 870, 740, .7, {label: 'ADULT'});
+const lkW = el(pile, 'g');
+dLock(lkW, 780, 600, .8, {open: true});
+
+const plW = el(mid, 'g');
+dPlate(plW, 540, 760, "WHO'S RIGHT", {value: '?', size: 104});
+const phW = el(mid, 'g');
+const ph1 = dPhone(phW, 540, 820, .9, {text: 'FULL DEBATE', sub: 'both sides'});
+const ph2W = el(phW, 'g');
+const ph2 = dPhone(ph2W, 540, 820, .9, {text: 'every number', sub: 'both sides'});
+ph1.text.style.fontSize = '34px'; ph2.text.style.fontSize = '29px';
+const pl2W = el(mid, 'g');
+dPlate(pl2W, 540, 760, 'LINK BELOW', {value: '!', size: 104});
+debateVignette(fg);
+/* @@BUILD:END */
+
+/* @@SET:BEGIN — тільки gsap.set; перший рядок — камера кадру 0 */
+gsap.set(cam, C(1.2, 540, 1080));
+gsap.set(kidW, {scale: 0, opacity: 0, svgOrigin: '690 700'});
+gsap.set(adDrop, {y: -900});
+gsap.set(adSq, {svgOrigin: '870 800'});
+gsap.set(lkW, {scale: 0, opacity: 0, svgOrigin: '780 600'});
+gsap.set(plW, {opacity: 0, scale: .6, svgOrigin: '540 760'});
+gsap.set(no.head, {transformOrigin: '50% 100%'});
+gsap.set(phW, {opacity: 0, scale: .6, svgOrigin: '540 820'});
+gsap.set(ph2W, {opacity: 0});
+gsap.set(pl2W, {opacity: 0, scale: .6, svgOrigin: '540 760'});
+/* @@SET:END */
+
+/* @@TIMELINE:BEGIN — тільки T(), CAM(), shake(), squash() і прийоми fx.js; кожна дія — на своєму слові */
+T(no.head, {rotation: -6, y: -8, duration: .45, ease: 'power2.out'}, .07);
+const sc = slamWord(mid, 'SCAN', 1.61, {x: 540, y: 780, size: 230, from: 'right', maxW: 880, side: 'NO'});
+recoil(yes, 2.09, 6); mood(yes, 2.09, 'shock');
+CUT(2.9, 1.45, 780, 1150); const sco = sc.out(2.9); mood(no, 2.9, 'angry'); gesture(no, 2.9, 'point');
+T(no.head, {rotation: 0, y: 0, duration: .45, ease: 'power2.out'}, 2.9);
+T(kidW, {scale: 1, opacity: 1, duration: .4, ease: 'back.out(2)'}, 4.29);
+CUT(5.4, 1.25, 780, 900); T(ban.g, {opacity: 0, duration: .01}, 5.4);
+T(adDrop, {y: 0, duration: .35, ease: 'power2.in'}, 5.4); squash(adSq, 5.75, 1.12, .85);
+T(lkW, {scale: 1, opacity: 1, duration: .4, ease: 'back.out(2)'}, 6.3);
+CUT(7.43, 1, 540, 960); T(ban.g, {opacity: 1, duration: .01}, 7.43);
+T(pile, {opacity: 0, duration: .3}, 7.43);
+mood(yes, 7.43, 'calm'); gesture(yes, 7.43, 'down'); mood(no, 7.43, 'calm'); gesture(no, 7.43, 'down');
+T(plW, {opacity: 1, scale: 1, duration: .45, ease: 'back.out(2)'}, 8.23);
+mood(mod, 8.23, 'calm');
+T(plW, {opacity: 0, scale: .8, duration: .3, ease: 'power2.in'}, 9.25);
+T(phW, {opacity: 1, scale: 1, duration: .45, ease: 'back.out(2)'}, 9.25);
+T(ph2W, {opacity: 1, duration: .15}, 11.97);
+CAM(13.21, 1.1, 540, 1000, 1.2);
+T(phW, {opacity: 0, duration: .3}, 14.49);
+T(pl2W, {opacity: 1, scale: 1, duration: .45, ease: 'back.out(2)'}, 14.49);
+/* @@TIMELINE:END */
+
+/* @@LIVE:BEGIN — постійний рух, що НЕ є сюжетом (вогник, пил, дихання); тільки від загального часу g, без стану */
+function live(g, cx, cy, s) {
+  particlesLive(dust, g); particlesLive(dust2, g);
+  talkLive(no, g, [[38.367, 46]]);
+  talkLive(mod, g, [[46.35, 53.7]]);
+  const l = g - 38.3667;   // обидві трибуни завжди однаково: світло 8.23–9.25, спалах з 10.81
+  const lt = (l >= 8.23 && l < 9.25) ? 1 : (l >= 10.81 && l < 11.7) ? 1 - (l - 10.81) / .9 : 0;
+  yes.glow.setAttribute('opacity', lt.toFixed(2)); no.glow.setAttribute('opacity', lt.toFixed(2));
+  dust2.forEach(o => o.g.setAttribute('opacity', l >= 14.49 ? .6 : 0));
+}
+/* @@LIVE:END */
+
+/* @@SOUND:BEGIN — кожна подія таймлайну = свій звук на своїй секунді (на 0,02–0,07 с раніше за картинку) */
+function sound() {
+  rustle(.04, .25, .8, .05);
+  whoosh(1.42, .2, 1600, 500, .1); slamSound(sc, .85, 80); crowdOoh(1.7, 1, .3);
+  rustle(2.05, .2, 1.3, .06);
+  whoosh(2.84, .3, 500, 1100, .1); rustle(2.88, .25, .8, .06); click(2.9, 1.3, .06);
+  statPop(4.25, .6);
+  click(5.36, .8, .12); rustle(5.4, .3, 1.4, .05); thud(5.74, 130, .3);
+  fmBell(6.26, 350, .5, .08);
+  whoosh(7.38, .3, 900, 400, .05); rustle(7.43, .3, .7, .05); click(7.45, .8, .05);
+  whoosh(8.18, .25, 500, 1100, .07); click(8.2, .6, .05); fmBell(8.21, 1500, .7, .06);
+  whoosh(9.2, .25, 1000, 300, .07); statPop(9.24, .7);
+  fmBell(10.77, 1800, .7, .06);
+  click(11.94, 1.5, .08);
+  whoosh(13.2, 1.2, 1200, 2200, .04);
+  rustle(14.45, .3, .8, .06); statPop(14.5, .7); fmBell(14.52, 1300, .7, .05);
+}
+/* @@SOUND:END */
+</script>
+</body>
+</html>

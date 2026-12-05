@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/fonts/fonts.css">
+<link rel="stylesheet" href="../../kit/style.css">
+<script src="../../kit/vendor/gsap.min.js"></script>
+</head>
+<body>
+<!-- @@META:BEGIN — назва й межі сцени в ролику (секунди). data-start/data-duration пише tools/timeline.py -->
+<div id="root" data-title="12 — Argentina said no (etalon on kit)" data-start="209.46" data-duration="24.28"></div>
+<!-- @@META:END -->
+<script src="../../kit/engine.js"></script>
+<script src="../../kit/draw.js"></script>
+<script src="../../kit/fx.js"></script>
+<script src="../../kit/sound.js"></script>
+<script>
+/* ЕТАЛОН: paraguay-12 «Argentina said no», перенесений на kit. Тут лише те, що належить сцені:
+   BUILD / SET / TIMELINE / LIVE / SOUND. Каркас, камера, палітра, примітиви, штамп, хрест, typeIn і звуки — з kit. */
+
+/* @@BUILD:BEGIN */
+/* ПЛАСКИЙ ВЕКТОР (explainer). Частина 12 — штаб Лопеса в розрізі:
+   нагорі польовий намет (карта маршруту крізь Аргентину; «чемне прохання» до посла Аргентини),
+   під землею — бліндаж-штабна (макет кордону з олов'яними солдатиками; табло «AT WAR WITH»).
+   Координати й групи всіх рухомих — ті самі, що читають SET / TIMELINE / live(). */
+const bgFar = $('bgFar'), mid = $('mid'), fg = $('fg');
+let lanternFlame;
+const dust = [];
+// LEGACY-варіанти сцени 12 (не в kit; kit-версії малюють інакше — див. звіт): cloud12, face12, barrel12, crate12, horse12
+function cloud12(parent,x,y,s){ const g=el(parent,'g',{transform:`translate(${x} ${y}) scale(${s})`},`--lw:${(2/s).toFixed(3)}px`);
+  blob(g,[[-70,4,26],[-26,-20,40],[30,-12,36],[74,6,22]],'var(--white)', rectR(-70,4,144,24)); Ld(g,'M -16 -40 q 18 -12 32 2'); return g; }
+// хвиляста тканина прапора: смуги tones від древка x0 до x1 (x1 < x0 — прапор ліворуч)
+function flagCloth(parent,x0,x1,y0,h,tones,amp=5,emblem=0){
+  const N=10, n=tones.length, yo=x=>amp*Math.sin((x-x0)/(x1-x0)*Math.PI*1.6);
+  const edge=k=>{ const a=[]; for(let i=0;i<=N;i++){ const x=x0+(x1-x0)*i/N; a.push([x, y0+h*k/n+yo(x)]); } return a; };
+  for(let k=0;k<n;k++) F(parent, polyD([...edge(k),...edge(k+1).reverse()]), tones[k]);
+  P(parent, polyD([...edge(0),...edge(n).reverse()]),'none');
+  if(emblem){ const ex=(x0+x1)/2, ey=y0+h/2+yo(ex); P(parent, circleD(ex,ey,emblem),'var(--white)','d'); F(parent, polyD(starPts(ex,ey,emblem*.6,emblem*.25)),'var(--hM)'); }
+}
+const PY=['var(--accent)','var(--white)','var(--glass)'], AR=['var(--hM)','var(--white)','var(--hM)'];
+// обличчя: очі-крапки з бліком, рум'янець; mood: calm | stern | sleep; look — зсув зіниць
+function face12(g,cy,mood='calm',look=0,mouth=true){
+  for(const sx of [-1,1]){
+    if(mood==='sleep') P(g,`M ${sx*6.2-3} ${cy-1} Q ${sx*6.2} ${cy+2} ${sx*6.2+3} ${cy-1}`,'none','d');
+    else { F(g, circleD(sx*6.2+look,cy-1,2.6),'var(--line)'); F(g, circleD(sx*6.2+look+.9,cy-2,.95),'var(--white)'); }
+    F(g, ellD(sx*11.2,cy+5.5,3.4,2.1),'var(--blush)');
+  }
+  if(mood==='stern') P(g,`M -10.5 ${cy-9.5} L -3.5 ${cy-6.5} M 10.5 ${cy-9.5} L 3.5 ${cy-6.5}`,'none');
+  if(mouth){ if(mood==='stern') P(g,`M -4 ${cy+8.5} L 4 ${cy+8.5}`,'none');
+    else if(mood==='sleep') P(g, ellD(0,cy+8.5,2,2.4),'var(--glass)','d');
+    else P(g,`M -4.2 ${cy+7} Q 0 ${cy+10.5} 4.2 ${cy+7}`,'none'); }
+}
+function barrel12(parent,x,y,s){ const g=G(parent,x,y,s,{},1.7);
+  P(g,'M -16 -30 Q -22 0 -16 30 L 16 30 Q 22 0 16 -30 Z','var(--hM)');
+  for(const ry of [-17,17]) P(g,`M -18.6 ${ry-3} Q 0 ${ry+1} 18.6 ${ry-3} L 18.6 ${ry+2} Q 0 ${ry+6} -18.6 ${ry+2} Z`,'var(--hXD)','d');
+  Ld(g,'M -6 -29 L -7 29 M 6 -29 L 7 29'); P(g, ellD(0,-30,16,4),'var(--hD)'); return g; }
+function crate12(parent,x,y,w,h,txt){ P(parent, rectD(x,y,w,h),'var(--hM)'); Ld(parent,`M ${x} ${y+8} L ${x+w} ${y+8} M ${x} ${y+h-8} L ${x+w} ${y+h-8} M ${x+6} ${y+8} L ${x+w-6} ${y+h-8}`);
+  if(txt) TX(parent,x+w/2,y+h/2+6,txt,Math.min(18,h*.3),{fill:'var(--hXD)'}); }
+
+// шари (порядок малювання): конструкція → макет (з.3) → табло (з.4) → стіл з картою (з.1) → посли (з.2) → ліхтар
+const LS = layer(mid,2), L3 = layer(mid,1.3), L4 = layer(mid,2), L1 = layer(mid,2.2), L2 = layer(mid,1.7), LT = layer(mid,2);
+
+/* ---- далекий план: видно лише крізь віконце (табір) і вхід намету (пампа з конем посла) ---- */
+F(bgFar, rectD(-900,-700,3900,2900),'var(--paper)');
+const BG = layer(bgFar,2);
+{ const x=640,y=168,r=24; for(let i=0;i<12;i++){ const a=i/12*Math.PI*2; Ld(BG,`M ${x+Math.cos(a)*(r+9)} ${y+Math.sin(a)*(r+9)} L ${x+Math.cos(a)*(r+20)} ${y+Math.sin(a)*(r+20)}`); } P(BG, circleD(x,y,r),'var(--white)'); }
+cloud12(BG,440,182,.5); cloud12(BG,800,140,.42); cloud12(BG,1900,470,.55); cloud12(BG,2060,430,.4);
+hillBand(BG,262,46,150,'var(--hill)',-900,1300);
+palm(BG,370,300,.3,{lw:2}); palm(BG,724,302,.26,{lw:2});
+hillBand(BG,292,20,110,'var(--hill2)',-900,1300);
+P(BG, rectD(-900,302,2200,1800),'var(--land)');
+function campTent(p,x,y,s){ P(p,`M ${x-30*s} ${y} L ${x} ${y-36*s} L ${x+30*s} ${y} Z`,'var(--white)'); P(p,`M ${x} ${y-36*s} L ${x-7*s} ${y} L ${x+7*s} ${y} Z`,'var(--hD)','d'); Ld(p,`M ${x} ${y-36*s} L ${x} ${y-44*s}`); }
+[[330,324,.8],[404,320,1],[474,328,.9],[600,322,1.1],[686,328,.85],[770,322,1]].forEach(([x,y,s])=>campTent(BG,x,y,s));
+limb(BG,'M 540 332 L 540 238','var(--hD)',3); flagCloth(BG,541,584,240,24,PY,3);
+for(let i=0;i<7;i++){ const x=388+i*30; F(BG, rectD(x-4,336,8,12),'var(--accent)'); F(BG, circleD(x,331,4.5),'var(--skin)'); Ld(BG,`M ${x+5} 348 L ${x+6} 318`); }
+hillBand(BG,585,40,130,'var(--hill)',1300,2900);
+hillBand(BG,612,16,100,'var(--hill2)',1300,2900);
+P(BG, rectD(1300,620,1600,1500),'var(--land)');
+F(BG,'M 1884 622 L 1904 622 L 2000 830 L 1830 830 Z','var(--landDk)');
+{ const t=G(BG,2010,650,.8,{},2); P(t,'M -8 0 Q -4 -40 -14 -70 L 14 -70 Q 4 -40 8 0 Z','var(--hD)');
+  blob(t,[[0,-96,40],[-36,-80,28],[36,-80,28],[-18,-118,28],[22,-116,26]],'var(--leaf)'); }
+function horse12(p,x,y,s){ const g=G(p,x,y,s,{},2);   // дивиться ліворуч, копита на y=0
+  F(g, ellD(0,0,46,5),'var(--landDk)');
+  for(const lx of [-26,-14,20,32]) limb(g,`M ${lx} -40 L ${lx} -4`,'var(--hD)',7);
+  limb(g,'M 42 -66 Q 56 -56 52 -30','var(--hXD)',5);
+  P(g,'M -38 -66 Q -40 -40 -20 -36 L 30 -36 Q 46 -40 42 -62 Q 38 -76 10 -76 L -20 -76 Q -34 -76 -38 -66 Z','var(--hD)');
+  P(g,'M -30 -70 L -48 -104 Q -52 -112 -60 -110 L -72 -96 Q -74 -88 -66 -88 L -54 -92 L -40 -60 Z','var(--hD)');
+  P(g,'M -44 -106 Q -36 -100 -28 -74 L -34 -70 Q -40 -92 -48 -100 Z','var(--hXD)');
+  P(g,'M -52 -108 L -50 -120 L -45 -108 Z','var(--hD)','d');
+  P(g, rectD(-14,-78,30,16),'var(--hL)','d'); P(g,'M -12 -78 Q -10 -90 2 -88 Q 14 -90 16 -78 Z','var(--glass)');
+  F(g, circleD(-58,-102,2),'var(--line)'); return g; }
+horse12(BG,1912,716,.9);
+for(let i=0;i<14;i++){ const x=rr(1780,2080), y=rr(660,800); P(BG,`M ${x} ${y} l -4 -8 l 4 4 l 3 -10 l 3 10 l 4 -5 l -2 9 Z`,'var(--leaf)','d'); }
+
+/* ---- намет (верхній ярус): стеля, фестони, полотняна стіна з віконцем і входом ---- */
+F(LS, rectD(-900,-700,3900,742),'var(--wall2)');
+for(let x=-900;x<=2900;x+=180) Ld(LS,`M 990 -200 L ${x} 38`);
+const wallP = P(LS, rectD(-900,40,3900,760)+' '+rectD(300,110,360,230)+' M 1860 800 L 1860 482 Q 1960 404 2060 482 L 2060 800 Z','var(--wall)');
+wallP.setAttribute('fill-rule','evenodd');
+{ const holes=[[300,660,110,340],[1860,2060,400,800]];
+  for(let x=-815;x<2900;x+=170){ let segs=[[96,756]];
+    for(const [a,b,t,u] of holes) if(x>a-6&&x<b+6) segs=segs.flatMap(([s,e])=>{ const r=[]; if(s<t-6) r.push([s,Math.min(e,t-6)]); if(e>u+6) r.push([Math.max(s,u+6),e]); return r; });
+    segs.forEach(([s,e])=>Ld(LS,`M ${x} ${s} L ${x} ${e}`)); } }
+for(const [a,b] of [[-900,1848],[2072,2900]]){ P(LS, rectD(a,420,b-a,16),'var(--wall2)'); for(let x=a+40;x<b-20;x+=85) F(LS, circleD(x,428,3.2),'var(--hD)'); }
+for(const [a,b] of [[-900,1860],[2060,2900]]) P(LS, rectD(a,756,b-a,44),'var(--wall2)');
+for(let x=-860;x<2900;x+=85) if(x<1840||x>2080) Ld(LS,`M ${x} 762 q 6 18 0 34`);
+P(LS, rectD(-900,34,3900,32),'var(--hD)'); Lm(LS,'M -900 50 L 2900 50');
+for(let x=-900,i=0;x<2900;x+=60,i++) P(LS,`M ${x} 66 Q ${x+30} 100 ${x+60} 66 Z`, i%2?'var(--hL)':'var(--hM)');
+// віконце: скручений полог, ремінці, шов навколо
+P(LS, rrectD(284,90,392,26,13),'var(--hL)'); Ld(LS,'M 298 103 L 662 103');
+for(const sx of [340,620]) P(LS, rectD(sx-5,84,10,56),'var(--hD)','d');
+el(LS,'path',{d:rectD(292,104,376,244), fill:'none', class:'d'},'stroke-dasharray:8 7');
+// вхід: підв'язані поли
+P(LS,'M 1860 470 Q 1915 420 1950 410 Q 1900 520 1902 620 Q 1904 700 1886 800 L 1860 800 Z','var(--wall2)');
+P(LS,'M 2060 470 Q 2005 420 1970 410 Q 2020 520 2018 620 Q 2016 700 2034 800 L 2060 800 Z','var(--wall2)');
+Ld(LS,'M 1880 480 Q 1898 560 1892 620 M 2040 480 Q 2022 560 2028 620');
+P(LS, ellD(1900,620,9,14),'var(--hD)','d'); P(LS, ellD(2020,620,9,14),'var(--hD)','d');
+// центральна жердина намету
+P(LS, rectD(980,-200,20,1000),'var(--roof)'); Ld(LS,'M 986 -180 L 986 780 M 994 120 L 994 520');
+P(LS, rectD(972,770,36,30),'var(--roofDk)'); P(LS, rectD(974,-12,32,10),'var(--hM)','d');
+// долівка намету (утоптана земля, солома)
+P(LS, rectD(-900,800,3900,72),'var(--land)');
+for(let i=0;i<90;i++){ const x=rr(-880,2880), y=rr(812,864); Ld(LS,`M ${x} ${y} l ${rr(8,18)} ${rr(-3,3)}`); }
+/* ---- зріз ґрунту, накат із колод, бліндаж ---- */
+P(LS, rectD(-900,872,3900,72),'var(--soil)');
+for(let i=0;i<90;i++){ const x=rr(-880,2880), y=rr(884,934), r=rr(4,10); P(LS, ellD(x,y,r,r*.7), i%3?'var(--hM)':'var(--soilDk)','d'); }
+for(let i=0;i<16;i++){ const x=rr(-800,2800); Ld(LS,`M ${x} 874 q ${rr(-10,10)} 18 ${rr(-20,20)} ${rr(24,44)} m 0 -14 l ${rr(-12,12)} 10`); }
+F(LS, rectD(-900,944,3900,32),'var(--roofDk)');
+for(let x=-880;x<2900;x+=34){ P(LS, circleD(x,960,16),'var(--roof)'); Ld(LS, circleD(x,960,8)); F(LS, circleD(x,960,2.5),'var(--roofDk)'); }
+P(LS, rectD(-900,976,3900,564),'var(--hM)');
+for(let x=-880;x<2900;x+=46) Ld(LS,`M ${x} 980 L ${x} 1536`);
+for(const y of [1010,1446]){ P(LS, rectD(-900,y,3900,14),'var(--roof)'); for(let x=-860;x<2900;x+=92) F(LS, circleD(x,y+7,2.4),'var(--roofDk)'); }
+for(let r=0;r<2;r++) for(let x=-900+r*35,i=0;x<2900;x+=70,i++) P(LS, rrectD(x+2,1480+r*30,66,30,12), (i+r)%3?'var(--land)':'var(--hL)');
+for(const x of [-40,1020,1990]){
+  P(LS, rectD(x-16,976,32,564),'var(--roof)'); Ld(LS,`M ${x-6} 990 L ${x-6} 1530 M ${x+7} 1040 L ${x+7} 1300`);
+  for(const sx of [-1,1]) P(LS,`M ${x+sx*16} 1000 L ${x+sx*76} 976 L ${x+sx*92} 976 L ${x+sx*16} 1016 Z`,'var(--roof)');
+}
+P(LS, rectD(-900,1540,3900,560),'var(--hD)');
+{ const rows=[1540,1572,1612,1662,1724,1800]; for(let k=1;k<rows.length;k++) Ld(LS,`M -900 ${rows[k]} L 2900 ${rows[k]}`);
+  for(let k=0;k<rows.length-1;k++) for(let x=-900+(k%2)*130;x<2900;x+=260) Ld(LS,`M ${x} ${rows[k]} L ${x} ${rows[k+1]}`); }
+// лаз: шахта крізь ґрунт, відкинута ляда, драбина в бліндаж
+P(LS, rectD(-226,800,66,176),'var(--glass)');
+P(LS,'M -226 800 L -270 752 L -258 744 L -214 794 Z','var(--roof)');
+for(const x of [-215,-171]) P(LS, rectD(x-5,770,10,770),'var(--roof)');
+for(let y=800;y<1536;y+=38) P(LS, rectD(-210,y,34,7),'var(--roof)','d');
+// підвісна лампа бліндажа
+{ const x=1050, y1=1000; Ld(LS,`M ${x} 976 L ${x} ${y1}`);
+  el(LS,'path',{d:circleD(x,y1+24,52), fill:'var(--white)', class:'n'},'opacity:.25');
+  P(LS,`M ${x-12} ${y1} L ${x+12} ${y1} L ${x+16} ${y1+10} L ${x-16} ${y1+10} Z`,'var(--glass)');
+  P(LS, rrectD(x-11,y1+10,22,28,4),'var(--white)'); Ld(LS,`M ${x} ${y1+10} L ${x} ${y1+38}`); F(LS, ellD(x,y1+25,4,7),'var(--hM)');
+  P(LS,`M ${x-13} ${y1+38} L ${x+13} ${y1+38} L ${x+8} ${y1+46} L ${x-8} ${y1+46} Z`,'var(--glass)'); }
+/* ---- ЗОНА 3: стіл-макет кордону (олов'яні солдатики проломлюють шлагбаум «ARGENTINA») ---- */
+// мапа «CORRIENTES» на стіні за макетом
+{ const g=el(L3,'g',{transform:'rotate(-2 1275 1100)'}); P(g, rectD(1150,1040,250,122),'var(--white)'); Ld(g, rectD(1158,1048,234,106));
+  F(g,'M 1160 1150 Q 1200 1100 1260 1112 Q 1320 1080 1390 1096 L 1390 1150 Z','var(--hL)');
+  el(g,'path',{d:'M 1166 1066 Q 1240 1090 1300 1076 Q 1350 1066 1386 1084', fill:'none', class:'d'},'stroke-dasharray:6 5');
+  TX(g,1275,1132,'CORRIENTES',19,{ls:1.5}); for(const [px,py] of [[1158,1046],[1392,1046]]) P(g, circleD(px,py,5),'var(--hD)','d'); }
+// горн на стіні
+{ const g=el(L3,'g'); Ld(g,'M 1858 1066 L 1858 1088'); P(g, circleD(1858,1066,3),'var(--hD)','d');
+  limb(g,'M 1846 1100 Q 1846 1088 1860 1088 Q 1874 1088 1874 1100 Q 1874 1112 1860 1112 L 1840 1112','var(--hM)',4);
+  P(g,'M 1872 1104 L 1894 1092 L 1898 1120 Z','var(--hM)'); P(g,'M 1840 1108 L 1834 1108 L 1834 1116 L 1840 1116 Z','var(--hD)','d'); }
+const TB = layer(L3,1.6);
+F(TB, ellD(1330,1548,660,14),'var(--roofDk)');
+for(const x of [770,1190,1510,1880]){ P(TB,`M ${x-12} 1352 L ${x+12} 1352 L ${x+9} 1540 L ${x-9} 1540 Z`,'var(--roof)'); P(TB, ellD(x,1400,15,10),'var(--roof)'); P(TB, ellD(x,1494,13,8),'var(--roof)'); }
+P(TB, rectD(770,1458,1110,12),'var(--roofDk)');
+crate12(TB,816,1478,86,62,'PY'); crate12(TB,908,1500,54,40);
+for(const [cx,cy] of [[1290,1526],[1318,1526],[1346,1526],[1374,1526],[1304,1502],[1332,1502],[1360,1502],[1318,1478],[1346,1478]]){ P(TB, circleD(cx,cy,13),'var(--glass)'); F(TB, circleD(cx-4,cy-4,3.5),'var(--hXD)'); }
+barrel12(TB,1660,1508,1.05); { const s=TB; P(s,'M 1748 1540 Q 1740 1500 1760 1492 L 1764 1484 L 1786 1484 L 1790 1492 Q 1810 1500 1802 1540 Z','var(--hL)'); Ld(s,'M 1762 1492 L 1788 1492'); }
+// поверхня рельєфу (трапеція — погляд трохи згори) і борт
+P(TB,'M 742 1170 L 1928 1170 L 1950 1314 L 720 1314 Z','var(--leafLt)');
+{ let d='M 744 1210 L 744 1196'; for(let x=744;x<1926;x+=74) d+=` Q ${x+37} ${1172+rr(-4,8)} ${x+74} ${1194+rr(-3,3)}`; P(TB, d+' L 1926 1210 Z','var(--leaf)'); }
+{ let d='M 744 1228 L 744 1214'; for(let x=744;x<1926;x+=110) d+=` Q ${x+55} ${1200+rr(-3,6)} ${x+110} ${1214}`; P(TB, d+' L 1926 1228 Z','var(--leafDk)'); }
+F(TB,'M 744 1228 L 1926 1228 L 1950 1314 L 720 1314 Z','var(--leafLt)');
+Ld(TB,'M 742 1228 L 1930 1228');
+el(TB,'path',{d:'M 1548 1232 L 1556 1310', fill:'none', class:'d'},'stroke-dasharray:6 6');
+for(let i=0;i<46;i++){ const x=rr(760,1930), y=rr(1272,1308), s=rr(.7,1.1); P(TB,`M ${x} ${y} l ${-5*s} ${-9*s} l ${4*s} ${4*s} l ${2*s} ${-12*s} l ${3*s} ${11*s} l ${4*s} ${-6*s} l ${-1*s} ${8*s} Z`,'var(--leaf)','d'); }
+for(let i=0;i<14;i++){ const x=rr(770,1920), y=rr(1240,1306); P(TB, ellD(x,y,rr(4,7),rr(2.5,4)),'var(--stone)','d'); }
+P(TB, rectD(712,1312,1246,42),'var(--roof)'); Lm(TB,'M 716 1320 L 1954 1320'); Ld(TB,'M 712 1346 L 1958 1346');
+for(const [x,t] of [[1250,'PARAGUAY'],[1760,'ARGENTINA']]){ P(TB, rrectD(x-82,1323,164,26,4),'var(--hL)'); for(const sx of [-74,74]) F(TB, circleD(x+sx,1336,2.4),'var(--hD)'); TX(TB,x,1342,t,18,{ls:1.5}); }
+// іграшкові пальми, дерева й табір на парагвайському боці
+palm(L3,862,1216,.26,{lw:1.3}); palm(L3,1150,1212,.3,{lw:1.3}); palm(L3,1904,1214,.24,{lw:1.3});
+for(const [x,y] of [[1702,1218],[1840,1214]]){ const g=el(L3,'g'); P(g, rectD(x-3,y-22,6,22),'var(--hD)'); blob(g,[[x,y-34,15],[x-12,y-26,11],[x+12,y-26,11]],'var(--leaf)'); }
+for(const [x,y,s] of [[920,1218,.7],[972,1222,.8],[1030,1216,.65]]) campTent(L3,x,y,s);
+// вартова будка (аргентинська, в смужку) і сплячий вартовий
+P(L3, rectD(1735,1140,90,150),'var(--white)');
+for(let x=1747;x<1823;x+=24) F(L3, rectD(x,1141,12,148),'var(--hL)');
+P(L3, rectD(1735,1140,90,150),'none');
+P(L3, archD(1751,1164,58,120),'var(--glass)');
+{ const gd=G(L3,1780,1284,.62,{},1.3);
+  P(gd, rectD(-20,-34,40,6),'var(--roof)'); limb(gd,'M -16 -28 L -18 0 M 16 -28 L 18 0','var(--roof)',3);
+  for(const sx of [-6,6]){ limb(gd,`M ${sx} -38 L ${sx+14} -36 L ${sx+16} -8`,'var(--white)',8.5); P(gd, ellD(sx+19,-5,8,4.4),'var(--shoe)'); }
+  P(gd,'M -15 -86 Q -21 -60 -18 -36 Q 0 -32 18 -36 Q 20 -60 15 -86 Q 0 -92 -15 -86 Z','var(--hXD)');
+  Lm(gd,'M -12 -84 L 12 -44'); limb(gd,'M -12 -80 Q -6 -60 8 -62 M 12 -80 Q 6 -62 -8 -64','var(--hXD)',7.5);
+  limb(gd,'M 24 -4 L 30 -132','var(--hXD)',3.5); P(gd,'M 28 -132 L 30 -150 L 33 -132 Z','var(--white)','d');
+  const hd=el(gd,'g',{transform:'rotate(-14 0 -92)'});
+  P(hd, ellD(0,-106,17,17.5),'var(--skin)'); face12(hd,-106,'sleep');
+  P(hd,'M -14 -114 L -13 -134 Q 0 -138 13 -134 L 14 -114 Z','var(--glass)'); P(hd,'M -16 -112 Q 0 -100 18 -110 L 16 -116 Z','var(--shoe)'); }
+P(L3,'M 1722 1144 L 1780 1104 L 1838 1144 Z','var(--roof)'); Ld(L3,'M 1740 1132 L 1820 1132');
+limb(L3,'M 1780 1106 L 1780 1066','var(--hD)',2.4); flagCloth(L3,1779,1744,1068,21,AR,2,4);
+// прапор Парагваю на «своєму» боці
+limb(L3,'M 1420 1262 L 1420 1090','var(--hD)',3); P(L3, circleD(1420,1087,3.5),'var(--hM)','d'); flagCloth(L3,1418,1368,1092,30,PY,3,5); P(L3, ellD(1420,1263,10,3),'var(--hXD)');
+// олов'яні солдатики (marchLegs: ноги-підставки на y=0, тягне TIMELINE по x)
+const marchLegs = el(L3,'g',{transform:'translate(1280 1256)'});
+function toySoldier(p,x,s,kind){
+  const g=G(p,x,0,s,{},1.3);
+  P(g,'M -22 0 L -22 5 Q 0 12 22 5 L 22 0 Z','var(--hXD)'); P(g, ellD(0,0,22,6),'var(--hD)');
+  limb(g,'M -4 -36 L -11 -7','var(--white)',8.5); P(g, ellD(-13,-4,7.5,3.8),'var(--skin)');
+  limb(g,'M 4 -36 L 12 -7','var(--white)',8.5); P(g, ellD(15,-4,7.5,3.8),'var(--skin)');
+  limb(g,'M -12.5 -73 Q -20 -60 -24 -48','var(--accent)',7.5); P(g, circleD(-24,-45,4.6),'var(--skin)');
+  P(g,'M -15 -77 Q -20 -52 -18 -32 Q 0 -28 18 -32 Q 20 -52 15 -77 Q 0 -83 -15 -77 Z','var(--accent)');
+  Lm(g,'M -12 -75 L 13 -38'); P(g, rectD(-18.5,-41,37,6),'var(--hXD)','d'); F(g, rectD(-3,-41,6,6),'var(--hM)');
+  if(kind==='drum'){ P(g, rrectD(-15,-52,30,22,4),'var(--white)'); F(g, rectD(-15,-52,30,4),'var(--accent)'); F(g, rectD(-15,-34,30,4),'var(--accent)'); P(g, rrectD(-15,-52,30,22,4),'none'); Ld(g,'M -11 -48 L -2 -34 L 6 -48 L 12 -36');
+    limb(g,'M 12.5 -73 Q 20 -64 16 -56','var(--accent)',7.5); P(g, circleD(15,-55,4.6),'var(--skin)'); limb(g,'M 15 -56 L 4 -66','var(--hD)',2); }
+  else if(kind==='flag'){ limb(g,'M 20 -16 L 22 -175','var(--hD)',3); flagCloth(g,23,74,-172,32,PY,3,5); P(g, circleD(22,-177,3),'var(--hM)','d');
+    limb(g,'M 12.5 -73 Q 22 -68 21 -58','var(--accent)',7.5); P(g, circleD(21,-56,4.6),'var(--skin)'); }
+  else { limb(g,'M 21 -22 L 22 -150','var(--glass)',3.5); P(g, rrectD(17,-40,9,30,3),'var(--hXD)'); P(g,'M 20 -150 L 22 -168 L 24.5 -150 Z','var(--white)','d');
+    limb(g,'M 12.5 -73 Q 22 -66 21 -58','var(--accent)',7.5); P(g, circleD(21,-56,4.6),'var(--skin)'); }
+  P(g, ellD(0,-97,17,17.5),'var(--skin)'); face12(g,-97,'stern',1.6);
+  P(g,'M -13 -109 L -12 -127 Q 0 -131 12 -127 L 13 -109 Z','var(--glass)'); P(g,'M -14 -109 Q -2 -103 17 -107 L 15 -111 Z','var(--shoe)'); P(g, circleD(0,-119,3.6),'var(--hM)','d');
+  return g; }
+toySoldier(marchLegs,-70,.72,'rifle'); toySoldier(marchLegs,0,.72,'drum'); toySoldier(marchLegs,70,.72,'flag');
+// брама: стовпи в смужку, перекладина «ARGENTINA», мотузка вивіски (лишається, коли вивіска падає)
+for(const x of [1470,1630]){ P(L3, rectD(x-8,1104,16,174),'var(--roof)'); for(let y=1124;y<1268;y+=34) F(L3, rectD(x-8,y,16,14),'var(--white)'); P(L3, rectD(x-8,1104,16,174),'none'); P(L3, ellD(x,1278,14,4),'var(--hXD)'); }
+P(L3, rectD(1444,1084,212,28),'var(--white)'); Ld(L3, rectD(1449,1089,202,18)); TX(L3,1550,1105,'ARGENTINA',17,{ls:1.5});
+for(const x of [1444,1656]) P(L3, circleD(x,1084,6),'var(--hM)');
+Ld(L3,'M 1550 1112 L 1550 1196');
+// шлагбаум з двох половин (обертаються навколо петель на стовпах)
+const barrierL = el(L3,'g');
+P(barrierL,'M 1466 1233 L 1552 1238 L 1552 1252 L 1466 1248 Z','var(--white)');
+for(let x=1482;x<1546;x+=22) F(barrierL, `M ${x} ${1234+(x-1466)*.058} L ${x+11} ${1234+(x+11-1466)*.058} L ${x+11} ${1249+(x+11-1466)*.035} L ${x} ${1249+(x-1466)*.035} Z`,'var(--hXD)');
+P(barrierL,'M 1466 1233 L 1552 1238 L 1552 1252 L 1466 1248 Z','none'); P(barrierL, circleD(1470,1241,5),'var(--hM)','d');
+const barrierR = el(L3,'g');
+P(barrierR,'M 1552 1238 L 1638 1233 L 1638 1248 L 1552 1252 Z','var(--white)');
+for(let x=1560;x<1626;x+=22) F(barrierR, `M ${x} ${1238-(x-1552)*.058} L ${x+11} ${1238-(x+11-1552)*.058} L ${x+11} ${1252-(x+11-1552)*.035} L ${x} ${1252-(x-1552)*.035} Z`,'var(--hXD)');
+P(barrierR,'M 1552 1238 L 1638 1233 L 1638 1248 L 1552 1252 Z','none'); P(barrierR, circleD(1630,1241,5),'var(--hM)','d'); P(barrierR, rrectD(1546,1236,12,18,3),'var(--hM)','d');
+const signG = el(L3,'g');
+P(signG, rrectD(1494,1194,112,42,5),'var(--white)'); Ld(signG, rrectD(1499,1199,102,32,3));
+TX(signG,1550,1222,'NO ENTRY',19,{fill:'var(--accent)',ls:1}); P(signG, circleD(1550,1194,3.5),'var(--hM)','d');
+// тріски: власна обгортка (зсув/поворот/масштаб) — щоб абсолютні x/y з TIMELINE розлітались від центру шлагбаума
+const SPL=[[1504,1210,-64,-46],[1594,1216,66,-40],[1520,1276,-48,26],[1588,1272,56,24]];
+function splinter(i){ const [ex,ey,dx,dy]=SPL[i], k=Math.hypot(dx,dy)/Math.hypot(ex,ey), u=1/k;
+  const phi=(Math.atan2(dy,dx)-Math.atan2(ey,ex))*180/Math.PI;
+  const w=el(L3,'g',{transform:`translate(1552 1244) rotate(${phi.toFixed(3)}) scale(${k.toFixed(6)})`},`--lw:${(1.3*u).toFixed(2)}px`);
+  const g=el(w,'g'); P(g,`M ${-11*u} ${-3*u} L ${12*u} ${-5*u} L ${14*u} ${1*u} L ${-9*u} ${4*u} Z`, i%2?'var(--hXD)':'var(--white)'); return g; }
+const sp1=splinter(0), sp2=splinter(1), sp3=splinter(2), sp4=splinter(3);
+TX(L3,1806,1192,'z',16,{font:'Caveat',weight:700}); TX(L3,1822,1170,'Z',22,{font:'Caveat',weight:700}); TX(L3,1842,1146,'Z',29,{font:'Caveat',weight:700});
+/* ---- ЗОНА 4: табло «AT WAR WITH» на мольберті, шафка з календарем, шпилька «POP. 500,000» ---- */
+// гірлянда прапорців між стовпами бліндажа
+{ const x0=-24, x1=1004, y0=1028, sag=26, yAt=x=>y0+sag*(1-((2*(x-x0)/(x1-x0))-1)**2);
+  let d=`M ${x0} ${y0}`; for(let i=1;i<=24;i++){ const x=x0+(x1-x0)*i/24; d+=` L ${x.toFixed(1)} ${yAt(x).toFixed(1)}`; } Ld(L4,d);
+  for(let x=x0+26,i=0;x<x1-20;x+=40,i++){ if(x>40&&x<260) continue; P(L4,`M ${x-11} ${yAt(x-11)} L ${x+11} ${yAt(x+11)} L ${x} ${yAt(x)+24} Z`, i%2?'var(--hL)':'var(--white)','d'); } }
+// план кампанії над шафкою
+P(L4, rectD(40,1036,212,96),'var(--white)'); Ld(L4, rectD(48,1044,196,80));
+F(L4,'M 52 1120 Q 90 1080 140 1092 Q 190 1064 240 1078 L 240 1120 Z','var(--hL)');
+el(L4,'path',{d:'M 70 1060 L 120 1098 L 180 1086 L 226 1110', fill:'none'},'stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-dasharray:7 6');
+TX(L4,146,1066,'PLAN · 1864',15,{ls:1}); for(const px of [44,248]) P(L4, circleD(px,1040,5),'var(--hD)','d');
+// шафка
+P(L4, rectD(40,1262,220,262),'var(--roof)'); P(L4, rectD(28,1248,244,16),'var(--roofDk)');
+for(const y of [1278,1358,1438]){ P(L4, rrectD(54,y,192,70,5),'var(--hD)','d'); P(L4, circleD(150,y+35,6),'var(--hM)','d'); }
+P(L4, rectD(46,1524,22,16),'var(--roofDk)'); P(L4, rectD(232,1524,22,16),'var(--roofDk)');
+// свічка, чорнильниця з пером
+el(L4,'path',{d:circleD(62,1190,30), fill:'var(--white)', class:'n'},'opacity:.3');
+P(L4, ellD(62,1246,16,4),'var(--hM)'); P(L4, rectD(55,1206,14,40),'var(--white)'); P(L4,'M 62 1204 Q 56 1194 62 1182 Q 68 1194 62 1204 Z','var(--hL)','d');
+P(L4, ellD(230,1240,13,8),'var(--glass)'); P(L4, rectD(224,1224,12,9),'var(--glass)','d');
+P(L4,'M 232 1226 Q 246 1196 270 1178 Q 260 1204 236 1228 Z','var(--white)'); Ld(L4,'M 236 1224 Q 252 1200 266 1184');
+// настільний календар: сторінка calPage перегортається (scaleX навколо осі календаря)
+const calG = el(L4,'g',{transform:'translate(150 1200)'});
+P(calG,'M -30 48 L -38 -40 L 38 -40 L 30 48 Z','var(--roofDk)');
+P(calG, rrectD(-42,-56,84,104,6),'var(--roof)');
+const calPage = el(calG,'g');
+P(calPage, rectD(-36,-48,72,90),'var(--white)'); F(calPage, rectD(-36,-48,72,18),'var(--hD)'); P(calPage, rectD(-36,-48,72,90),'none');
+TX(calPage,0,-34,'1864',13,{fill:'var(--white)',font:'Golos Text',ls:1});
+for(let r=0;r<5;r++) for(let c=0;c<6;c++) F(calPage, rectD(-31+c*10.5,-24+r*12.5,8,9), (r*6+c)===16?'var(--accent)':'var(--hL)');
+for(const sx of [-20,20]) P(calG, rrectD(sx-3,-62,6,16,3),'var(--hL)','d');
+// килимок і мольберт
+P(L4, ellD(480,1574,300,22),'var(--hL)'); Ld(L4, ellD(480,1574,272,16));
+limb(L4,'M 480 1050 L 480 1544','var(--roofDk)',10);
+P(L4,'M 470 1046 L 486 1050 L 302 1544 L 282 1544 Z','var(--roof)');
+P(L4,'M 474 1050 L 490 1046 L 678 1544 L 658 1544 Z','var(--roof)');
+P(L4, circleD(480,1048,8),'var(--roofDk)');
+P(L4, rectD(262,1072,436,376),'var(--roofDk)'); P(L4, rectD(276,1086,408,348),'var(--white)');
+Ld(L4, rectD(286,1096,388,328));
+P(L4, rrectD(454,1068,52,22,5),'var(--hM)'); F(L4, circleD(480,1079,4),'var(--roofDk)');
+for(const y of [1238,1318,1398]) el(L4,'path',{d:`M 300 ${y} L 664 ${y}`, fill:'none', class:'d'},'stroke-dasharray:4 7');
+P(L4, rectD(248,1444,464,16),'var(--roof)'); Lm(L4,'M 252 1450 L 708 1450');
+P(L4,'M 636 1444 L 636 1432 L 668 1432 L 680 1438 L 668 1444 Z','var(--hL)'); F(L4,'M 672 1434 L 680 1438 L 672 1442 Z','var(--glass)');
+const titleLetters = buildWord(L4, 'AT WAR WITH', { x: 480, y: 1132, size: 42, maxW: 330 });
+const titleLine = el(L4, 'path', { d: 'M370 1152 L590 1152', pathLength: '1', 'stroke-dasharray': '1' }, 'fill:none;stroke:var(--accent);stroke-width:5;stroke-linecap:round');
+function row(y) {
+  const box = el(L4, 'g', { transform: `translate(320 ${y})` });
+  P(box, rrectD(-21,-21,42,42,6),'var(--hL)'); Ld(box, rrectD(-15,-15,30,30,3));
+  const check = el(L4, 'path', { d: `M${320 - 12} ${y + 2} L${320 - 3} ${y + 13} L${320 + 15} ${y - 12}`, pathLength: '1', 'stroke-dasharray': '1' }, 'fill:none;stroke:var(--accent);stroke-width:7;stroke-linecap:round;stroke-linejoin:round');
+  box.setAttribute('transform', box.getAttribute('transform') + ' scale(0)');
+  return { box, check };
+}
+const r1 = row(1200), r2 = row(1280), r3 = row(1360);
+const row1Letters = buildWord(L4, 'BRAZIL', { x: 540, y: 1209, size: 34, maxW: 220 });
+const row2Letters = buildWord(L4, 'ARGENTINA', { x: 550, y: 1289, size: 32, maxW: 230 });
+const teaseMark = el(L4, 'g', { transform: 'translate(480 1360) scale(0)' });
+TX(teaseMark,0,19,'?',56,{fill:'var(--accent)'});
+// на макеті: згорток наказів, підзорна труба, шпилька населення (виростає з підставки)
+P(L4, rrectD(916,1226,112,16,8),'var(--white)'); P(L4, ellD(1028,1234,5,8),'var(--hL)','d'); F(L4, circleD(972,1242,5),'var(--accent)');
+P(L4, rrectD(898,1284,72,15,6),'var(--hD)'); P(L4, rrectD(966,1286,42,11,4),'var(--hM)'); P(L4, rrectD(1004,1287.5,22,8,3),'var(--hD)');
+const pinG = el(L4, 'g', { transform: 'translate(800 1180) scale(0)' });
+P(pinG, ellD(0,60,22,6),'var(--hD)');
+limb(pinG,'M 0 58 L 0 -50','var(--hXD)',4); P(pinG, circleD(0,-54,7),'var(--hM)');
+flagCloth(pinG,3,70,-48,38,PY,3,6);
+P(pinG, rrectD(-96,70,192,36,8),'var(--white)'); TX(pinG,0,96,'POP. 500,000',24,{font:'Golos Text'});
+/* ---- ЗОНА 1: похідний стіл, карта маршруту «до ворогів на півдні — крізь Аргентину» ---- */
+// ядра, прапор Парагваю на древку, ящики з порохом
+for(const [cx,cy] of [[-300,786],[-272,786],[-244,786],[-286,762],[-258,762],[-272,738]]){ P(L1, circleD(cx,cy,14),'var(--glass)'); F(L1, circleD(cx-4,cy-4,3.6),'var(--hXD)'); }
+P(L1, ellD(-70,790,32,7),'var(--roofDk)'); P(L1,'M -92 790 L -82 756 L -58 756 L -48 790 Z','var(--roof)');
+limb(L1,'M -70 758 L -70 278','var(--hD)',7); P(L1,'M -76 280 L -70 254 L -64 280 Z','var(--hL)');
+flagCloth(L1,-66,92,290,96,PY,8,16);
+crate12(L1,-14,700,112,100,'Nº 7'); { const g=el(L1,'g',{transform:'rotate(-4 46 676)'}); crate12(g,8,646,76,54,'PY'); }
+// портрет батька (К. А. Лопес) в овальній рамі
+P(L1, ellD(200,214,52,64),'var(--roof)'); P(L1, ellD(200,214,42,54),'var(--hL)');
+P(L1,'M 176 260 Q 178 232 200 228 Q 222 232 224 260 Q 200 268 176 260 Z','var(--hXD)');
+{ const pf=el(L1,'g',{transform:'translate(200 204)'},'--lw:2px'); P(pf, ellD(0,0,15,16),'var(--skin)'); face12(pf,0,'calm'); P(pf,'M -12 -10 L -11 -34 L 11 -34 L 12 -10 Z','var(--glass)'); P(pf, ellD(0,-10,19,3.6),'var(--glass)'); }
+Ld(L1,'M 200 150 L 200 138'); P(L1, circleD(200,136,4),'var(--hM)','d');
+// наказ на полотні й шабля на гачку
+{ const g=el(L1,'g',{transform:'rotate(3 800 240)'}); P(g, rectD(730,160,140,170),'var(--white)'); TX(g,800,194,'ORDEN',22,{ls:2});
+  for(let i=0;i<6;i++) Ld(g,`M 748 ${216+i*16} L ${i===5?812:852} ${216+i*16}`); P(g, circleD(800,166,5),'var(--hM)','d'); F(g, circleD(840,306,10),'var(--accent)'); }
+{ const g=el(L1,'g',{transform:'rotate(18 930 290)'}); P(g, rrectD(924,170,14,200,7),'var(--glass)'); P(g, rectD(916,166,30,8),'var(--hM)'); P(g,'M 922 166 Q 918 140 932 132 Q 946 140 940 166','none'); F(g, rectD(924,300,14,8),'var(--hM)'); }
+// стіл
+P(L1, rectD(150,690,680,22),'var(--roof)'); Lm(L1,'M 156 697 L 824 697');
+P(L1, rectD(166,712,648,26),'var(--roofDk)'); P(L1, rrectD(430,715,120,19,4),'var(--roof)','d'); P(L1, circleD(490,724.5,4),'var(--hM)','d');
+for(const x of [182,798]){ P(L1,`M ${x-12} 738 L ${x+12} 738 L ${x+8} 800 L ${x-8} 800 Z`,'var(--roof)'); P(L1, ellD(x,764,13,7),'var(--roof)'); }
+// чорнильниця з пером, свічка
+P(L1, ellD(180,682,14,9),'var(--glass)'); P(L1, rectD(174,666,12,9),'var(--glass)','d'); P(L1,'M 182 668 Q 194 636 214 618 Q 206 644 186 670 Z','var(--white)');
+el(L1,'path',{d:circleD(790,632,34), fill:'var(--white)', class:'n'},'opacity:.3');
+P(L1, ellD(790,688,18,5),'var(--hM)'); P(L1, rectD(782,642,16,44),'var(--white)'); P(L1,'M 790 640 Q 783 628 790 614 Q 797 628 790 640 Z','var(--hL)','d');
+// кошик зі згорнутими мапами
+for(const [x,a] of [[856,-14],[874,-4],[892,9],[906,18]]){ const g=el(L1,'g',{transform:`rotate(${a} ${x} 760)`}); P(g, rrectD(x-8,676,16,90,6),'var(--white)'); P(g, ellD(x,676,8,3.5),'var(--hL)','d'); }
+P(L1,'M 836 734 L 926 734 L 916 800 L 846 800 Z','var(--hD)'); for(const y of [748,764,780]) Ld(L1,`M 840 ${y} L 922 ${y}`);
+// карта на настільному мольберті (група mapG — у ній routePath і handG)
+const mapG = el(L1,'g',{transform:'translate(480 538) rotate(-3)'});
+P(mapG, rectD(-280,-160,560,316),'var(--roof)'); Lm(mapG, rectD(-272,-152,544,300));
+P(mapG, rectD(-262,-142,524,282),'var(--white)');
+P(mapG,'M -250 -130 L -92 -130 Q -96 -104 -86 -80 Q -70 -44 -28 -34 Q 4 -40 30 -28 Q 58 -34 68 -62 Q 84 -20 100 20 Q 116 58 150 84 Q 128 104 118 130 L -250 130 Z','var(--hL)');
+P(mapG,'M -92 -130 L 64 -130 Q 76 -96 68 -62 Q 58 -34 30 -28 Q 4 -40 -28 -34 Q -70 -44 -86 -80 Q -96 -104 -92 -130 Z','var(--leafLt)');
+P(mapG,'M 64 -130 L 250 -130 L 250 130 L 214 130 Q 196 92 150 84 Q 116 58 100 20 Q 84 -20 68 -62 Q 76 -96 64 -130 Z','var(--hM)');
+P(mapG,'M 150 84 Q 196 92 214 130 L 118 130 Q 128 104 150 84 Z','var(--land)');
+limb(mapG,'M 68 -62 Q 58 -34 30 -28 Q 4 -40 -28 -34 Q -48 10 -66 60 Q -80 100 -62 130','var(--water)',5);
+limb(mapG,'M 68 -62 Q 84 -20 100 20 Q 116 58 150 84 Q 128 104 118 130','var(--water)',4);
+for(let i=0;i<5;i++){ const y=-112+i*20; P(mapG,`M -244 ${y+12} L -236 ${y-2} L -228 ${y+12} Z`,'var(--hD)','d'); }
+Ld(mapG,'M -244 118 L -184 118 M -244 114 L -244 122 M -214 114 L -214 122 M -184 114 L -184 122');
+{ const cx=226, cy=-108; P(mapG, circleD(cx,cy,16),'var(--white)','d'); P(mapG, polyD(starPts(cx,cy,15,4,4,-Math.PI/2)),'var(--hD)','d'); TX(mapG,cx,cy-20,'N',11); }
+TX(mapG,-30,-96,'PARAGUAY',22,{ls:1}); TX(mapG,-160,78,'ARGENTINA',28,{ls:1}); TX(mapG,192,-44,'BRAZIL',26,{ls:1}); TX(mapG,176,118,'URUGUAY',12);
+Ld(mapG,'M 40 80 L 70 110 M 70 80 L 40 110'); for(const [hx,hy] of [[40,80],[70,80]]) P(mapG, circleD(hx,hy,4),'var(--hM)','d');
+P(mapG, circleD(0,-66,8),'var(--accent)'); F(mapG, circleD(0,-66,3),'var(--white)');
+const routePath = el(mapG, 'path', { d: 'M0 -66 L55 95', pathLength: '1', 'stroke-dasharray': '1' }, 'fill:none;stroke:var(--accent);stroke-width:7;stroke-linecap:round');
+for(const [px,py] of [[-270,-150],[270,-150],[-270,146],[270,146]]) P(mapG, circleD(px,py,6),'var(--hM)','d');
+// рука Лопеса з олівцем: вістря олівця в (0,0) handG — веде лінію маршруту
+const handG = el(mapG, 'g');
+{ const h=el(handG,'g',{},'--lw:2px');   // рука тягнеться згори (кінець рукава завжди вище кадру зони 1)
+  limb(h,'M 34 -40 L 209 -719','var(--hXD)',44);
+  limb(h,'M 33 -36 L 37 -50','var(--hM)',48); Ld(h,'M 10 -40 L 58 -28');
+  P(h,'M 0 0 L 14.1 -4 L 9.1 -11.4 Z','var(--hL)'); F(h,'M 0 0 L 3.4 -1 L 2.2 -2.8 Z','var(--glass)');
+  P(h,'M 14.1 -4 L 55.6 -31.5 L 50.6 -38.9 L 9.1 -11.4 Z','var(--hM)'); P(h,'M 55.6 -31.5 L 62.3 -35.9 L 57.3 -43.3 L 50.6 -38.9 Z','var(--accent)','d');
+  P(h,'M 14 -12 Q 10 -32 28 -38 Q 46 -38 47 -22 Q 47 -6 31 -3 Q 16 -1 14 -12 Z','var(--white)');
+  P(h,'M 16 -10 Q 8 -4 12 2 Q 18 4 24 -4','var(--white)'); Ld(h,'M 36 -30 Q 40 -20 34 -10'); }
+/* ---- ЗОНА 2: Лопес «чемно просить» посла Аргентини; той відмовляє ---- */
+P(L2, ellD(1515,812,232,22),'var(--hL)'); Ld(L2, ellD(1515,812,208,16));
+for(let i=0;i<14;i++){ const a=i/14*Math.PI*2; Ld(L2,`M ${1515+Math.cos(a)*232} ${812+Math.sin(a)*22} l ${Math.cos(a)*10} ${Math.sin(a)*3}`); }
+// герб Парагваю на полотні
+{ const x=1250,y=340; P(L2, circleD(x,y,46),'var(--white)'); P(L2, circleD(x,y,36),'var(--hL)','d'); P(L2, polyD(starPts(x,y,20,8)),'var(--hM)');
+  for(let i=0;i<5;i++) for(const sx of [-1,1]){ const a=Math.PI/2+sx*(0.5+i*0.32); leaf(L2, x+Math.cos(a)*27, y+Math.sin(a)*27, x+Math.cos(a+sx*.3)*27, y+Math.sin(a+sx*.3)*27, 4,'var(--leaf)'); }
+  Ld(L2,`M ${x} ${y-46} L ${x} ${y-62}`); P(L2, circleD(x,y-64,4),'var(--hM)','d'); }
+// схрещені шаблі
+for(const s of [-1,1]){ const g=el(L2,'g',{transform:`rotate(${s*32} 1790 300)`}); P(g, rrectD(1786,212,8,160,4),'var(--white)'); P(g, rectD(1774,350,32,7),'var(--hM)'); P(g, rrectD(1785,357,10,26,4),'var(--roofDk)'); }
+P(L2, circleD(1790,300,9),'var(--hM)');
+// скриня, бочка, столик із мате, пірамідка рушниць
+{ P(L2, rrectD(1030,742,110,58,6),'var(--roof)'); P(L2,'M 1030 756 Q 1085 724 1140 756 L 1140 762 L 1030 762 Z','var(--roofDk)'); for(const x of [1050,1120]) P(L2, rectD(x-5,742,10,58),'var(--hD)','d'); P(L2, rrectD(1078,760,14,14,3),'var(--hM)','d'); }
+barrel12(L2,1210,734,2.2);
+P(L2, ellD(1515,800,28,5),'var(--roofDk)'); limb(L2,'M 1515 798 L 1515 722','var(--roof)',8); Ld(L2,'M 1495 800 L 1515 780 L 1535 800');
+P(L2, ellD(1515,716,46,9),'var(--roof)'); P(L2,'M 1469 716 L 1469 724 Q 1515 736 1561 724 L 1561 716','var(--roofDk)');
+P(L2,'M 1486 712 Q 1476 690 1490 678 L 1506 678 Q 1520 690 1510 712 Z','var(--hM)'); limb(L2,'M 1500 680 L 1508 650','var(--white)',2.5);
+P(L2,'M 1524 712 Q 1520 688 1540 684 Q 1560 688 1556 712 Z','var(--glass)'); P(L2,'M 1555 700 L 1570 688 L 1572 693 L 1557 706 Z','var(--glass)','d'); P(L2,'M 1530 686 Q 1540 670 1550 686','none');
+for(const x of [1776,1846]) P(L2, rectD(x-5,520,10,280),'var(--roof)');
+for(const y of [548,700]) P(L2, rectD(1764,y,94,10),'var(--roof)');
+for(const [x,a] of [[1792,-4],[1812,0],[1832,4]]){ const g=el(L2,'g',{transform:`rotate(${a} ${x} 800)`}); P(g, rrectD(x-5,746,10,54,3),'var(--hXD)'); P(g, rectD(x-2.5,520,5,228),'var(--glass)'); P(g,`M ${x-2} 520 L ${x} 494 L ${x+2} 520 Z`,'var(--white)','d'); }
+// Лопес (fr2 не анімується; капелюх і права рука — на обгортках-шарнірах, бо SET задає svgOrigin '0 0' у системі батька)
+const fr2 = el(L2,'g',{transform:'translate(1380 800)'});
+let fr2Arm, fr2Hat;
+{ const lp=G(fr2,0,0,2.3,{},1.7);
+  F(lp, ellD(0,0,27,4.6),'var(--hD)');
+  limb(lp,'M -18 -40 L -30 -8','var(--glass)',4); P(lp,'M -32 -10 L -26 -4 L -30 0 Z','var(--hM)','d');
+  for(const sx of [-1,1]){ limb(lp,`M ${sx*6} -38 L ${sx*6.5} -16`,'var(--white)',9);
+    P(lp, rrectD(sx*6.5-6,-22,12,19,3),'var(--shoe)'); P(lp, ellD(sx*8.5,-3.5,9,4.8),'var(--shoe)'); Lm(lp,`M ${sx*6.5-4} -19 L ${sx*6.5+4} -19`); }
+  P(lp,'M -15 -77 Q -21 -54 -23 -24 Q -12 -20 -2 -26 L 0 -46 L 2 -26 Q 12 -20 23 -24 Q 21 -54 15 -77 Q 0 -83 -15 -77 Z','var(--hXD)');
+  P(lp,'M -6 -79 L 0 -60 L 6 -79 Z','var(--white)','d');
+  for(const by of [-66,-58,-50]) for(const bx of [-4.5,4.5]) F(lp, circleD(bx,by,1.5),'var(--hM)');
+  P(lp, rectD(-18,-46,36,6),'var(--accent)','d');
+  for(const sx of [-1,1]){ P(lp, ellD(sx*14,-76,8,4),'var(--hM)','d'); for(let i=0;i<3;i++) Ld(lp,`M ${sx*(9+i*4)} -73 L ${sx*(9+i*4)} -68`); }
+  limb(lp,'M -12.5 -73 Q -20 -62 -19 -50','var(--hXD)',7.5); P(lp, circleD(-18,-47,4.8),'var(--white)');
+  const armPv=el(lp,'g',{transform:'translate(12.5 -73)'});
+  fr2Arm = el(armPv,'g');
+  limb(fr2Arm,'M 0 0 Q 6.5 12 6.5 23','var(--hXD)',7.5); limb(fr2Arm,'M 6.5 20 L 6.5 23','var(--hM)',8.5); P(fr2Arm, circleD(6.5,27.5,4.8),'var(--white)');
+  for(const sx of [-1,1]) P(lp,`M ${sx*16.5} -98 Q ${sx*19.5} -110 ${sx*12} -115 L ${sx*9} -105 Z`,'var(--hXD)');
+  P(lp, ellD(0,-97,17,17.5),'var(--skin)');
+  P(lp,'M -16.6 -99 Q -19 -73 0 -66 Q 19 -73 16.6 -99 Q 12 -85 0 -85 Q -12 -85 -16.6 -99 Z','var(--hXD)');
+  face12(lp,-97,'calm',1.6,false);
+  P(lp,'M -10 -88.6 Q -4.5 -93.6 0 -90.2 Q 4.5 -93.6 10 -88.6 Q 4.5 -87.4 0 -88.4 Q -4.5 -87.4 -10 -88.6 Z','var(--hXD)','d');
+  const hatPv=el(lp,'g',{transform:'translate(0 -110)'});
+  fr2Hat = el(hatPv,'g',{transform:'translate(0 -306)'});
+  const hc=el(fr2Hat,'g',{transform:'translate(0 306)'});
+  P(hc,'M -31 4 Q -25 -25 0 -27 Q 25 -25 31 4 Q 15 -3 0 -2 Q -15 -3 -31 4 Z','var(--glass)');
+  Lm(hc,'M -25 -3 Q -18 -20 0 -21 Q 18 -20 25 -3');
+  P(hc, circleD(-13,-10,5.5),'var(--accent)'); P(hc, circleD(-13,-10,2.8),'var(--white)','d'); }
+// посол Аргентини (squash на arg без svgOrigin → data-svg-origin = точка ніг у світі)
+const arg = el(L2,'g',{transform:'translate(1650 800)','data-svg-origin':'1650 800'});
+let argArmL, argArmR, argHead, argMouthN, argMouthF;
+{ const ag=G(arg,0,0,2.25,{},1.7);
+  F(ag, ellD(0,0,27,4.6),'var(--hD)');
+  for(const sx of [-1,1]){ limb(ag,`M ${sx*6} -36 L ${sx*6.5} -8`,'var(--glass)',8.5); P(ag, ellD(sx*8.5,-4,8.5,4.6),'var(--shoe)'); }
+  P(ag,'M -15 -77 Q -21 -54 -22 -24 Q -12 -20 -2 -24 L 0 -44 L 2 -24 Q 12 -20 22 -24 Q 21 -54 15 -77 Q 0 -83 -15 -77 Z','var(--glass)');
+  P(ag,'M -6.5 -79 L 0 -58 L 6.5 -79 Z','var(--white)','d'); P(ag,'M -5 -78 L 0 -74.5 L 5 -78 L 5 -72 L 0 -74.5 L -5 -72 Z','var(--shoe)','d');
+  P(ag,'M -14 -75 L -9 -79 L 19 -36 L 13 -32 Z','var(--hL)','d'); F(ag,'M -11.7 -76.6 L -10.5 -77.7 L 17.2 -35.3 L 15.7 -34.3 Z','var(--white)');
+  for(const by of [-54,-46,-38]) F(ag, circleD(0,by,1.6),'var(--hL)');
+  const sh=(sx)=>{ const pv=el(ag,'g',{transform:`translate(${sx*12.5} -73)`}); const a=el(pv,'g');
+    limb(a,`M 0 0 Q ${sx*7} 13 ${sx*4} 26`,'var(--glass)',7.5); limb(a,`M ${sx*4.3} 23 L ${sx*4} 26`,'var(--white)',8.5); P(a, circleD(sx*4,29.5,4.6),'var(--skin)'); return a; };
+  argArmL = sh(-1); argArmR = sh(1);
+  const nk=el(ag,'g',{transform:'translate(0 -80)'});
+  argHead = el(nk,'g');
+  for(const sx of [-1,1]) P(argHead,`M ${sx*16.5} -18 Q ${sx*19.5} -30 ${sx*12} -35 L ${sx*9} -25 Z`,'var(--hXD)');
+  P(argHead, ellD(0,-17,17,17.5),'var(--skin)');
+  face12(argHead,-19,'calm',-1.6,false);
+  P(argHead,'M -10 -11.5 Q -4.5 -16.5 0 -13 Q 4.5 -16.5 10 -11.5 Q 4.5 -10 0 -11 Q -4.5 -10 -10 -11.5 Z','var(--hXD)','d');
+  argMouthN = el(argHead,'g',{transform:'translate(0 -4)'}); P(argMouthN,'M -4.2 -1.5 Q 0 2.2 4.2 -1.5','none');
+  argMouthF = el(argHead,'g',{transform:'translate(0 -3.5)'}); P(argMouthF,'M -5 2 Q 0 -2.8 5 2','none','e2');
+  P(argHead, rrectD(-11,-59,22,27,3),'var(--glass)'); F(argHead, rectD(-9.5,-39,19,4.5),'var(--hD)'); P(argHead, ellD(0,-32,19.5,3.8),'var(--glass)'); }
+// таблички з назвами країн
+function namePlate(p,x,y,txt,w){ Ld(p,`M ${x-w*.3} ${y+30} L ${x-w*.22} ${y+16} M ${x+w*.3} ${y+30} L ${x+w*.22} ${y+16}`); P(p, rrectD(x-w/2,y-18,w,36,6),'var(--hL)'); Ld(p, rrectD(x-w/2+5,y-13,w-10,26,4)); TX(p,x,y+9,txt,24,{ls:1}); }
+namePlate(L2,1380,842,'PARAGUAY',170); namePlate(L2,1650,842,'ARGENTINA',182);
+const noLetters = buildWord(L2, 'NO', { x: 1510, y: 300, size: 128, maxW: 340, fill: 'var(--accent)' });
+/* ---- ліхтар на жердині (полум'я гойдає live) і порошинки в світлі ---- */
+const lanternG = el(LT,'g',{transform:'translate(990 36)'});
+el(lanternG,'path',{d:circleD(0,-6,74), fill:'var(--white)', class:'n'},'opacity:.2');
+el(lanternG,'path',{d:circleD(0,-6,46), fill:'var(--white)', class:'n'},'opacity:.3');
+Ld(lanternG,'M 0 -44 L 0 -70'); P(lanternG, circleD(0,-47,4),'none','d');
+P(lanternG,'M -18 -30 L 18 -30 L 12 -42 L -12 -42 Z','var(--glass)');
+P(lanternG, rrectD(-16,-30,32,40,5),'var(--white)');
+lanternFlame = el(lanternG,'g',{transform:'translate(0 -8)'});
+P(lanternFlame,'M -6 10 Q -9 -4 0 -14 Q 9 -4 6 10 Z','var(--hL)','d'); F(lanternFlame,'M -3 8 Q -4 0 0 -6 Q 4 0 3 8 Z','var(--white)');
+Ld(lanternG,'M -9 -30 L -9 10 M 9 -30 L 9 10');
+P(lanternG,'M -19 10 L 19 10 L 13 20 L -13 20 Z','var(--glass)');
+for(let i=0;i<4;i++) dust.push(el(LT,'circle',{cx:900+i*40, cy:300+i*90, r:3.2},'fill:var(--white);opacity:.8'));
+/* ==== РЕЖИСЕРСЬКИЙ ШАР (retention, хвиля 2): лише оверлеї поверх готового малюнка ==== */
+const OV = layer(mid, 2);
+// (1) папірець-прохання «PERMISSION TO CROSS?» — вистрибує на «permission» (8.62), на «no» його перекреслюють
+const reqPos = el(OV,'g',{transform:'translate(1486 428)'});
+const reqSc = el(reqPos,'g');
+const reqPaper = el(reqSc,'g',{transform:'rotate(-3)'});
+{ const g = reqPaper;
+  P(g,'M -152 -54 L 126 -54 L 152 -28 L 152 54 L -152 54 Z','var(--white)');
+  P(g,'M 126 -54 L 126 -28 L 152 -28 Z','var(--hL)','d');
+  Ld(g,'M -136 -38 L 108 -38'); Ld(g,'M -136 42 L 136 42');
+  TX(g,0,6,'PERMISSION',33,{ls:1});
+  TX(g,0,34,'TO CROSS?',24,{font:'Golos Text',fill:'var(--hXD)',ls:2});
+}
+// штамп «NO» — kit stamp() у TIMELINE (падає з висоти, удар на «no» 11.14, squash-віддача)
+// (3) лічильник ворогів — бейдж на правому верхньому куті табло, цифри 0→1→2 котяться у круглому віконці
+//     — kit counter() у TIMELINE
+/* @@BUILD:END */
+
+/* @@SET:BEGIN — перший рядок: кадр 0 камери */
+gsap.set(cam, C(1.22, 480, 460));
+gsap.set(routePath, { strokeDashoffset: 1 });
+gsap.set(handG, { x: 0, y: -66, svgOrigin: '0 0' });
+gsap.set(fr2Hat, { svgOrigin: '0 0', rotation: 0 });
+gsap.set(fr2Arm, { svgOrigin: '0 0', rotation: 0 });
+gsap.set(argArmL, { svgOrigin: '0 0', rotation: 0 });
+gsap.set(argArmR, { svgOrigin: '0 0', rotation: 0 });
+gsap.set(argHead, { svgOrigin: '0 0', rotation: 0 });
+gsap.set(argMouthN, { svgOrigin: '0 0', scaleX: 1 });
+gsap.set(argMouthF, { svgOrigin: '0 0', scaleX: 0 });
+gsap.set(noLetters, { scale: 0, svgOrigin: '0 0' });
+gsap.set(barrierL, { svgOrigin: '1468 1240', rotation: 0, x: 0, y: 0 });
+gsap.set(barrierR, { svgOrigin: '1636 1240', rotation: 0, x: 0, y: 0 });
+gsap.set(signG, { svgOrigin: '1550 1195', rotation: 0, y: 0 });
+gsap.set([sp1, sp2, sp3, sp4], { svgOrigin: '0 0', scale: 0 });
+gsap.set(titleLine, { strokeDashoffset: 1 });
+gsap.set([r1.box, r2.box, r3.box], { svgOrigin: '0 0' });
+gsap.set([r1.check, r2.check], { strokeDashoffset: 1 });
+gsap.set(r3.check, { strokeDashoffset: 1 });
+gsap.set(teaseMark, { svgOrigin: '0 0' });
+gsap.set(calPage, { svgOrigin: '0 0', scaleX: 1 });
+gsap.set(pinG, { svgOrigin: '0 60' });
+// режисерський шар
+gsap.set(reqSc, { scale: 0, svgOrigin: '0 0' });
+/* @@SET:END */
+
+/* @@TIMELINE:BEGIN */
+// --- ZONE1: map & route ---
+T(routePath, { strokeDashoffset: 0, duration: 3.6, ease: 'power1.inOut' }, 1.1);
+T(handG, { x: 55, y: 95, duration: 3.6, ease: 'power1.inOut' }, 1.1);
+CAM(1.5, 1.3, 540, 480, 1.0);
+
+// --- cut to ZONE2: politely asked ---
+CAM(6.2, 1.75, 1500, 640, 1.4, 'power2.inOut');
+T(fr2Hat, { rotation: -34, y: -324, duration: .35, ease: 'back.out(1.6)' }, 6.54);
+T(fr2Arm, { rotation: -52, duration: .35, ease: 'back.out(1.6)' }, 6.54);
+T(fr2Hat, { rotation: 0, y: -306, duration: .4, ease: 'back.out(2)' }, 7.0);
+T(fr2Arm, { rotation: 0, duration: .4, ease: 'back.out(2)' }, 7.0);
+squash(arg, 7.56, 1.05, .95, .3);
+T(fr2Arm, { rotation: 22, duration: .4, ease: 'power2.out' }, 8.62);
+T(fr2Arm, { rotation: 0, duration: .4, ease: 'power2.inOut' }, 9.12);
+// РЕЖИСЕРСЬКА ПРАВКА 1a: папірець-прохання вистрибує на «permission»
+T(reqSc, { scale: 1, duration: .4, ease: 'back.out(1.8)' }, 8.62);
+
+// --- "Argentina said no" ---
+T(argArmL, { rotation: -34, duration: .4, ease: 'power2.out' }, 9.5);
+T(argArmR, { rotation: 34, duration: .4, ease: 'power2.out' }, 9.5);
+T(argHead, { rotation: 9, duration: .1 }, 11.14);
+T(argHead, { rotation: -9, duration: .1 }, 11.24);
+T(argHead, { rotation: 0, duration: .12 }, 11.34);
+T(argMouthN, { scaleX: 0, duration: .12 }, 11.14);
+T(argMouthF, { scaleX: 1, duration: .12 }, 11.14);
+// РЕЖИСЕРСЬКА ПРАВКА 1b: STAMP+CROSSOUT. Камера піднімається до папірця ДО удару (було 11.14 — штамп падав за кадр),
+// на «no» (11.14) штамп NO б'є + punch-in камери + тряска, далі папірець перекреслюють хрестом.
+CAM(10.4, 1.95, 1520, 450, .7, 'power2.inOut');
+stamp('NO', 11.14, { parent: OV, x: 1668, y: 322 });
+shake(11.14, 12);
+CAM(11.14, 2.12, 1560, 420, .32, 'power3.out');
+crossOut(reqPaper, 11.42, { y: 1, w: 256, h: 74 });   // хрест на весь папірець
+
+// --- cut down to ZONE3: crossed anyway ---
+// РЕЖИСЕРСЬКА ПРАВКА 2: пауза-реакція (солдатики завмерли, поки камера спускається — раніше таран був за кадром),
+// присів-антиципація, рішучий крок на «anyway» (13.02) зі step+shake, удар у шлагбаум, коли камера вже на місці.
+CAM(11.95, 2.5, 1500, 1280, 1.4, 'power1.inOut');
+T(marchLegs, { x: 1262, duration: .14, ease: 'power2.out' }, 12.86);
+T(marchLegs, { x: 1580, duration: .3, ease: 'power3.in' }, 13.02);
+shake(13.02, 5);
+T(barrierL, { rotation: -55, x: -45, y: 28, duration: .5, ease: 'power2.out' }, 13.32);
+T(barrierR, { rotation: 58, x: 65, y: 38, duration: .5, ease: 'power2.out' }, 13.32);
+T(signG, { rotation: 95, y: 70, duration: .5, ease: 'power2.in' }, 13.32);
+T(sp1, { x: 1504, y: 1210, rotation: 40, scale: 1, duration: .4, ease: 'power2.out' }, 13.32);
+T(sp2, { x: 1594, y: 1216, rotation: -30, scale: 1, duration: .4, ease: 'power2.out' }, 13.32);
+T(sp3, { x: 1520, y: 1276, rotation: 20, scale: 1, duration: .4, ease: 'power2.out' }, 13.32);
+T(sp4, { x: 1588, y: 1272, rotation: -22, scale: 1, duration: .4, ease: 'power2.out' }, 13.32);
+shake(13.32, 16);
+T(marchLegs, { x: 1640, duration: .4, ease: 'power1.out' }, 13.72);
+
+// --- cut to ZONE4: scoreboard ---
+CAM(14.44, 1.5, 480, 1250, 1.4, 'power1.inOut');
+typeIn(titleLetters, 14.6, .045, .3);
+T(titleLine, { strokeDashoffset: 0, duration: .9, ease: 'power1.inOut' }, 20.74);
+
+// calendar flips — "space of a few months"
+T(calPage, { scaleX: 0, duration: .18, ease: 'power1.in' }, 15.54);
+T(calPage, { scaleX: 1, duration: .18, ease: 'power1.out' }, 15.73);
+T(calPage, { scaleX: 0, duration: .18, ease: 'power1.in' }, 15.95);
+T(calPage, { scaleX: 1, duration: .18, ease: 'power1.out' }, 16.14);
+T(calPage, { scaleX: 0, duration: .18, ease: 'power1.in' }, 16.36);
+T(calPage, { scaleX: 1, duration: .18, ease: 'power1.out' }, 16.55);
+
+// slow pull-back revealing scale
+CAM(17.4, 1.3, 480, 1255, 1.3, 'power2.inOut');
+T(pinG, { scale: 1, duration: .4, ease: 'back.out(2)' }, 18.88);
+
+// tally: Brazil, Argentina, and...
+T(r1.box, { scale: 1, duration: .3, ease: 'back.out(2)' }, 22.0);
+typeIn(row1Letters, 22.05, .05, .3);
+T(r1.check, { strokeDashoffset: 0, duration: .25, ease: 'power1.out' }, 22.3);
+shake(22.3, 5);
+T(r2.box, { scale: 1, duration: .3, ease: 'back.out(2)' }, 22.9);
+typeIn(row2Letters, 22.95, .045, .28);
+T(r2.check, { strokeDashoffset: 0, duration: .25, ease: 'power1.out' }, 23.4);
+shake(23.4, 5);
+T(r3.box, { scale: 1, duration: .5, ease: 'power1.inOut' }, 23.6);
+T(teaseMark, { scale: 1, duration: .17, ease: 'back.out(2)' }, 24.1);
+// РЕЖИСЕРСЬКА ПРАВКА 3: лічильник ворогів. Повільний наїзд на табло (статика 18.7→24.3 розбита),
+// бейдж «0» вистрибує на «with», клацає 0→1 на галочці BRAZIL і 1→2 на галочці ARGENTINA (3-й клац — Uruguay, у частині 13).
+CAM(20.9, 1.42, 500, 1235, 1.0, 'power2.inOut');
+counter(21.72, { parent: OV, x: 690, y: 1078, ticks: [22.3, 23.4] });
+/* @@TIMELINE:END */
+
+/* @@LIVE:BEGIN — постійний рух, що НЕ є сюжетом; тільки від g, без стану */
+function live(g, cx, cy, s) {
+  const f = 1 + Math.sin(g * 14) * .08;
+  if (lanternFlame) lanternFlame.setAttribute('transform', `translate(0 -8) scale(${f})`);
+  dust.forEach((d, i) => {
+    d.setAttribute('cx', 900 + i * 40 + Math.sin(g * .6 + i) * 30);
+    d.setAttribute('cy', 300 + i * 90 + Math.cos(g * .5 + i) * 18);
+  });
+}
+/* @@LIVE:END */
+
+/* @@SOUND:BEGIN — кожна подія таймлайну = свій звук на своїй секунді */
+function sound() {
+    whoosh(0, .6, 500, 700, .1);
+    rustle(1.1, 3.6, .8, .07);
+    whoosh(6.2, 1.1, 650, 420, .14);
+    rustle(6.54, .3, 1.3, .08); click(6.6, .8, .15);
+    rustle(8.62, .3, 1.0, .07); click(8.66, 1.35, .1);           // папірець-прохання вистрибує
+    rustle(9.5, .4, 1.1, .08);
+    whoosh(10.4, .7, 480, 640, .07);                                // камера вгору до папірця
+    whoosh(10.98, .16, 1100, 300, .08); click(11.14, .9, .3); vineBoom(11.14, .6);   // штамп NO — vine boom (user-ref приклад)
+    noise(11.42, .17, 'bandpass', 2200, 1.4, .1, .01, 3600); noise(11.62, .17, 'bandpass', 2400, 1.4, .1, .01, 3800);   // перекреслення
+    whoosh(11.95, 1.0, 600, 900, .15);
+    step(12.86, .14);                                               // присів-антиципація після паузи
+    step(13.02, .42); step(13.12, .26); step(13.22, .26);           // рішучий крок на «anyway»
+    thud(13.32, 85, .55); metal(13.34, .5); rip(13.32, .3);
+    whoosh(14.44, 1.1, 420, 650, .14);
+    marker(14.6, .7, .06);
+    flutter(15.54, 4, .09); flutter(15.95, 4, .095); flutter(16.36, 4, .1);   // тріпотіння сторінок замість повторного click
+    whoosh(17.4, 1.1, 500, 380, .1);
+    thud(18.88, 160, .3); click(18.9, 1.4, .15);
+    marker(20.74, .9, .05);
+    click(22.0, 1, .25); metal(22.3, .4);
+    click(22.9, 1.1, .25); metal(23.4, .35);
+    marker(23.6, .5, .05); click(24.1, 1.3, .2);
+    whoosh(20.9, .9, 380, 520, .05);                                // наїзд на табло
+    click(21.72, 1.2, .1);                                          // бейдж-лічильник вистрибує
+    tone(22.3, 880, .1, .045, 'triangle'); tone(23.4, 988, .1, .045, 'triangle');   // блипи лічильника 1, 2
+    tone(.2, 60, 24, .025, 'sine');
+}
+/* @@SOUND:END */
+</script>
+</body>
+</html>

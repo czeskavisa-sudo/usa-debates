@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/fonts/fonts.css">
+<link rel="stylesheet" href="../../kit/style.css">
+<script src="../../kit/vendor/gsap.min.js"></script>
+</head>
+<body>
+<!-- @@META:BEGIN -->
+<div id="root" data-title="kit gallery 11" data-start="0" data-duration="6"></div>
+<!-- @@META:END -->
+<script src="../../kit/engine.js"></script>
+<script src="../../kit/draw.js"></script>
+<script src="../../kit/fx.js"></script>
+<script src="../../kit/sound.js"></script>
+<script>
+/* ГАЛЕРЕЯ KIT, ФАЙЛ 11 — сторінки 35–36 (kit 1.16.0, відео 09 «D-21: the drone that went to China»:
+   35 — d21 у всіх виглядах і станах, aircraft m21 (дрон на пілоні), ramjetCut;
+   36 — aircraft c130 (JC-130 з гаком), hatchPod, chinaMap, sheep).
+   Тим самим способом, що файли 9–10: сторінки стоять у світі одна під одною, ?page=N (N = 35…) наводить камеру.
+   Знімок: npm run shoot -- "etalons/gallery/scene-11.html?page=N&t=4" etalons/gallery/page-N.jpg 1920 1080
+   Перевірка всього файла: node tools/render.js check etalons/gallery/scene-11.html */
+
+/* @@BUILD:BEGIN */
+const bgFar = $('bgFar'), mid = $('mid');
+const Q = new URLSearchParams(location.search), FIRST = 35, PAGE = +Q.get('page') || FIRST;
+const PAGES = ['D-21 DRONE: VIEWS, HATCH, BOOSTER, WRECK · M-21 · RAMJET CUTAWAY (KIT 1.16.0)',
+  'JC-130 WITH HOOK, HATCH POD, CHINA MAP, SHEEP (KIT 1.16.0)'];
+const TOTAL = FIRST - 1 + PAGES.length, PY = i => i * 1080;
+F(bgFar, rectD(-900, -700, 3900, 1080 * PAGES.length + 1400), 'var(--paper)');
+const pages = PAGES.map((t, i) => {
+  const g = el(mid, 'g', { transform: `translate(0 ${PY(i)})` });
+  TX(g, 960, 62, `KIT GALLERY  ·  ${FIRST + i}/${TOTAL}  ·  ${t}`, 32, { ls: 2 });
+  return g;
+});
+// плитка: обʼєкт малюється двічі — спершу для мірки (getBBox), потім у масштабі s, що вписує його в плитку; box — своя рамка обʼєкта [x, y, w, h] замість мірки
+const TW = 360, TH = 226;
+function tileR(pg, x0, y0, tw, th, label, draw, bg, box) {
+  P(pg, rrectD(x0, y0, tw, th, 12), 'var(--white)', 'd');
+  if (bg) F(pg, rrectD(x0 + 8, y0 + 8, tw - 16, th - 50, 8), bg);
+  TX(pg, x0 + tw / 2, y0 + th - 12, label, 19, { font: 'Golos Text', weight: 500, fill: 'var(--hXD)' });
+  let bb = box ? { x: box[0], y: box[1], width: box[2], height: box[3] } : null;
+  if (!bb) { const tmp = el(pg, 'g'); draw(tmp, 1); bb = tmp.getBBox(); tmp.remove(); }
+  const aw = tw - 36, ah = th - 62, k = Math.min(aw / Math.max(bb.width, 1), ah / Math.max(bb.height, 1), 2.4);
+  const cx = x0 + tw / 2, cy = y0 + 14 + ah / 2;
+  return draw(el(pg, 'g', { transform: `translate(${cx - (bb.x + bb.width / 2) * k} ${cy - (bb.y + bb.height / 2) * k})` }), k);
+}
+const tile = (pi, n, label, draw, bg) => tileR(pages[pi], 36 + (n % 5) * (TW + 12), 96 + Math.floor(n / 5) * (TH + 12), TW, TH, label, draw, bg);
+const add = (pi, list) => list.map(([label, draw, bg], i) => tile(pi, i, label, draw, bg));
+const SKY = 'var(--sky)', SEA = 'var(--waterLt)';
+
+// сторінка 35: два ряди d21 (одна рамка обʼєкта на ряд — один масштаб), ряд m21, ряд ramjetCut
+const DBOX = [-205, -60, 410, 150];
+const k35 = add(0, [
+  ["d21 side · flame (g.flame)", (g, s) => d21(g, 0, 0, s, { flame: true })],
+  ['g.hatch drops · g.hatchHole', (g, s) => d21(g, 0, 0, s)],
+  ["view:'top'", (g, s) => d21(g, 0, 0, s, { view: 'top' })],
+  ["view:'front' · booster", (g, s) => d21(g, 0, 0, s, { view: 'front', booster: true })],
+  ['booster · g.boosterFlame', (g, s) => d21(g, 0, 0, s, { booster: true, boosterFlame: true })],
+  ['g.parts fly apart (blows up)', (g, s) => d21(g, 0, 0, s)],
+  ['burnt:true', (g, s) => d21(g, 0, 0, s, { burnt: true })],
+  ['wreck:true (museum, 01 · 13)', (g, s) => d21(g, 0, 0, s, { wreck: true })],
+  ["wreck · view:'top'", (g, s) => d21(g, 0, 0, s, { wreck: true, view: 'top' })],
+  ['top · booster · flip', (g, s) => d21(g, 0, 0, s, { view: 'top', booster: true, flip: true })],
+]);
+// третій ряд сторінки 35 — M-21 (одна рамка обʼєкта — один масштаб)
+const MBOX = [-400, -200, 820, 210];
+const k35m = [
+  ["aircraft type:'m21' · drone on pylon", (g, s) => aircraft(g, 0, 0, s, { type: 'm21' })],
+  ['g.drone leaves up-forward · g.d21.flame', (g, s) => aircraft(g, 0, 0, s, { type: 'm21', gear: false, flame: true }), null, [-560, -250, 990, 210]],
+  ["m21 view:'top' · g.pilots [front, rear]", (g, s) => aircraft(g, 0, 0, s, { type: 'm21', view: 'top' }), null, [-420, -210, 840, 420]],
+].map(([label, draw, bg, box], i) => tileR(pages[0], 36 + i * (604 + 18), 572, 604, 236, label, draw, SKY, box || MBOX));
+// четвертий ряд сторінки 35 — ramjetCut
+const RJBOX = [-450, -80, 900, 160];
+const k35r = [
+  ['ramjetCut (inlet right, like d21)', (g, s) => ramjetCut(g, 0, 0, s)],
+  ['air:true · g.arrows one by one', (g, s) => ramjetCut(g, 0, 0, s, { air: true })],
+  ['flame + air · flip:true (inlet left)', (g, s) => ramjetCut(g, 0, 0, s, { flame: true, air: true, flip: true })],
+].map(([label, draw], i) => tileR(pages[0], 36 + i * (604 + 18), 822, 604, 236, label, draw, null, RJBOX));
+// сторінка 36: JC-130 угорі
+const CBOX = [-500, -320, 1000, 400];
+const k36c = [
+  ["aircraft type:'c130' (JC-130) · gear", (g, s) => aircraft(g, 0, 0, s, { type: 'c130' })],
+  ['hook:true · gear:false · g.props spin', (g, s) => aircraft(g, 0, 0, s, { type: 'c130', hook: true, gear: false })],
+  ["c130 view:'top' · hook (g.poles, g.hook)", (g, s) => aircraft(g, 0, 0, s, { type: 'c130', view: 'top', hook: true }), null, [-520, -490, 900, 980]],
+].map(([label, draw, bg, box], i) => tileR(pages[1], 36 + i * (604 + 18), 92, 604, 300, label, draw, SKY, box || CBOX));
+// другий ряд сторінки 36 — hatchPod (одна рамка — один масштаб)
+const HBOX = [-140, -280, 280, 380], HBOX2 = [-130, -110, 260, 180];
+const k36h = [
+  ['hatchPod · g.lid closed', (g, s) => hatchPod(g, 0, 0, s)],
+  ['open: g.content (camera, film, NAV)', (g, s) => { const h = hatchPod(g, 0, 0, s, { open: true });
+    photoCamera(h.content, h.slotAt[0][0], h.slotAt[0][1], .32); filmReel(h.content, h.slotAt[1][0], h.slotAt[1][1], .24); chip(h.content, h.slotAt[2][0], h.slotAt[2][1], .3, { label: 'NAV' }); return h; }],
+  ['chute:true (g.canopy, g.lines)', (g, s) => hatchPod(g, 0, 0, s, { chute: true })],
+  ['float · g.bob on the waves · xray', (g, s) => hatchPod(g, 0, 0, s, { float: true, xray: true }), SEA],
+  ['wet:true (g.drips) · g.splash', (g, s) => hatchPod(g, 0, 0, s, { wet: true })],
+].map(([label, draw, bg], i) => tileR(pages[1], 36 + i * (TW + 12), 404, TW, 226, label, draw, bg, i === 2 ? HBOX : HBOX2));
+// третій ряд сторінки 36 — chinaMap і вівці
+let cmA, cmB;
+const k36m = [
+  ['chinaMap in mapSheet · g.pt pins · route', (g, s) => { const m = mapSheet(g, 0, 0, s); cmA = chinaMap(m.content, 0, 0, 1);
+    for (const k of ['lopnur', 'beijing', 'yunnan', 'siberia', 'hainan', 'pacific']) mapPin(m.content, cmA.pt[k][0], cmA.pt[k][1], 1, { r: 6, tone: k === 'lopnur' ? 'var(--accent)' : 'var(--glass)' });
+    mapRoute(m.content, 0, 0, 1, { d: `M ${cmA.pt.lopnur} Q 60 -40 ${cmA.pt.pacific}` }); return m; }],
+  ['labels:true · ussr:false', (g, s) => { cmB = chinaMap(g, 0, 0, s, { labels: true, ussr: false }); return cmB; }],
+].map(([label, draw], i) => tileR(pages[1], 36 + i * (604 + 18), 642, 604, 420, label, draw));
+const sheepTile = tileR(pages[1], 36 + 2 * (604 + 18), 642, 604, 420, 'sheep ×3 · walk · flip · g.head grazes', (g, s) => {
+  F(g, rectD(-150 * s, -2 * s, 300 * s, 30 * s), 'var(--land)');
+  const a = sheep(g, -80 * s, 0, s * .9, { walk: true }), b = sheep(g, 20 * s, 10 * s, s, { flip: true }), c = sheep(g, 100 * s, -6 * s, s * .85, { walk: true });
+  return { a, b, c };
+}, null, [-150, -70, 300, 110]);
+/* @@BUILD:END */
+
+/* @@SET:BEGIN */
+gsap.set(cam, C(1, 960, 540 + PY(PAGE - FIRST)));
+/* @@SET:END */
+
+/* @@TIMELINE:BEGIN */
+quiet(0, DUR);   // галерея навмисно без звуку
+T(k35[1].hatch, { y: 40, duration: .6, ease: 'power2.in' }, 1);
+T(k35[1].hatchHole, { opacity: 1, duration: .1 }, 1);
+k35[5].parts.forEach((q, i) => T(q, { x: [40, -30, 10, 30, -20][i] || 0, y: [-30, 20, -10, 25, -25][i] || 0, rotation: [20, -15, 10, -25, 30][i] || 0, duration: 1.6, ease: 'power2.out' }, 1));
+T(k35m[1].drone, { x: 70, y: -60, rotation: -4, svgOrigin: k35m[1].droneAt.join(' '), duration: 2, ease: 'power1.out' }, 1);
+T(k35m[1].d21.flame, { opacity: 1, duration: .2 }, 1.4);
+k35r[1].arrows.forEach((q, i) => T(q, { x: -40, duration: 1.5, ease: 'sine.inOut' }, 1 + i * .05));
+T(k36c[1].poles, { rotation: -6, svgOrigin: '-216 -70', duration: 1.5, ease: 'sine.inOut' }, 1);
+T(k36h[3].bob, { y: 6, rotation: 4, svgOrigin: '0 0', duration: 1.2, ease: 'sine.inOut' }, 1);
+T(k36h[4].splash, { opacity: 1, duration: .1 }, 1);
+k36h[4].drops.forEach((q, i) => T(q, { y: 18 + i * 3, duration: 1, ease: 'power2.in' }, 1 + i * .1));
+T(sheepTile.b.head, { rotation: 28, svgOrigin: sheepTile.b.headAt, duration: .8, ease: 'sine.inOut' }, 1);
+/* @@TIMELINE:END */
+
+/* @@LIVE:BEGIN */
+function live(g, cx, cy, s) {
+  libLive(g);
+  for (const j of k36c) j.props.forEach((q, i) => gsap.set(q, { scaleY: Math.cos(g * 50 + i) }));
+}
+/* @@LIVE:END */
+
+/* @@SOUND:BEGIN — галерея беззвучна */
+function sound() {
+}
+/* @@SOUND:END */
+</script>
+</body>
+</html>

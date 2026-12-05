@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/fonts/fonts.css">
+<link rel="stylesheet" href="../../kit/style.css">
+<script src="../../kit/vendor/gsap.min.js"></script>
+</head>
+<body>
+<!-- @@META:BEGIN -->
+<div id="root" data-title="kit gallery 5" data-start="0" data-duration="6"></div>
+<!-- @@META:END -->
+<script src="../../kit/engine.js"></script>
+<script src="../../kit/draw.js"></script>
+<script src="../../kit/fx.js"></script>
+<script src="../../kit/sound.js"></script>
+<script>
+/* ГАЛЕРЕЯ KIT, ФАЙЛ 5 — сторінки 22–24 (kit 1.10.0: 22 — МіГ-15, F-86, кокарда KP; 23 — SLAM, Burevestnik, реактор Tory, мапи, HUD;
+   24 — M247 Sergeant York, трибуна VIP, рамка прицілу). Файли 2–4 (сторінки 10–21) біля ліміту check, тому ці сторінки тут, тим самим способом:
+   сторінки стоять у світі одна під одною, ?page=N (N = 22…) наводить камеру.
+   Знімок: npm run shoot -- "etalons/gallery/scene-5.html?page=N&t=4" etalons/gallery/page-N.jpg 1920 1080
+   Перевірка всього файла: node tools/render.js check etalons/gallery/scene-5.html */
+
+/* @@BUILD:BEGIN */
+const bgFar = $('bgFar'), mid = $('mid');
+const Q = new URLSearchParams(location.search), FIRST = 22, PAGE = +Q.get('page') || FIRST;
+const PAGES = ['MIG-15, F-86 SABRE, KP ROUNDEL (KIT 1.10.0)', 'SLAM, BUREVESTNIK, TORY REACTOR, MAPS, HUD, CROWBAR (KIT 1.10.0)',
+  'M247 SERGEANT YORK, VIP STAND, TARGET BRACKETS (KIT 1.10.0)'];
+const TOTAL = FIRST - 1 + PAGES.length, PY = i => i * 1080;
+F(bgFar, rectD(-900, -700, 3900, 1080 * PAGES.length + 1400), 'var(--paper)');
+const pages = PAGES.map((t, i) => {
+  const g = el(mid, 'g', { transform: `translate(0 ${PY(i)})` });
+  TX(g, 960, 62, `KIT GALLERY  ·  ${FIRST + i}/${TOTAL}  ·  ${t}`, 38, { ls: 2 });
+  return g;
+});
+// плитка: обʼєкт малюється двічі — спершу для мірки (getBBox), потім у масштабі s, що вписує його в плитку
+const TW = 360, TH = 226;
+function tile(pi, n, label, draw) {
+  const col = n % 5, row = Math.floor(n / 5), x0 = 36 + col * (TW + 12), y0 = 96 + row * (TH + 12), pg = pages[pi];
+  P(pg, rrectD(x0, y0, TW, TH, 12), 'var(--white)', 'd');
+  TX(pg, x0 + TW / 2, y0 + TH - 12, label, 19, { font: 'Golos Text', weight: 500, fill: 'var(--hXD)' });
+  const tmp = el(pg, 'g'); draw(tmp, 1); const bb = tmp.getBBox(); tmp.remove();
+  const aw = TW - 36, ah = TH - 58, k = Math.min(aw / Math.max(bb.width, 1), ah / Math.max(bb.height, 1), 2.4);
+  const cx = x0 + TW / 2, cy = y0 + 14 + ah / 2;
+  return draw(el(pg, 'g', { transform: `translate(${cx - (bb.x + bb.width / 2) * k} ${cy - (bb.y + bb.height / 2) * k})` }), k);
+}
+const add = (pi, list) => list.map(([label, draw], i) => tile(pi, i, label, draw));
+
+const k18 = add(0, [
+  ['mig15 · marks su (default)', (g, s) => mig15(g, 0, 0, s)],
+  ['mig15 · marks kp, number 2057', (g, s) => mig15(g, 0, 0, s, { marks: 'kp', number: '2057' })],
+  ['mig15 · canopy.x tweened 0 → -46', (g, s) => mig15(g, 0, 0, s, { marks: 'kp', number: '2057' })],
+  ['mig15 · canopyOpen, no pilot', (g, s) => mig15(g, 0, 0, s, { canopyOpen: true, pilot: false })],
+  ['mig15 · flip, no gear, flame, kp', (g, s) => mig15(g, 0, 0, s, { flip: true, gear: false, flame: true, marks: 'kp', number: '2057' })],
+  ['mig15 · marks false, no gear', (g, s) => mig15(g, 0, 0, s, { marks: false, gear: false })],
+  ['aircraft · f86', (g, s) => aircraft(g, 0, 0, s, { type: 'f86' })],
+  ['aircraft · f86 top', (g, s) => aircraft(g, 0, 0, s, { type: 'f86', view: 'top' })],
+  ['f86 · flip, no gear, flame', (g, s) => aircraft(g, 0, 0, s, { type: 'f86', flip: true, gear: false, flame: true })],
+  ['f86 · marks kp, number 178', (g, s) => aircraft(g, 0, 0, s, { type: 'f86', marks: 'kp', number: '178' })],
+  ['roundel · kp (r 14, r 30)', (g, s) => { roundel(g, 0, 0, s, { mark: 'kp', r: 14 }); roundel(g, 70 * s, 0, s, { mark: 'kp', r: 30 }); }],
+  ['f86 vs mig15 (flip), one scale', (g, s) => { aircraft(g, -200 * s, 0, s, { type: 'f86' }); mig15(g, 200 * s, 0, s, { flip: true, marks: 'kp' }); }],
+  ['mig25 · mig15 · f86, one scale', (g, s) => { mig25(g, 0, -170 * s, s); mig15(g, -40 * s, 0, s, { marks: 'kp' }); aircraft(g, 330 * s, 0, s, { type: 'f86' }); }],
+  ['photoPrint + mig15', (g, s) => { const ph = photoPrint(g, 0, 0, s); mig15(ph.content, 0, 50, .55, { gear: false }); return ph; }],
+  ['flagTile FLAG_KP + roundel kp', (g, s) => { flagTile(g, 0, 0, s, { stripes: FLAG_KP }); roundel(g, 100 * s, 20 * s, s, { mark: 'kp', r: 18 }); }],
+]);
+const k19 = add(1, [
+  ["missile · slam side", (g, s) => missile(g, 0, 0, s, { type: 'slam' })],
+  ['slam · boosters, flame, exhaust', (g, s) => missile(g, 0, 0, s, { type: 'slam', boosters: true, flame: true, exhaust: true })],
+  ['slam · bay, bombs 3 (g.bombs[0] drops)', (g, s) => missile(g, 0, 0, s, { type: 'slam', bay: true })],
+  ['slam · cut (reactor in airflow)', (g, s) => missile(g, 0, 0, s, { type: 'slam', cut: true })],
+  ['slam · top, bay, bombs 5, flame', (g, s) => missile(g, 0, 0, s, { type: 'slam', view: 'top', bay: true, bombs: 5, flame: true })],
+  ['missile · burevestnik', (g, s) => missile(g, 0, 0, s, { type: 'burevestnik' })],
+  ['burevestnik · booster, flame; wings 0 → 1', (g, s) => missile(g, 0, 0, s, { type: 'burevestnik', booster: true, flame: true })],
+  ['burevestnik · top, flame, exhaust', (g, s) => missile(g, 0, 0, s, { type: 'burevestnik', view: 'top', flame: true, exhaust: true })],
+  ['missiles, one scale: icbm sam slam bur.', (g, s) => { missile(g, -330 * s, 0, s); missile(g, -270 * s, 0, s, { type: 'sam' }); missile(g, 160 * s, -200 * s, s, { type: 'slam' }); missile(g, 30 * s, -60 * s, s, { type: 'burevestnik' }); }],
+  ['reactor (hatch on)', (g, s) => reactor(g, 0, 0, s)],
+  ['reactor · open, glow', (g, s) => reactor(g, 0, 0, s, { open: true, glow: true })],
+  ['reactor · onCar, open, flame, exhaust', (g, s) => reactor(g, 0, 0, s, { onCar: true, open: true, flame: true, exhaust: true })],
+  ['worldMap in mapSheet + pins, route', (g, s) => { const m = mapSheet(g, 0, 0, s, { compass: false }); const wm = worldMap(m.content, 0, 0, .9);
+    const q = k => wm.pt[k].map(v => +(v * .9).toFixed(1)); for (const k of ['nevada', 'moscow', 'nyonoksa', 'arctic']) mapPin(m.content, ...q(k), 1, { r: 5, tone: 'var(--accent)' });
+    mapPin(m.content, ...q('wake'), 1, { r: 5 }); const [a, b] = [q('nevada'), q('wake')]; mapRoute(m.content, 0, 0, 1, { d: `M ${a} Q ${(a[0] + b[0]) / 2} ${a[1] - 70} ${b}` }); return m; }],
+  ['worldMap · lon0 150, frame', (g, s) => worldMap(g, 0, 0, s, { lon0: 150, frame: true })],
+  ['whiteSeaMap in mapSheet', (g, s) => { const m = mapSheet(g, 0, 0, s, { compass: false, scale: false }); whiteSeaMap(m.content, 0, 0, 1); return m; }],
+  ['FLAG_RU · flagTile, flagPole', (g, s) => { flagTile(g, -120 * s, -60 * s, s * 1.4, { stripes: FLAG_RU }); flagPole(g, 60 * s, 120 * s, s * .8, { stripes: FLAG_RU }); }],
+  ['hpBar · inf; value .6 → .25', (g, s) => { hpBar(g, 0, -55 * s, s, { label: 'STAMINA', inf: true }); return hpBar(g, 0, 55 * s, s, { label: 'PLUTO ENGINE', value: .6 }); }],
+  ['toggle · OFF → ON (pose.on); on', (g, s) => { toggle(g, 0, 55 * s, s, { label: 'SOUND', on: true }); return toggle(g, 0, -55 * s, s); }],
+  ['crowbar · rot, flip', (g, s) => { crowbar(g, 0, -30 * s, s); crowbar(g, 20 * s, 50 * s, s * .8, { rot: -12, flip: true }); }],
+  ['dayDesert · clouds 2', (g, s) => dayDesert(g, 0, 0, s, { clouds: 2 })],
+]);
+
+// сторінка 20 (kit 1.10.0): фігурки в рядах трибуни ставить сцена — так, як у bible short-07
+const sit20 = (st, s) => {
+  const lw = LWc / (s * 1.4), off = { outfit: 'uniform', coat: 'var(--ironD)', mood: 'calm' }, sut = c => ({ outfit: 'suit', coat: c, tie: 'var(--accent)', mood: 'calm' });
+  person(st.rowBack, ...st.seats.back[0], 1.4, 'none', false, false, lw, sut('var(--hD)'));
+  person(st.rowBack, ...st.seats.back[1], 1.4, 'peaked', false, false, lw, off);
+  [['peaked', off], ['none', sut('var(--hM)')], ['peaked', off], ['none', sut('var(--ironM)')]].forEach(([h, o], i) => person(st.rowFront, ...st.seats.front[i], 1.4, h, false, false, lw, o));
+  return st;
+};
+const k20 = add(2, [
+  ['yorkGun (nose left); barrels 0° → 14°', (g, s) => yorkGun(g, 0, 0, s)],
+  ['yorkGun · elev 48 (loop frame)', (g, s) => yorkGun(g, 0, 0, s, { elev: 48 })],
+  ['yorkGun · flip, elev 60', (g, s) => yorkGun(g, 0, 0, s, { flip: true, elev: 60 })],
+  ['yorkGun · bare (assembly)', (g, s) => yorkGun(g, 0, 0, s, { bare: true })],
+  ['yorkGun · elev -4 (muzzles in sand)', (g, s) => yorkGun(g, 0, 0, s, { elev: -4 })],
+  ['flash, dishLight, lights, hole', (g, s) => yorkGun(g, 0, 0, s, { elev: 12 })],
+  ['rodFar lifts off; search scaleX .35', (g, s) => yorkGun(g, 0, 0, s, { elev: 20 })],
+  ['vipStand (no figures)', (g, s) => vipStand(g, 0, 0, s)],
+  ['vipStand · cups, rowBack / rowFront', (g, s) => sit20(vipStand(g, 0, 0, s, { cups: true }), s)],
+  ["vipStand · text 'PRESS'; cups[1] tips", (g, s) => vipStand(g, 0, 0, s, { cups: true, text: 'PRESS' })],
+  ['targetBrackets (lw 10, arm 44)', (g, s) => targetBrackets(g, 0, 0, 300 * s, 200 * s, { arm: 44 * s, lw: 10 * s })],
+  ['targetBrackets · move() onto target', (g, s) => { vipStand(g, 0, 0, s); const tb = targetBrackets(g, 0, -190 * s, 520 * s, 420 * s, { arm: 44 * s, lw: 10 * s }); tb.k = s; return tb; }],
+  ['targetBrackets · arm 12, lw 4 (radar)', (g, s) => { radarScope(g, 0, 0, s, { r: 80, blips: [[.42, -.34]] });
+    return targetBrackets(g, .42 * 80 * s, -.34 * 80 * s, 34 * s, 34 * s, { arm: 12 * s, lw: 4 * s }); }],
+  ['loop frame: stand 1.2 + gun .8, elev 48', (g, s) => { sit20(vipStand(g, -310 * s, -510 * s, 1.2 * s, { cups: true }), 1.2 * s); yorkGun(g, 0, 0, .8 * s, { elev: 48 }); }],
+  ['same scale: yorkGun · jeep · person', (g, s) => { yorkGun(g, 0, 0, .5 * s, { elev: 30 }); jeep(g, 330 * s, 0, .55 * s, { flip: true });
+    person(g, 470 * s, 0, s * .9, 'peaked', false, false, LWc, { outfit: 'uniform', coat: 'var(--ironD)' }); }],
+]);
+/* @@BUILD:END */
+
+/* @@SET:BEGIN */
+gsap.set(cam, C(1, 960, 540 + PY(PAGE - FIRST)));
+gsap.set(k19[6].pose, { wings: 0 });
+gsap.set([k20[5].flash, k20[5].dishLight, k20[5].lights, k20[5].hole], { opacity: 1 });
+gsap.set(k20[5].hatch, { y: -26, rotation: -25, svgOrigin: '0 -335' });
+/* @@SET:END */
+
+/* @@TIMELINE:BEGIN */
+quiet(0, DUR);   // галерея навмисно без звуку
+T(k19[2].bombs[0], { y: 70, rotation: 14, svgOrigin: '-33 24', duration: 1, ease: 'power2.in' }, 1);
+T(k19[6].pose, { wings: 1, duration: .6 }, 1);
+T(k19[16].pose, { value: .25, duration: 1 }, 1);
+T(k19[17].pose, { on: 1, duration: .3 }, 1);
+T(k20[0].barrels, { rotation: 14, svgOrigin: '-140 -270', duration: 1 }, 1);
+T(k20[6].rodFar, { y: -40, rotation: 8, svgOrigin: '-140 -270', duration: .6 }, 1);
+T(k20[6].search, { scaleX: .35, svgOrigin: '90 -390', duration: .6 }, 1);
+k20[11].move(1, 0, -22 * k20[11].k, 190 * k20[11].k, 100 * k20[11].k, .5);
+T(k20[9].cups[1], { rotation: 80, svgOrigin: k20[9].cupXY[1].join(' '), duration: .3 }, 1);
+T(k18[2].canopy, { x: -46, duration: .6 }, 1);
+/* @@TIMELINE:END */
+
+/* @@LIVE:BEGIN */
+function live(g, cx, cy, s) {
+  libLive(g);
+}
+/* @@LIVE:END */
+
+/* @@SOUND:BEGIN — галерея беззвучна */
+function sound() {
+}
+/* @@SOUND:END */
+</script>
+</body>
+</html>

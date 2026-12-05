@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../../../kit/fonts/fonts.css">
+<link rel="stylesheet" href="../../../../kit/style.css">
+<script src="../../../../kit/vendor/gsap.min.js"></script>
+</head>
+<body>
+<!-- @@META:BEGIN — назва сцени й межі в ролику (секунди). data-start/data-duration пише tools/timeline.py, руками не вигадувати -->
+<div id="root" data-title="01 — Hook: 4.7 MILLION vs 81%" data-start="0" data-duration="13.2667" data-w="1080" data-h="1920"></div>
+<!-- @@META:END -->
+<script src="../../../../kit/engine.js"></script>
+<script src="../../../../kit/draw.js"></script>
+<script src="../../../../kit/fx.js"></script>
+<script src="../../../../kit/debate.js"></script>
+<script src="../../../../kit/sound.js"></script>
+<script>
+/* Сцена = лише блоки нижче й лише виклики kit (довідник kit/KIT.md). */
+
+/* @@BUILD:BEGIN — малюнок без анімації. Шари: bgFar (далекий фон, паралакс), mid (усе основне), fg (розмитий передній план) */
+const bgFar = $('bgFar'), mid = $('mid'), fg = $('fg');
+const st = debateStage(bgFar);
+const dust = particles(bgFar, {n: 22, y1: 1450});
+const banner = motionBanner(mid, 540, 170, 'BAN SOCIAL MEDIA <16?', {size: 72});
+const yes = debater(mid, 285, 1505, .98, {side: 'YES', mood: 'angry', pose: 'raise'});
+const no = debater(mid, 795, 1505, .98, {side: 'NO', mood: 'smug'});
+const mod = moderator(mid, 540, 1830, .8);
+debateVignette(fg);
+/* @@BUILD:END */
+
+/* @@SET:BEGIN — тільки gsap.set; перший рядок — камера кадру 0 */
+gsap.set(cam, C(1.2, 540, 1080));
+gsap.set(banner.g.firstChild, {transformOrigin: '50% 50%'});
+gsap.set([yes.head, no.head], {transformOrigin: '50% 100%'});
+/* @@SET:END */
+
+/* @@TIMELINE:BEGIN — тільки T(), CAM(), shake(), squash() і прийоми fx.js; кожна дія — на своєму слові */
+gesture(yes, 0, 'point');
+const w1 = slamWord(mid, '4.7 MILLION', 1.2, {x: 540, y: 780, size: 210, from: 'left', maxW: 800, side: 'YES'});
+const lastHit1 = w1.hits[w1.hits.length - 1];
+mood(no, 2.0, 'shock'); recoil(no, 2.0, 6);
+CUT(3.24, 1.45, 300, 1150);
+const o1 = w1.out(3.24);
+const c1 = statCard(mid, 90, 620, '4.7M', 'accounts restricted', 'eSafety', 3.24, {out: 5.4, side: 'YES'});
+mood(yes, 4.3, 'smug');
+CUT(5.4, 1.2, 540, 1080);
+gesture(no, 5.4, 'point');
+const w2 = slamWord(mid, '81%', 6.22, {x: 540, y: 780, size: 210, from: 'right', maxW: 800, side: 'NO'});
+const lastHit2 = w2.hits[w2.hits.length - 1];
+recoil(yes, 6.7, 6); mood(yes, 6.7, 'shock');
+CUT(7.5, 1.45, 780, 1150);
+const o2 = w2.out(7.5);
+const c2 = statCard(mid, 450, 620, '81%', 'kids still on', 'eSafety', 7.5, {out: 9.5, side: 'NO'});
+const b2 = bubble(mid, 920, 1030, '+21K', 8.5, {icon: 'heart', out: 9.2, side: 'NO'});
+CUT(9.5, 1, 540, 960);
+mood(yes, 9.5, 'calm'); gesture(yes, 9.5, 'down');
+mood(no, 9.5, 'calm'); gesture(no, 9.5, 'down');
+T(yes.head, {rotation: 8, duration: .4, ease: 'power2.out'}, 9.5);
+T(no.head, {rotation: -8, duration: .4, ease: 'power2.out'}, 9.5);
+T(banner.g.firstChild, {scale: 1.06, duration: .2, ease: 'power2.out'}, 10.6);
+T(banner.g.firstChild, {scale: 1, duration: .35, ease: 'back.out(3)', data: 'leg'}, 10.8);
+T(banner.g.firstChild.lastChild, {attr: {fill: 'var(--dPink)'}, duration: .15}, 10.6);
+CAM(11.26, 1.1, 540, 1040, 1.2);
+mood(yes, 11.26, 'angry'); mood(no, 11.26, 'angry');
+gesture(yes, 11.26, 'raise'); gesture(no, 11.26, 'raise');
+const tag = roundTag(mid, 300, 460, 'CROSSFIRE', 12.2, {size: 60});
+/* @@TIMELINE:END */
+
+/* @@LIVE:BEGIN — постійний рух, що НЕ є сюжетом (вогник, пил, дихання); тільки від загального часу g, без стану */
+function live(g, cx, cy, s) {
+  particlesLive(dust, g);
+  talkLive(yes, g, [[0, 4.42]]);
+  talkLive(no, g, [[4.77, 8.41]]);
+  talkLive(mod, g, [[8.76, 13.04]]);
+}
+/* @@LIVE:END */
+
+/* @@SOUND:BEGIN — кожна подія таймлайну = свій звук на своїй секунді (на 0,02–0,07 с раніше за картинку) */
+function sound() {
+  click(.0, 1.2, .1);
+  whoosh(1.14, .2, 500, 1100, .08); slamSound(w1, .85, 85); crowdOoh(lastHit1 + .02, 1.1, .3);
+  click(1.96, 1.1, .1);
+  whoosh(3.19, .25, 400, 900, .1); statPop(3.2, 1); whoosh(o1.at - .03, .25, 1200, 300, .08);
+  rustle(4.26, .2, 1.2, .08);
+  click(5.36, .8, .12); rustle(5.38, .2, 1, .07);
+  whoosh(6.17, .25, 900, 400, .1); slamSound(w2, .85, 70); crowdOoh(lastHit2 + .02, 1.1, .3);
+  thud(6.66, 130, .08);
+  whoosh(7.45, .25, 400, 900, .1); statPop(7.46, 1); whoosh(o2.at - .03, .25, 1200, 300, .08);
+  applause(8.46, 1.2, .14);
+  whoosh(9.45, .3, 500, 1000, .1); rustle(9.47, .25, 1, .07); click(9.5, .9, .07);
+  marker(10.56, .4, .08);
+  whoosh(11.2, .8, 300, 700, .05); rustle(11.24, .25, 1.2, .08); thud(11.3, 110, .1);
+  rustle(11.92, .2, .9, .05);
+  whoosh(12.1, .16, 900, 300, .1); roundBell(tag.hit - .05, 2, .8);
+}
+/* @@SOUND:END */
+</script>
+</body>
+</html>

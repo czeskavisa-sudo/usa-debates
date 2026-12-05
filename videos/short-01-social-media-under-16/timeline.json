@@ -1,0 +1,105 @@
+{
+ "fps": 30,
+ "voice_duration": 53.7,
+ "duration": 53.7333,
+ "scenes": [
+  {
+   "id": "01",
+   "title": "Гачок: 4.7 MILLION vs 81%",
+   "start": 0.0,
+   "end": 13.2667,
+   "duration": 13.2667,
+   "text": "Australia restricted 4 .7 million under 16 accounts. Three months later, 81 % of kids were still on. So should America ban social media for kids under 16?",
+   "talk": {
+    "YES": [
+     [
+      0.0,
+      4.42
+     ]
+    ],
+    "NO": [
+     [
+      4.77,
+      8.41
+     ]
+    ],
+    "MOD": [
+     [
+      8.76,
+      13.04
+     ]
+    ]
+   }
+  },
+  {
+   "id": "02",
+   "title": "Clash 1: ніхто не питав вік vs батьки втратили нагляд",
+   "start": 13.2667,
+   "end": 28.9,
+   "duration": 15.6333,
+   "text": "About half the kids who kept accounts say the app never asked their age. So find platforms until they check. Meanwhile, parents who don't even know if their kid used social media, up from 23 .3 % to 33 .3%.",
+   "talk": {
+    "YES": [
+     [
+      13.39,
+      20.11
+     ]
+    ],
+    "NO": [
+     [
+      20.46,
+      28.9
+     ]
+    ]
+   }
+  },
+  {
+   "id": "03",
+   "title": "Clash 2 YES: пиво й CARD, 65% батьків",
+   "start": 28.9,
+   "end": 38.3667,
+   "duration": 9.4667,
+   "text": "Kids sneak beer, too. We still card them. And 65 % of parents of kids under 18 want a ban.",
+   "talk": {
+    "NO": [
+     [
+      28.9,
+      28.92
+     ],
+     [
+      38.12,
+      38.367
+     ]
+    ],
+    "YES": [
+     [
+      29.27,
+      37.77
+     ]
+    ]
+   }
+  },
+  {
+   "id": "04",
+   "title": "Clash 2 NO: SCAN і honeypot, Who's right?",
+   "start": 38.3667,
+   "end": 53.7333,
+   "duration": 15.3666,
+   "text": "Your bartender doesn't scan your face. Every age check database for kids and adults is a honeypot. Who's right? The full debate. Both sides and every number is on our channel. Link below.",
+   "talk": {
+    "NO": [
+     [
+      38.367,
+      46.0
+     ]
+    ],
+    "MOD": [
+     [
+      46.35,
+      53.7
+     ]
+    ]
+   }
+  }
+ ]
+}

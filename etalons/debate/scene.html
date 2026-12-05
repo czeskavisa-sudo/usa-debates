@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/fonts/fonts.css">
+<link rel="stylesheet" href="../../kit/style.css">
+<script src="../../kit/vendor/gsap.min.js"></script>
+</head>
+<body>
+<!-- @@META:BEGIN — назва сцени й межі в ролику (секунди). data-start/data-duration пише tools/timeline.py, руками не вигадувати -->
+<div id="root" data-title="etalon — debate crossfire" data-start="0" data-duration="8"></div>
+<!-- @@META:END -->
+<script src="../../kit/engine.js"></script>
+<script src="../../kit/draw.js"></script>
+<script src="../../kit/fx.js"></script>
+<script src="../../kit/debate.js"></script>
+<script src="../../kit/sound.js"></script>
+<script>
+/* Сцена = лише блоки нижче й лише виклики kit (довідник kit/KIT.md). Свої кольори, товщини, шрифти,
+   копії функцій kit і Math.random заборонені — `render check` їх ловить. Текст у кадрі — англійською. */
+
+/* @@BUILD:BEGIN — малюнок без анімації. Шари: bgFar (далекий фон, паралакс), mid (усе основне), fg (розмитий передній план) */
+const bgFar = $('bgFar'), mid = $('mid'), fg = $('fg');
+const st = debateStage(bgFar);
+const dust = particles(bgFar, {n: 26, y1: 840});
+motionBanner(mid, 960, 36, 'SHOULD THE US BAN TIKTOK?');
+const yes = debater(mid, 470, 870, .92, {side: 'YES'});
+const no = debater(mid, 1450, 870, .92, {side: 'NO', mood: 'smug'});
+const mod = moderator(mid, 960, 1010, .8);
+debateVignette(fg);
+/* @@BUILD:END */
+
+/* @@SET:BEGIN — тільки gsap.set; перший рядок — камера кадру 0 */
+gsap.set(cam, C(1, 960, 540));
+/* @@SET:END */
+
+/* @@TIMELINE:BEGIN — тільки T(), CAM(), shake(), squash() і прийоми fx.js; кожна дія — на своєму слові */
+const tag = roundTag(mid, 250, 70, 'CROSSFIRE', .3);
+mood(yes, .45, 'angry'); gesture(yes, .7, 'raise');
+const w1 = slamWord(mid, 'FREE SPEECH!', 1.3, {x: 640, y: 380, size: 190, rot: -4});
+mood(no, w1.end, 'shock'); recoil(no, w1.end, -6);
+const b1 = bubble(mid, 120, 560, '+40K', 2.1, {icon: 'heart', s: .9, out: 7.5});
+const u1 = w1.underline(2.45); const e1 = w1.echo(2.7);
+const o1 = w1.out(3.7);
+gesture(yes, 3.9, 'down'); mood(yes, 4.0, 'calm');
+CUT(4.0, 1.5, 1400, 540);                      // склейка: крупно NO
+mood(no, 4.0, 'angry'); gesture(no, 4.2, 'point');
+const w2 = slamWord(mid, 'SPYWARE!', 4.75, {x: 1330, y: 445, size: 190, rot: 3, from: 'right'});
+mood(yes, w2.end, 'shock'); recoil(yes, w2.end, 6);
+const c1 = statCard(mid, 1600, 500, '62%', 'of teens use it daily', 'Pew Research', 5.6, {s: .95});
+const b2 = bubble(mid, 1150, 560, 'NOPE', 6.1, {icon: 'x', out: 7.5});
+mood(no, 6.6, 'smug'); gesture(no, 6.7, 'down');
+mood(mod, 6.9, 'calm'); CUT(7.0, 1, 960, 540);  // склейка: назад на загальний
+/* @@TIMELINE:END */
+
+/* @@LIVE:BEGIN — постійний рух, що НЕ є сюжетом (вогник, пил, дихання); тільки від загального часу g, без стану */
+function live(g, cx, cy, s) {
+  particlesLive(dust, g);
+  talkLive(yes, g, [[.4, 3.6]]);
+  talkLive(no, g, [[3.9, 6.6]]);
+  talkLive(mod, g, [[6.8, 7.9]]);
+}
+/* @@LIVE:END */
+
+/* @@SOUND:BEGIN — кожна подія таймлайну = свій звук на своїй секунді (на 0,02–0,07 с раніше за картинку) */
+function sound() {
+  roundBell(tag.hit - .05, 2, .8); whoosh(tag.at, .16, 900, 300, .1);
+  click(.43, 1, .12); whoosh(.68, .25, 400, 900, .1);
+  slamSound(w1, .85, 80); crowdOoh(w1.end + .05, .8, .12);
+  applause(b1.at - .03, 1.5, .16);
+  marker(u1.at - .03, .3, .08); whoosh(e1.at, .8, 300, 1200, .12);
+  whoosh(o1.at - .02, .25, 1200, 300, .12);
+  click(3.88, 1, .1); click(3.98, 1.2, .1); cutSwish(4.0, .1); whoosh(4.18, .25, 400, 900, .1);
+  slamSound(w2, .85, 70); crowdOoh(w2.end + .05, .8, .12);
+  statPop(c1.at - .03, 1);
+  applause(b2.at - .03, 1.3, .14);
+  click(6.58, .8, .1); click(6.68, .9, .1); click(6.88, 1.1, .1); cutSwish(7.0, .1);
+}
+/* @@SOUND:END */
+</script>
+</body>
+</html>

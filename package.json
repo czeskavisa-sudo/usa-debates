@@ -1,0 +1,32 @@
+{
+  "name": "usa-debate-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "USA Debate: пайплайн генерації анімованих відео-дебатів (HTML-сцена -> MP4)",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "setup": "node tools/setup.js",
+    "doctor": "node tools/doctor.js",
+    "render": "node tools/render.js",
+    "align": "node tools/py.js align.py",
+    "voice-prep": "node tools/py.js voice_prep.py",
+    "voice-split": "node tools/py.js voice_split.py",
+    "voice-join": "node tools/py.js voice_join.py",
+    "timeline": "node tools/py.js timeline.py",
+    "gate": "node tools/py.js gate.py",
+    "assemble": "node tools/py.js assemble.py",
+    "shoot": "node tools/shoot.js",
+    "sounds": "node tools/py.js sounds.py",
+    "preview": "node tools/preview.js",
+    "link": "node tools/link.js",
+    "zip": "node tools/py.js pack_zip.py",
+    "music": "node tools/py.js music.py"
+  },
+  "dependencies": {
+    "pixelmatch": "5.3.0",
+    "pngjs": "7.0.0",
+    "puppeteer": "24.43.1"
+  }
+}

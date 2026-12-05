@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/fonts/fonts.css">
+<link rel="stylesheet" href="../../kit/style.css">
+<script src="../../kit/vendor/gsap.min.js"></script>
+</head>
+<body>
+<!-- @@META:BEGIN -->
+<div id="root" data-title="kit gallery 19" data-start="0" data-duration="6"></div>
+<!-- @@META:END -->
+<script src="../../kit/engine.js"></script>
+<script src="../../kit/draw.js"></script>
+<script src="../../kit/fx.js"></script>
+<script src="../../kit/sound.js"></script>
+<script>
+/* ГАЛЕРЕЯ KIT, ФАЙЛ 19 — сторінки 49–50 (kit 1.24.0, відео 15 «Storm-333»):
+   49 — tajbegPalace: day / dusk / night на пагорбі з серпантином і мінами, без пагорба, вікна по одному (lit: [номери]), g.roadPts, g.mine;
+   50 — diningTable (side, top; фігурки в g.seats, порожні стільці, перекинута миска) і soupBowl (side, top; tint, bubbles, tip + spill, steam:false);
+   ?page=N наводить камеру.
+   Знімок: npm run shoot -- "etalons/gallery/scene-19.html?page=N&t=4" etalons/gallery/page-N.jpg 1920 1080
+   Перевірка всього файла: node tools/render.js check etalons/gallery/scene-19.html */
+
+/* @@BUILD:BEGIN */
+const bgFar = $('bgFar'), mid = $('mid');
+const Q = new URLSearchParams(location.search), FIRST = 49, PAGE = +Q.get('page') || FIRST;
+const PAGES = ['TAJ BEG PALACE: DAY, DUSK, NIGHT; HILL, ROAD, MINES, WINDOWS (KIT 1.24.0)',
+  'BANQUET TABLE AND SOUP BOWL: SIDE, TOP; STEAM, TINT, BUBBLES, TIP (KIT 1.24.0)'];
+const TOTAL = FIRST - 1 + PAGES.length, PY = i => i * 1080;
+F(bgFar, rectD(-900, -700, 3900, 1080 * PAGES.length + 1400), 'var(--paper)');
+const pages = PAGES.map((t, i) => {
+  const g = el(mid, 'g', { transform: `translate(0 ${PY(i)})` });
+  TX(g, 960, 62, `KIT GALLERY  ·  ${FIRST + i}/${TOTAL}  ·  ${t}`, 32, { ls: 2 });
+  return g;
+});
+// плитка: обʼєкт у масштабі s, що вписує рамку box [x, y, w, h] у плитку
+function tileR(pg, x0, y0, tw, th, label, draw, bg, box) {
+  P(pg, rrectD(x0, y0, tw, th, 12), 'var(--white)', 'd');
+  if (bg) F(pg, rrectD(x0 + 8, y0 + 8, tw - 16, th - 50, 8), bg);
+  TX(pg, x0 + tw / 2, y0 + th - 12, label, 19, { font: 'Golos Text', weight: 500, fill: 'var(--hXD)' });
+  const aw = tw - 36, ah = th - 62, k = Math.min(aw / box[2], ah / box[3], 2.4);
+  const cx = x0 + tw / 2, cy = y0 + 14 + ah / 2;
+  return draw(el(pg, 'g', { transform: `translate(${cx - (box[0] + box[2] / 2) * k} ${cy - (box[1] + box[3] / 2) * k})` }), k);
+}
+const row = (pg, y, h, list) => { let x = 36; const gap = 12, W = (1848 - gap * (list.length - 1)); const sum = list.reduce((a, t) => a + (t[4] || 1), 0);
+  return list.map(([label, draw, bg, box, wt = 1]) => { const tw = Math.round(W * wt / sum); const r = tileR(pg, x, y, tw, h, label, draw, bg, box); x += tw + gap; return r; }); };
+const HILLBOX = [-790, -742, 1580, 762], PALBOX = [-372, -362, 744, 372];
+
+/* ---------- сторінка 49 ---------- */
+const p49a = row(pages[0], 92, 470, [
+  ["tajbegPalace · light 'day' (hill, road, mines)", (g, s) => tajbegPalace(g, 0, 0, s), 'var(--sky)', HILLBOX],
+  ["light 'dusk' · all windows lit", (g, s) => tajbegPalace(g, 0, 0, s, { light: 'dusk' }), 'var(--dusk2)', HILLBOX],
+  ["light 'night' · lit", (g, s) => tajbegPalace(g, 0, 0, s, { light: 'night' }), 'var(--night4)', HILLBOX],
+]);
+const p49b = row(pages[0], 574, 498, [
+  ['hill: false · porch, 30 windows', (g, s) => tajbegPalace(g, 0, 0, s, { hill: false }), 'var(--sky)', PALBOX],
+  ["night · lit: [0, 3, 8 …] · one by one", (g, s) => tajbegPalace(g, 0, 0, s, { light: 'night', hill: false, lit: [0, 3, 8, 12, 14, 19, 25, 29] }), 'var(--night4)', PALBOX],
+  ['g.roadPts (pins) · car · g.mine[1] off', (g, s) => { const t = tajbegPalace(g, 0, 0, s, { light: 'dusk', lit: false });
+    t.roadPts.forEach(([px, py]) => mapPin(g, px * s, py * s, s * 2, { tone: 'var(--accent)' }));
+    car(g, -470 * s, -70 * s, s * .9, { flip: true, tone: 'var(--ironD)' });
+    gsap.set(t.mine[1], { opacity: 0 }); return t; }, 'var(--dusk2)', HILLBOX],
+]);
+
+/* ---------- сторінка 50 ---------- */
+const DTS = [-272, -122, 544, 132];
+const p50a = row(pages[1], 92, 300, [
+  ["diningTable · view 'side' (6 bowls, chairs)", (g, s) => diningTable(g, 0, 0, s), 'var(--wall2)', DTS],
+  ['g.seats: figures · g.chairs[4] empty', (g, s) => { const d = diningTable(g, 0, 0, s);
+    [0, 1, 2, 3, 5].forEach((i, j) => person(d.seats[i], 0, 0, 1, 'none', false, false, LWc / s, { outfit: 'suit', coat: j % 2 ? 'var(--ironM)' : 'var(--hXD)', mood: 'calm', look: i < 3 ? 2 : -2 }));
+    return d; }, 'var(--wall2)', DTS],
+  ['steam:false · tint 1 · bowls[2] tipped', (g, s) => { const d = diningTable(g, 0, 0, s, { steam: false, tint: 1 });
+    gsap.set(d.bowls[2].tip, { rotation: 100, svgOrigin: d.bowls[2].tipAt }); gsap.set(d.bowls[2].spill, { opacity: 1 }); return d; }, 'var(--wall2)', DTS],
+]);
+const DTT = [-226, -140, 452, 280];
+const p50b = row(pages[1], 404, 330, [
+  ["view 'top' · n 8", (g, s) => diningTable(g, 0, 0, s, { view: 'top', n: 8 }), 'var(--woodLt)', DTT],
+  ['top · chairs[1], [6] pulled out', (g, s) => { const d = diningTable(g, 0, 0, s, { view: 'top', n: 8 });
+    gsap.set(d.chairs[1], { y: -30, rotation: -12, svgOrigin: `${d.seatAt[1][0]} ${d.seatAt[1][1]}` }); gsap.set(d.chairs[6], { y: 30 }); return d; }, 'var(--woodLt)', DTT],
+  ['top · tint .6 · bowls[0] spill', (g, s) => { const d = diningTable(g, 0, 0, s, { view: 'top', n: 6, tint: .6 });
+    gsap.set(d.bowls[0].spill, { opacity: 1 }); return d; }, 'var(--woodLt)', [-180, -140, 360, 280]],
+]);
+const SBS = [-80, -180, 160, 186], SBT = [-80, -80, 160, 160];
+const p50c = row(pages[1], 746, 326, [
+  ["soupBowl · view 'side'", (g, s) => soupBowl(g, 0, 0, s), 'var(--wall2)', SBS],
+  ['tint 1 · bubbles', (g, s) => soupBowl(g, 0, 0, s, { tint: 1, bubbles: true }), 'var(--wall2)', SBS],
+  ['g.tip 100° · g.spill · steam 0', (g, s) => { const b = soupBowl(g, 0, 0, s); gsap.set(b.tip, { rotation: 100, svgOrigin: b.tipAt }); gsap.set(b.spill, { opacity: 1 }); gsap.set(b.steam, { opacity: 0 }); return b; }, 'var(--wall2)', [-80, -160, 260, 166]],
+  ["view 'top'", (g, s) => soupBowl(g, 0, 0, s, { view: 'top' }), 'var(--woodLt)', SBT],
+  ['tint 1 · bubbles · steam:false', (g, s) => soupBowl(g, 0, 0, s, { view: 'top', tint: 1, bubbles: true, steam: false }), 'var(--woodLt)', SBT],
+  ['plate:false · tint .5 → 1 (live)', (g, s) => soupBowl(g, 0, 0, s, { plate: false, tint: .5 }), 'var(--wall2)', SBS],
+]);
+const bowlsAll = [...p50a, ...p50b].flatMap(d => d.bowls).concat(p50c);
+/* @@BUILD:END */
+
+/* @@SET:BEGIN */
+gsap.set(cam, C(1, 960, 540 + PY(PAGE - FIRST)));
+/* @@SET:END */
+
+/* @@TIMELINE:BEGIN */
+quiet(0, DUR);   // галерея навмисно без звуку
+p49b[1].windows.forEach((w, i) => { if (i % 4 === 1) T(w, { opacity: 1, duration: .2 }, 1 + i * .08); });
+T(p50c[5].pose, { tint: 1, duration: 2 }, 1);
+/* @@TIMELINE:END */
+
+/* @@LIVE:BEGIN */
+function live(g, cx, cy, s) {
+  libLive(g);
+  bowlsAll.forEach((b, i) => gsap.set(b.pose, { puff: g * .6 + i * .13, boil: g * 1.2 + i * .2 }));
+}
+/* @@LIVE:END */
+
+/* @@SOUND:BEGIN — галерея беззвучна */
+function sound() {
+}
+/* @@SOUND:END */
+</script>
+</body>
+</html>

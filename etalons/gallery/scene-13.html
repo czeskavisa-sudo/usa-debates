@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/fonts/fonts.css">
+<link rel="stylesheet" href="../../kit/style.css">
+<script src="../../kit/vendor/gsap.min.js"></script>
+</head>
+<body>
+<!-- @@META:BEGIN -->
+<div id="root" data-title="kit gallery 13" data-start="0" data-duration="6"></div>
+<!-- @@META:END -->
+<script src="../../kit/engine.js"></script>
+<script src="../../kit/draw.js"></script>
+<script src="../../kit/fx.js"></script>
+<script src="../../kit/sound.js"></script>
+<script>
+/* ГАЛЕРЕЯ KIT, ФАЙЛ 13 — сторінка 38 (kit 1.18.0, шортс short-16 «Blue Peacock: the chicken-heated nuke»):
+   chicken — звичайний режим і sketch, пози (look, клювок, змах, кліп, надутися), «павиний» хвіст g.fan, кадр-креслення з двома курками у відсіках і поруч із person.
+   Тим самим способом, що файли 9–12: сторінки стоять у світі одна під одною, ?page=N (N = 38…) наводить камеру.
+   Знімок: npm run shoot -- "etalons/gallery/scene-13.html?page=N&t=4" etalons/gallery/page-N.jpg 1920 1080
+   Перевірка всього файла: node tools/render.js check etalons/gallery/scene-13.html */
+
+/* @@BUILD:BEGIN */
+const bgFar = $('bgFar'), mid = $('mid');
+const Q = new URLSearchParams(location.search), FIRST = 38, PAGE = +Q.get('page') || FIRST;
+const PAGES = ['CHICKEN: NORMAL, SKETCH, POSES, PEACOCK FAN (KIT 1.18.0)'];
+const TOTAL = FIRST - 1 + PAGES.length, PY = i => i * 1080;
+F(bgFar, rectD(-900, -700, 3900, 1080 * PAGES.length + 1400), 'var(--paper)');
+const pages = PAGES.map((t, i) => {
+  const g = el(mid, 'g', { transform: `translate(0 ${PY(i)})` });
+  TX(g, 960, 62, `KIT GALLERY  ·  ${FIRST + i}/${TOTAL}  ·  ${t}`, 32, { ls: 2 });
+  return g;
+});
+// плитка: обʼєкт у масштабі s, що вписує рамку box [x, y, w, h] у плитку (одна рамка на ряд — один масштаб)
+function tileR(pg, x0, y0, tw, th, label, draw, bg, box) {
+  P(pg, rrectD(x0, y0, tw, th, 12), 'var(--white)', 'd');
+  if (bg) F(pg, rrectD(x0 + 8, y0 + 8, tw - 16, th - 50, 8), bg);
+  TX(pg, x0 + tw / 2, y0 + th - 12, label, 19, { font: 'Golos Text', weight: 500, fill: 'var(--hXD)' });
+  const bb = { x: box[0], y: box[1], width: box[2], height: box[3] };
+  const aw = tw - 36, ah = th - 62, k = Math.min(aw / bb.width, ah / bb.height, 2.4);
+  const cx = x0 + tw / 2, cy = y0 + 14 + ah / 2;
+  return draw(el(pg, 'g', { transform: `translate(${cx - (bb.x + bb.width / 2) * k} ${cy - (bb.y + bb.height / 2) * k})` }), k);
+}
+const SKY = 'var(--sky)', NIGHT = 'var(--night3)', CBOX = [-92, -128, 150, 132], TW = 222, TG = 12, TH = 236;
+// ряди 1–2: ті самі 8 поз — звичайний режим і sketch (одна рамка — один масштаб)
+const POSES = [
+  ['default', {}],
+  ['flip', { flip: true }],
+  ['tone · hM', { tone: 'var(--hM)' }],
+  ['look 2 · forward', { look: 2 }],
+  ['look −2 · back', { look: -2 }],
+  ['g.head peck 40', {}],
+  ['g.wing flap 35', {}],
+  ['g.fan open', {}],
+];
+const kN = POSES.map(([label, o], i) => tileR(pages[0], 36 + i * (TW + TG), 92, TW, TH, label, (g, s) => chicken(g, 0, 0, s, o), SKY, CBOX));
+const kK = POSES.map(([label, o], i) => tileR(pages[0], 36 + i * (TW + TG), 340, TW, TH, 'sketch · ' + label, (g, s) => chicken(g, 0, 0, s, { ...o, sketch: true }), NIGHT, CBOX));
+// ряд 3: живі рухи (TIMELINE) — кліп, клювок, змах, надутися + віяло, погляд
+const LIVE = ['blink · g.eye', 'peck · g.head', 'flap · g.wing', 'puff · g.body + g.fan', 'pose.look −2 → 2'];
+const kL = LIVE.map((label, i) => tileR(pages[0], 36 + i * (TW + TG), 588, TW, TH, label, (g, s) => chicken(g, 0, 0, s, { sketch: true }), NIGHT, CBOX));
+// ряд 3, праворуч: кадр-креслення short-16 (дві курки у відсіках, s 1.25 на аркуші) і поруч із person у звичайному режимі
+const BW = 3 * TW + 2 * TG, BX = 36 + 5 * (TW + TG);
+const kB = tileR(pages[0], BX, 588, BW / 2 - 6, TH, 'blueprint bays · s 1.25', (g, s) => {
+  const q = el(g, 'g', { transform: `scale(${s})` }), ln = { fill: 'none', stroke: 'var(--paper)' };
+  el(q, 'path', { ...ln, d: rrectD(270, 1050, 230, 180, 14) }, 'stroke-width:3px'); el(q, 'path', { ...ln, d: rrectD(580, 1050, 230, 180, 14) }, 'stroke-width:3px');
+  const hL = chicken(q, 385, 1215, 1.25, { sketch: true, lw: 3 }), hR = chicken(q, 695, 1215, 1.25, { sketch: true, flip: true, lw: 3 });
+  el(q, 'path', { ...ln, d: 'M 448 1222 A 22 10 0 0 0 492 1222' }, 'stroke-width:3px'); el(q, 'path', { ...ln, d: 'M 588 1222 A 22 10 0 0 0 632 1222' }, 'stroke-width:3px');
+  return { hL, hR };
+}, NIGHT, [262, 1040, 556, 198]);
+const kP = tileR(pages[0], BX + BW / 2 + 6, 588, BW / 2 - 6, TH, 'person s 1 · chicken s .5', (g, s) => {
+  person(g, -40 * s, 0, s, 'none', false, false, LWc, { outfit: 'overalls', mood: 'calm' });
+  return chicken(g, 30 * s, 0, s * .5, { look: -2 });
+}, SKY, [-80, -190, 150, 194]);
+// ряд 4: крупно — sketch із розкритим віялом і звичайна з розкритим віялом
+const kF = [
+  ['sketch · g.fan open · g.feathers ×9 · g.fanAt', (g, s) => chicken(g, 0, 0, s, { sketch: true })],
+  ['normal · g.fan open · look:2', (g, s) => chicken(g, 0, 0, s, { look: 2 })],
+  ['sketch · flip · g.fan open · look:2', (g, s) => chicken(g, 0, 0, s, { sketch: true, flip: true, look: 2 })],
+  ['normal · flip · peck + flap', (g, s) => chicken(g, 0, 0, s, { flip: true })],
+].map(([label, draw], i) => tileR(pages[0], 36 + i * (456 + 6), 836, 456, 236, label, draw, i % 2 ? SKY : NIGHT, [-96, -132, 158, 136]));
+/* @@BUILD:END */
+
+/* @@SET:BEGIN */
+gsap.set(cam, C(1, 960, 540 + PY(PAGE - FIRST)));
+for (const k of [kN, kK]) {
+  gsap.set(k[5].head, { rotation: 40, svgOrigin: k[5].neckAt });
+  gsap.set(k[6].wing, { rotation: 35, svgOrigin: k[6].wingAt });
+  gsap.set(k[7].fan, { opacity: 1 });
+}
+for (const h of [kF[0], kF[1], kF[2]]) gsap.set(h.fan, { opacity: 1 });
+gsap.set(kF[3].head, { rotation: 30, svgOrigin: kF[3].neckAt });
+gsap.set(kF[3].wing, { rotation: 30, svgOrigin: kF[3].wingAt });
+gsap.set(kL[3].fan, { scale: 0, svgOrigin: kL[3].fanAt });
+gsap.set(kL[4].pose, { look: -2 });
+/* @@SET:END */
+
+/* @@TIMELINE:BEGIN */
+quiet(0, DUR);   // галерея навмисно без звуку
+T(kL[0].eye, { scaleY: .1, svgOrigin: kL[0].eyeAt, duration: .06, yoyo: true, repeat: 1 }, 1);
+T(kL[1].head, { rotation: 40, svgOrigin: kL[1].neckAt, duration: .1, yoyo: true, repeat: 3 }, 1);
+T(kL[2].wing, { rotation: 35, svgOrigin: kL[2].wingAt, duration: .1, yoyo: true, repeat: 3 }, 1);
+T(kL[3].body, { scale: 1.15, svgOrigin: kL[3].bodyAt, duration: .15 }, 1);
+T(kL[3].fan, { scale: 1, opacity: 1, duration: .3 }, 1.1);
+T(kL[4].pose, { look: 2, duration: .3 }, 1);
+T(kB.hL.head, { rotation: 30, svgOrigin: kB.hL.neckAt, duration: .1, yoyo: true, repeat: 1 }, 1);
+T(kB.hR.pose, { look: 2, duration: .2 }, 1.5);
+/* @@TIMELINE:END */
+
+/* @@LIVE:BEGIN */
+function live(g, cx, cy, s) {
+  libLive(g);
+}
+/* @@LIVE:END */
+
+/* @@SOUND:BEGIN — галерея беззвучна */
+function sound() {
+}
+/* @@SOUND:END */
+</script>
+</body>
+</html>

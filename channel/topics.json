@@ -1,0 +1,246 @@
+{
+ "help": "status: done | in_production | queued | rejected | proposed. proposed = запропоновано gendir, чекає людину. Після рішення людини gendir ставить queued (з номером n) або rejected (з причиною). motion = питання дебатів (YES/NO). clash = момент удару: найгостріший обмін репліками сторін. fits (short | long | both) = для якого формату тема; short_fit (strong | ok | weak) = чи вміщається удар у шортс ~40 с.",
+ "topics": [
+  {
+   "n": 1,
+   "status": "in_production",
+   "rubric": "Tech & Future",
+   "name": "Соцмережі до 16 років",
+   "motion": "Should the US ban social media for kids under 16?",
+   "title_draft": "Ban Social Media Under 16? Australia Tried It. Here's What Happened.",
+   "fits": "both",
+   "short_fit": "strong",
+   "clash": {
+    "YES": "Australia deleted 4.7 million kid accounts.",
+    "NO": "And 81% of kids are still on."
+   },
+   "details": "channel/topics-proposal.md#1",
+   "approved": "2026-12-05 (власник: «на твій розсуд»)",
+   "slug": "01-social-media-under-16"
+  },
+  {
+   "n": 2,
+   "status": "queued",
+   "rubric": "Money & Economy",
+   "name": "Списання студентських боргів",
+   "motion": "Should the government cancel student loan debt?",
+   "title_draft": "Cancel Student Debt? $1.7 Trillion Says We Need to Talk",
+   "fits": "both",
+   "short_fit": "ok",
+   "clash": {
+    "YES": "They sold 18-year-olds a $100,000 loan.",
+    "NO": "And the plumber should pay it off?"
+   },
+   "details": "channel/topics-proposal.md#2",
+   "approved": "2026-12-05 (власник: «на твій розсуд»)"
+  },
+  {
+   "n": 3,
+   "status": "queued",
+   "rubric": "Law & Government",
+   "name": "Смертна кара",
+   "motion": "Should the US abolish the death penalty?",
+   "title_draft": "Support for the Death Penalty Just Hit a 55-Year Low. Should It End?",
+   "fits": "long",
+   "short_fit": "ok",
+   "clash": {
+    "YES": "Over 200 people walked off death row innocent.",
+    "NO": "Tell that to the families of the 48."
+   },
+   "details": "channel/topics-proposal.md#3",
+   "approved": "2026-12-05 (власник: «на твій розсуд»)"
+  },
+  {
+   "n": 4,
+   "status": "queued",
+   "rubric": "Life & Society",
+   "name": "Чайові",
+   "motion": "Should tipping be abolished?",
+   "title_draft": "Should America Kill Tipping? 81% Say It's Out of Control",
+   "fits": "both",
+   "short_fit": "strong",
+   "clash": {
+    "YES": "Why is the self-checkout asking me for 20%?",
+    "NO": "Because your server makes $2.13 without it."
+   },
+   "details": "channel/topics-proposal.md#4",
+   "approved": "2026-12-05 (власник: «на твій розсуд»)"
+  },
+  {
+   "n": 5,
+   "status": "queued",
+   "rubric": "Tech & Future",
+   "name": "AI-дата-центри",
+   "motion": "Should towns say no to new AI data centers?",
+   "title_draft": "AI Wants Your Town's Power Grid. Should You Say No?",
+   "fits": "both",
+   "short_fit": "strong",
+   "clash": {
+    "YES": "Your power bill is paying for their chatbot.",
+    "NO": "Their tax check is paying for your school."
+   },
+   "details": "channel/topics-proposal.md#5",
+   "approved": "2026-12-05 (власник: «на твій розсуд»)"
+  },
+  {
+   "n": 6,
+   "status": "queued",
+   "rubric": "Money & Economy",
+   "name": "Базовий дохід (UBI) в епоху AI",
+   "motion": "Should the US give every adult a universal basic income?",
+   "title_draft": "If AI Takes the Jobs, Should Everyone Get a Check?",
+   "fits": "long",
+   "short_fit": "ok",
+   "clash": {
+    "YES": "The robots got the jobs. People get the dividend.",
+    "NO": "A check isn't a purpose."
+   },
+   "details": "channel/topics-proposal.md#6",
+   "approved": "2026-12-05 (власник: «на твій розсуд»)"
+  },
+  {
+   "n": 7,
+   "status": "queued",
+   "rubric": "Law & Government",
+   "name": "Онлайн-ставки на спорт",
+   "motion": "Should online sports betting be banned?",
+   "title_draft": "Players Arrested, Fans Going Broke. Should Sports Betting Apps Be Banned?",
+   "fits": "both",
+   "short_fit": "strong",
+   "clash": {
+    "YES": "The app knows you're broke and sends you a bonus.",
+    "NO": "Ban it, and the bookie doesn't send you anything — he sends a guy."
+   },
+   "details": "channel/topics-proposal.md#7",
+   "approved": "2026-12-05 (власник: «на твій розсуд»)"
+  },
+  {
+   "n": 8,
+   "status": "queued",
+   "rubric": "Life & Society",
+   "name": "Чи вартий диплом коледжу",
+   "motion": "Is a four-year college degree still worth it?",
+   "title_draft": "Is College Still Worth It? 42% of Grads Work Jobs That Don't Need a Degree",
+   "fits": "both",
+   "short_fit": "strong",
+   "clash": {
+    "YES": "Degree holders earn $600 more. Every. Single. Week.",
+    "NO": "Then why is my barista a biology major?"
+   },
+   "details": "channel/topics-proposal.md#8",
+   "approved": "2026-12-05 (власник: «на твій розсуд»)"
+  },
+  {
+   "n": 9,
+   "status": "queued",
+   "rubric": "Tech & Future",
+   "name": "Телефони в школах на весь день",
+   "motion": "Should schools ban phones for the entire school day?",
+   "title_draft": "Phones Locked From Bell to Bell? Parents Split, Kids Revolt",
+   "fits": "both",
+   "short_fit": "strong",
+   "clash": {
+    "YES": "Lunch isn't for scrolling.",
+    "NO": "Then teach them — don't lock them out."
+   },
+   "details": "channel/topics-proposal.md#9",
+   "approved": "2026-12-05 (власник: «на твій розсуд»)"
+  },
+  {
+   "n": 10,
+   "status": "queued",
+   "rubric": "Money & Economy",
+   "name": "Податок на багатство мільярдерів",
+   "motion": "Should the US tax billionaires' wealth?",
+   "title_draft": "California Just Voted on a Billionaire Tax. It Lost 53–47. Who's Right?",
+   "fits": "both",
+   "short_fit": "strong",
+   "clash": {
+    "YES": "The 25 richest paid a 3.4% true tax rate.",
+    "NO": "Tax them, and they're in Austin by Friday."
+   },
+   "details": "channel/topics-proposal.md#10",
+   "approved": "2026-12-05 (власник: «на твій розсуд»)"
+  },
+  {
+   "n": 11,
+   "status": "queued",
+   "rubric": "Law & Government",
+   "name": "Electoral College",
+   "motion": "Should the US replace the Electoral College with the national popular vote?",
+   "title_draft": "94% of Campaign Stops Went to 7 States. Is the Electoral College Broken?",
+   "fits": "long",
+   "short_fit": "ok",
+   "clash": {
+    "YES": "Your vote counts less because of your zip code.",
+    "NO": "Then 537 votes in Florida become 150 million recounts."
+   },
+   "details": "channel/topics-proposal.md#11",
+   "approved": "2026-12-05 (власник: «на твій розсуд»)"
+  },
+  {
+   "n": 12,
+   "status": "queued",
+   "rubric": "Life & Society",
+   "name": "Перехід на літній час назавжди",
+   "motion": "Should the US make daylight saving time permanent?",
+   "title_draft": "Congress Wants to Lock the Clock. Is Permanent Daylight Saving a Mistake?",
+   "fits": "both",
+   "short_fit": "strong",
+   "clash": {
+    "YES": "Sunlight after work, every day of the year.",
+    "NO": "Your kid's bus stop, pitch black at 8 a.m."
+   },
+   "details": "channel/topics-proposal.md#12",
+   "approved": "2026-12-05 (власник: «на твій розсуд»)"
+  },
+  {
+   "n": 13,
+   "status": "queued",
+   "rubric": "Tech & Future",
+   "name": "Атомні станції для епохи AI",
+   "motion": "Should the US build more nuclear power plants?",
+   "title_draft": "AI Needs Power. Is Nuclear the Answer or a $35 Billion Mistake?",
+   "fits": "long",
+   "short_fit": "ok",
+   "clash": {
+    "YES": "Zero carbon, 24/7, safer than coal.",
+    "NO": "Great. Build it in your backyard."
+   },
+   "details": "channel/topics-proposal.md#13",
+   "approved": "2026-12-05 (власник: «на твій розсуд»)"
+  },
+  {
+   "n": 14,
+   "status": "queued",
+   "rubric": "Money & Economy",
+   "name": "Соди й цукерки на талони SNAP",
+   "motion": "Should food stamps be banned from buying soda and candy?",
+   "title_draft": "Should Food Stamps Buy Soda? 23 States Just Said No",
+   "fits": "both",
+   "short_fit": "strong",
+   "clash": {
+    "YES": "Taxpayers shouldn't fund diabetes.",
+    "NO": "Then ban it for everyone — not just the poor."
+   },
+   "details": "channel/topics-proposal.md#14",
+   "approved": "2026-12-05 (власник: «на твій розсуд»)"
+  },
+  {
+   "n": 15,
+   "status": "queued",
+   "rubric": "Law & Government",
+   "name": "Легалізація марихуани по всій країні",
+   "motion": "Should marijuana be legal nationwide?",
+   "title_draft": "Weed Is Legal in Half the Country. Should It Be Legal Everywhere?",
+   "fits": "long",
+   "short_fit": "ok",
+   "clash": {
+    "YES": "Half the country already said yes.",
+    "NO": "And now more people get high daily than drink daily."
+   },
+   "details": "channel/topics-proposal.md#15",
+   "approved": "2026-12-05 (власник: «на твій розсуд»)"
+  }
+ ]
+}

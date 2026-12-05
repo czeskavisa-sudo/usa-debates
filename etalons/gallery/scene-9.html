@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/fonts/fonts.css">
+<link rel="stylesheet" href="../../kit/style.css">
+<script src="../../kit/vendor/gsap.min.js"></script>
+</head>
+<body>
+<!-- @@META:BEGIN -->
+<div id="root" data-title="kit gallery 9" data-start="0" data-duration="6"></div>
+<!-- @@META:END -->
+<script src="../../kit/engine.js"></script>
+<script src="../../kit/draw.js"></script>
+<script src="../../kit/fx.js"></script>
+<script src="../../kit/sound.js"></script>
+<script>
+/* ГАЛЕРЕЯ KIT, ФАЙЛ 9 — сторінки 31–32 (kit 1.14.0, шортс short-14 «Mathias Rust»: 31 — cessna у всіх ракурсах і станах;
+   32 — тло redSquare: голе тло, кадр петлі з bible, сцена 03 (Cessna спереду на мосту), крупний план годинника C(4) зі стрілками, інший deckY).
+   Тим самим способом, що файл 8: сторінки стоять у світі одна під одною, ?page=N (N = 31…) наводить камеру.
+   Знімок: npm run shoot -- "etalons/gallery/scene-9.html?page=N&t=4" etalons/gallery/page-N.jpg 1920 1080
+   Перевірка всього файла: node tools/render.js check etalons/gallery/scene-9.html */
+
+/* @@BUILD:BEGIN */
+const bgFar = $('bgFar'), mid = $('mid');
+const Q = new URLSearchParams(location.search), FIRST = 31, PAGE = +Q.get('page') || FIRST;
+const PAGES = ['CESSNA 172: SIDE, FRONT, TOP; PROP, DISC, COCKPIT, WHEELS (KIT 1.14.0)',
+  'RED SQUARE BACKDROP 1080 x 1920: CLOCK, WALL, CATHEDRAL, BRIDGE (KIT 1.14.0)'];
+const TOTAL = FIRST - 1 + PAGES.length, PY = i => i * 1080;
+F(bgFar, rectD(-900, -700, 3900, 1080 * PAGES.length + 1400), 'var(--paper)');
+const pages = PAGES.map((t, i) => {
+  const g = el(mid, 'g', { transform: `translate(0 ${PY(i)})` });
+  TX(g, 960, 62, `KIT GALLERY  ·  ${FIRST + i}/${TOTAL}  ·  ${t}`, 34, { ls: 2 });
+  return g;
+});
+// плитка: обʼєкт малюється двічі — спершу для мірки (getBBox), потім у масштабі s, що вписує його в плитку
+const TW = 360, TH = 226;
+function tile(pi, n, label, draw) {
+  const col = n % 5, row = Math.floor(n / 5), x0 = 36 + col * (TW + 12), y0 = 96 + row * (TH + 12), pg = pages[pi];
+  P(pg, rrectD(x0, y0, TW, TH, 12), 'var(--white)', 'd');
+  TX(pg, x0 + TW / 2, y0 + TH - 12, label, 19, { font: 'Golos Text', weight: 500, fill: 'var(--hXD)' });
+  const tmp = el(pg, 'g'); draw(tmp, 1); const bb = tmp.getBBox(); tmp.remove();
+  const aw = TW - 36, ah = TH - 58, k = Math.min(aw / Math.max(bb.width, 1), ah / Math.max(bb.height, 1), 2.4);
+  const cx = x0 + TW / 2, cy = y0 + 14 + ah / 2;
+  return draw(el(pg, 'g', { transform: `translate(${cx - (bb.x + bb.width / 2) * k} ${cy - (bb.y + bb.height / 2) * k})` }), k);
+}
+const add = (pi, list) => list.map(([label, draw], i) => tile(pi, i, label, draw));
+// Руст — як у bible short-14 (червона куртка, світле волосся)
+const RUST = { outfit: 'flight', coat: 'var(--accent)', hair: 'var(--hM)', mood: 'calm' };
+const rust31 = (c, s, o = {}) => person(c.cockpit, 0, 32, .48, 'none', false, false, LWc / s, { ...RUST, ...o });
+const sky31 = (g, s, x, y, w, h, tone = 'var(--sky)') => F(g, rectD(x * s, y * s, w * s, h * s), tone);
+
+const k31 = add(0, [
+  ['cessna side (gear, D-ECJB)', (g, s) => cessna(g, 0, 0, s)],
+  ['side · flip: reg not mirrored', (g, s) => cessna(g, 0, 0, s, { flip: true })],
+  ['prop spins (live), wheels roll', (g, s) => cessna(g, 0, 0, s)],
+  ['g.disc on, g.prop hidden (loop)', (g, s) => cessna(g, 0, 0, s, { flip: true })],
+  ['g.cockpit: Rust from shoulders', (g, s) => { const c = cessna(g, 0, 0, s); rust31(c, s); return c; }],
+  ['flip · Rust + headphones, look', (g, s) => { const c = cessna(g, 0, 0, s, { flip: true }); const r = rust31(c, s, { look: -3 });
+    headphones(r, 0, 0, 1, { lw: LWc / (s * .48) }); return c; }],
+  ["gear:false · reg 'D-EKLM', tone hL", (g, s) => cessna(g, 0, 0, s, { gear: false, reg: 'D-EKLM', tone: 'var(--hL)' })],
+  ['loop: flip, −4°, shadow:false, disc', (g, s) => { sky31(g, s, -230, -190, 460, 230); const w = el(g, 'g', { transform: 'rotate(-4)' });
+    const c = cessna(w, 0, 0, s, { flip: true, shadow: false }); rust31(c, s); return c; }],
+  ['front (gear)', (g, s) => cessna(g, 0, 0, s, { view: 'front' })],
+  ['front · prop turns → g.disc', (g, s) => cessna(g, 0, 0, s, { view: 'front' })],
+  ['03: front, Rust by the wing', (g, s) => { const c = cessna(g, 0, 0, 1.3 * s, { view: 'front' });
+    const r = person(g, -220 * s, 0, 1.1 * s, 'none', false, false, LWc, RUST); headphones(r, 0, 0, 1, { lw: LWc / (1.1 * s) }); return c; }],
+  ['top (nose right)', (g, s) => cessna(g, 0, 0, s, { view: 'top' })],
+  ['top · flip (map: nose west)', (g, s) => { sky31(g, s, -230, -215, 460, 430, 'var(--land)'); return cessna(g, 0, 0, s, { view: 'top', flip: true }); }],
+  ['top · flat ink, opacity .3 (curtain)', (g, s) => { F(g, rectD(-240 * s, -220 * s, 480 * s, 440 * s), 'var(--accentDk)');
+    let d = ''; for (let i = -3; i <= 3; i++) d += `M ${i * 64 * s} ${-220 * s} L ${(i * 64 + 10) * s} ${220 * s} `;
+    el(g, 'path', { d, fill: 'none' }, 'stroke:var(--accent);stroke-width:calc(var(--lw) * 2);stroke-linecap:round');
+    return cessna(g, 0, 0, s, { view: 'top', flat: true, tone: 'var(--ink)' }); }],
+  ['one scale (02): mig25 1.3, cessna .6', (g, s) => { sky31(g, s, -560, -330, 1000, 420);
+    mig25(g, 60 * s, -150 * s, 1.3 * s, { gear: false, number: '' }); return cessna(g, -380 * s, 30 * s, .6 * s, { shadow: false }); }],
+]);
+
+// сторінка 32: великі панелі з тлом redSquare (1080 × 1920), обрізані по рамці
+const pg32 = pages[1];
+function panel(x0, y0, pw, ph, label, draw) {
+  P(pg32, rrectD(x0 - 6, y0 - 6, pw + 12, ph + 12, 10), 'var(--white)', 'd');
+  TX(pg32, x0 + pw / 2, y0 + ph + 34, label, 19, { font: 'Golos Text', weight: 500, fill: 'var(--hXD)' });
+  const id = 'kitClip' + (++_kitClipN); el(el(pg32, 'clipPath', { id }), 'rect', { x: x0, y: y0, width: pw, height: ph });
+  return draw(el(pg32, 'g', { 'clip-path': `url(#${id})` }));
+}
+const KP = 500 / 1080;   // панель 500 × 889 = кадр 1080 × 1920
+let rsA, rsB, rsC, rsD, rsE, cesB, cesC;
+panel(40, 100, 500, 889, 'redSquare(mid, 0, 0, 1, {deckY: 1300}) · minHand turns', q => {
+  rsA = redSquare(q, 40, 100, KP); });
+panel(560, 100, 500, 889, 'loop frame (bible): police, lamppost, cessna side', q => {
+  const w = el(q, 'g', { transform: `translate(560 100) scale(${KP})` });
+  rsB = redSquare(w, 0, 0, 1, { deckY: 1300 });
+  person(w, 860, 1300, 1.1, 'police', false, false, LWc, { mood: 'calm', look: -3 });
+  lamppost(w, 110, 1300, 280, false);
+  const tw = el(w, 'g', { transform: 'translate(600 1240) rotate(-4)' });
+  cesB = cessna(tw, 0, 0, 1.5, { flip: true, shadow: false });
+  person(cesB.cockpit, 0, 32, .48, 'none', false, false, LWc / 1.5, RUST);
+  P(w, rectD(70, 180, 870, 230), 'var(--paper)');
+  TX(w, 510, 260, 'TEEN FIRED SOVIET', 84, { fill: 'var(--ink)' }); TX(w, 510, 360, 'DEFENCE MINISTER', 84, { fill: 'var(--ink)' });
+  el(w, 'path', { d: 'M 150 384 Q 510 374 870 386', fill: 'none' }, 'stroke:var(--accent);stroke-width:8px;stroke-linecap:round');
+});
+panel(1080, 100, 500, 889, '03: cessna front on the bridge, Rust, police', q => {
+  const w = el(q, 'g', { transform: `translate(1080 100) scale(${KP})` });
+  rsC = redSquare(w, 0, 0, 1);
+  person(w, 160, 1300, 1.1, 'police', false, false, LWc, { mood: 'calm', look: 3 });
+  cesC = cessna(w, 600, 1300, 1.3, { view: 'front' });
+  const r = person(w, 380, 1300, 1.1, 'none', false, false, LWc, RUST); headphones(r, 0, 0, 1, { lw: LWc / 1.1 });
+});
+panel(1600, 100, 284, 400, 'clock C(4) · pose.time 1 → 3', q => {
+  const k = 284 / 270, w = el(q, 'g', { transform: `translate(${1600 + 142} ${100 + 200}) scale(${k}) translate(-330 -760)` });
+  rsD = redSquare(w, 0, 0, 1);
+});
+panel(1600 + 21, 560, 242, 429, '{deckY: 1500, time: 7}', q => {
+  rsE = redSquare(q, 1621, 560, 242 / 1080, { deckY: 1500, time: 7 });
+});
+/* @@BUILD:END */
+
+/* @@SET:BEGIN */
+gsap.set(cam, C(1, 960, 540 + PY(PAGE - FIRST)));
+gsap.set(k31[3].disc, { opacity: .45 }); gsap.set(k31[3].prop, { opacity: 0 });
+gsap.set(k31[7].disc, { opacity: .45 }); gsap.set(k31[7].prop, { opacity: 0 });
+gsap.set(k31[13], { opacity: .3 });
+gsap.set(cesB.disc, { opacity: .45 }); gsap.set(cesB.prop, { opacity: 0 });
+/* @@SET:END */
+
+/* @@TIMELINE:BEGIN */
+quiet(0, DUR);   // галерея навмисно без звуку
+k31[2].wheels.forEach((w, i) => T(w, { rotation: 360, svgOrigin: k31[2].wheelAt[i], duration: 2, ease: 'none' }, 1));
+T(k31[9].prop, { rotation: 720, svgOrigin: '0 0', duration: 2, ease: 'power2.in' }, .5);
+T(k31[9].prop, { opacity: 0, duration: .3 }, 2.6);
+T(k31[9].disc, { opacity: .45, duration: .3 }, 2.6);
+T(rsA.minHand, { rotation: 360, svgOrigin: '0 0', duration: 2.5, ease: 'none' }, 1);
+T(rsD.pose, { time: 3, duration: 2.5, ease: 'power1.inOut' }, 1);
+/* @@TIMELINE:END */
+
+/* @@LIVE:BEGIN */
+function live(g, cx, cy, s) {
+  libLive(g);
+  gsap.set(k31[2].prop, { scaleY: Math.cos(g * 60), svgOrigin: '0 0' });
+}
+/* @@LIVE:END */
+
+/* @@SOUND:BEGIN — галерея беззвучна */
+function sound() {
+}
+/* @@SOUND:END */
+</script>
+</body>
+</html>

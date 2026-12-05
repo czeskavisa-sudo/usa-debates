@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../kit/fonts/fonts.css">
+<link rel="stylesheet" href="../../../kit/style.css">
+<script src="../../../kit/vendor/gsap.min.js"></script>
+</head>
+<body>
+<!-- Еталон предметів дебатів (kit 2.4.0): dStamp, dIdCard, dLock, dLens, dPhone, dPlate. ?t=2 — кінцевий кадр -->
+<div id="root" data-title="etalon — debate props" data-start="0" data-duration="3"></div>
+<script src="../../../kit/engine.js"></script>
+<script src="../../../kit/draw.js"></script>
+<script src="../../../kit/fx.js"></script>
+<script src="../../../kit/debate.js"></script>
+<script src="../../../kit/sound.js"></script>
+<script>
+const bgFar = $('bgFar'), mid = $('mid'), fg = $('fg');
+debateStage(bgFar, {words: false});
+gsap.set(cam, C(1, 960, 540));
+dPlate(mid, 330, 170, 'AGE:', {value: '?'});
+dPlate(mid, 1050, 170, 'PARENTS:', {value: '?'});
+dIdCard(mid, 300, 480, 1, {label: 'KID'});
+dIdCard(mid, 660, 480, 1, {label: 'ADULT'});
+const lk = dLock(mid, 1040, 470, 1.1, {open: true});
+dLens(mid, 1330, 450, 1);
+dPhone(mid, 1690, 520, .95, {text: 'AGE?', sub: 'not checked'});
+dStamp(mid, 'PENALTY', .5, {x: 420, y: 860, size: 96, side: 'YES'});
+dStamp(mid, 'UNKNOWN', .8, {x: 1120, y: 860, size: 96, rot: 7, side: 'NO'});
+debateVignette(fg);
+function live(g) {}
+function sound() { slamHit(.48, .5); slamHit(.78, .5); }
+</script>
+</body>
+</html>

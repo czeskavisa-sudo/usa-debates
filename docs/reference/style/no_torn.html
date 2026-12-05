@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>NO — kinetic type (torn)</title>
+<style>
+html,body{margin:0;background:#111;}
+svg{display:block;width:100vw;height:56.25vw;max-height:100vh;max-width:177.78vh;margin:auto;}
+text{font-family:Impact,'Haettenschweiler','Arial Narrow Bold',sans-serif;}
+.bt{font-family:Impact,sans-serif;font-size:34px;fill:#111;}
+</style></head>
+<body>
+<svg id="s" viewBox="0 0 2000 1125" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+   <stop offset="0" stop-color="#2D44D6"/><stop offset="1" stop-color="#2436AE"/>
+  </linearGradient>
+  <linearGradient id="wallR" x1="0" y1="0" x2="0" y2="1">
+   <stop offset="0" stop-color="#7A2FCC"/><stop offset="1" stop-color="#5F22A8"/>
+  </linearGradient>
+  <radialGradient id="vig" cx=".5" cy=".45" r=".75">
+   <stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#0b0730" stop-opacity=".55"/>
+  </radialGradient>
+  <g id="xicon"><circle r="17" fill="#FF2D78"/><path d="M-7 -7 L7 7 M7 -7 L-7 7" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g>
+  <path id="heart" d="M0 8 C-14 -2 -14 -14 -6 -14 C-2 -14 0 -10 0 -8 C0 -10 2 -14 6 -14 C14 -14 14 -2 0 8 Z"/>
+ </defs>
+ <g id="cam">
+  <rect x="-200" y="-200" width="2400" height="1525" fill="url(#wall)"/>
+  <rect x="-200" y="900" width="2400" height="425" fill="#1F2A8E"/>
+  <polygon points="983.2,-200 984.7,-182 996.9,-164 990.5,-146 988.6,-128 990.1,-110 978.3,-92 979.6,-74 985.8,-56 991.9,-38 975.7,-20 974.9,-2 968.5,16 982.4,34 988.3,52 973.4,70 992.8,88 1001.5,106 998.4,124 995.9,142 980.0,160 969.6,178 977.8,196 965.7,214 967.9,232 967.9,250 960.0,268 970.4,286 975.5,304 990.2,322 986.6,340 989.9,358 988.6,376 991.4,394 988.0,412 978.9,430 995.8,448 1002.8,466 1005.4,484 1002.4,502 988.8,520 979.7,538 974.1,556 968.7,574 984.1,592 982.1,610 991.7,628 986.2,646 996.7,664 1002.7,682 980.8,700 972.7,718 987.9,736 986.1,754 998.9,772 990.3,790 974.8,808 980.7,826 992.2,844 979.7,862 972.2,880 970.9,898 989.8,916 996.0,934 977.8,952 972.9,970 967.6,988 963.5,1006 981.9,1024 973.9,1042 981.5,1060 980.1,1078 975.0,1096 982.9,1114 972.9,1132 982.6,1150 971.6,1168 976.3,1186 971.8,1204 970.6,1222 991.2,1240 995.9,1258 984.1,1276 994.8,1294 983.5,1312 981.6,1330 2300.0,1340 2300.0,-200" fill="#0a0626" opacity=".35"/>
+  <polygon points="988.5,-200 993.4,-182 1006.6,-164 999.9,-146 993.7,-128 997.6,-110 987.5,-92 988.4,-74 993.9,-56 999.3,-38 985.4,-20 982.9,-2 971.2,16 991.8,34 1000.1,52 984.0,70 1000.8,88 1007.5,106 1006.8,124 1002.5,142 986.9,160 978.1,178 979.9,196 976.4,214 969.4,232 974.8,250 968.3,268 975.4,286 983.6,304 995.6,322 995.0,340 1000.0,358 992.1,376 993.3,394 991.6,412 987.4,430 999.8,448 1008.4,466 1014.7,484 1009.4,502 994.7,520 988.9,538 980.8,556 975.4,574 986.8,592 986.6,610 1001.0,628 995.3,646 1007.4,664 1007.2,682 987.1,700 978.8,718 993.7,736 993.3,754 1008.4,772 999.0,790 983.6,808 993.2,826 996.2,844 985.8,862 977.6,880 977.4,898 995.2,916 1001.1,934 987.2,952 981.3,970 973.0,988 972.3,1006 991.4,1024 979.7,1042 983.3,1060 983.4,1078 983.2,1096 987.9,1114 982.7,1132 990.1,1150 977.9,1168 984.7,1186 974.4,1204 974.6,1222 996.4,1240 998.9,1258 994.5,1276 1000.2,1294 986.2,1312 983.4,1330 2300.0,1340 2300.0,-200" fill="#F4EEFF"/>
+  <clipPath id="torn"><polygon points="998.7,-200 1000.9,-182 1012.4,-164 1005.9,-146 1003.4,-128 1004.3,-110 993.6,-92 996.8,-74 1001.9,-56 1009.2,-38 993.7,-20 991.0,-2 983.6,16 999.7,34 1005.2,52 990.0,70 1008.0,88 1017.4,106 1013.9,124 1010.9,142 996.4,160 984.4,178 992.2,196 983.4,214 982.2,232 983.0,250 977.5,268 986.6,286 991.0,304 1004.6,322 1003.1,340 1005.6,358 1003.1,376 1006.2,394 1002.2,412 995.0,430 1011.2,448 1020.0,466 1020.5,484 1017.1,502 1004.2,520 994.8,538 991.2,556 983.1,574 998.2,592 996.2,610 1007.6,628 1001.0,646 1013.4,664 1017.1,682 995.4,700 989.3,718 1005.6,736 1002.3,754 1014.7,772 1005.2,790 990.9,808 998.6,826 1007.0,844 997.4,862 987.0,880 988.2,898 1006.5,916 1010.8,934 995.2,952 990.3,970 983.5,988 978.6,1006 996.5,1024 989.1,1042 995.7,1060 996.1,1078 989.2,1096 1000.6,1114 990.0,1132 998.5,1150 988.4,1168 991.4,1186 987.2,1204 986.5,1222 1005.8,1240 1011.7,1258 1000.9,1276 1011.3,1294 998.1,1312 996.0,1330 2300.0,1340 2300.0,-200"/></clipPath>
+  <g clip-path="url(#torn)">
+   <rect x="900" y="-200" width="1400" height="1525" fill="url(#wallR)"/>
+   <rect x="900" y="900" width="1400" height="425" fill="#4A1C8C"/>
+  </g>
+  <rect x="-200" y="896" width="2400" height="9" fill="#0d0a1f"/>
+
+  <!-- window -->
+  <g>
+   <rect x="150" y="360" width="250" height="300" fill="#1B1470" stroke="#0d0a1f" stroke-width="14"/>
+   <path d="M275 360 V660 M150 510 H400" stroke="#0d0a1f" stroke-width="10"/>
+   <path d="M340 400 a26 26 0 1 0 22 40 a20 20 0 1 1 -22 -40 Z" fill="#fff"/>
+   <g fill="#fff"><circle cx="190" cy="400" r="2.5"/><circle cx="235" cy="440" r="2"/><circle cx="310" cy="560" r="2.5"/><circle cx="200" cy="590" r="2"/><circle cx="370" cy="600" r="2"/><circle cx="250" cy="390" r="1.8"/></g>
+   <rect x="130" y="660" width="290" height="14" fill="#0d0a1f"/>
+  </g>
+
+  <g id="bgParts"></g>
+  <g id="echoes"></g>
+
+  <!-- word -->
+  <g id="word">
+   <rect id="uline" x="740" y="440" width="520" height="20" fill="#FF2D78"/>
+   <g id="N">
+    <text x="891" y="421" font-size="400" text-anchor="middle" fill="#0d0a1f">N</text>
+    <text x="881" y="411" font-size="400" text-anchor="middle" fill="#FF2D78">N</text>
+    <text x="871" y="401" font-size="400" text-anchor="middle" fill="#fff">N</text>
+   </g>
+   <g id="O">
+    <text x="1151" y="421" font-size="400" text-anchor="middle" fill="#0d0a1f">O</text>
+    <text x="1141" y="411" font-size="400" text-anchor="middle" fill="#FF2D78">O</text>
+    <text x="1131" y="401" font-size="400" text-anchor="middle" fill="#fff">O</text>
+   </g>
+  </g>
+  <g id="dust"></g>
+
+  <!-- table -->
+  <ellipse cx="1020" cy="928" rx="290" ry="12" fill="#1E177A"/>
+  <g fill="#0d0a1f">
+   <rect x="762" y="752" width="24" height="172"/><rect x="1254" y="752" width="24" height="172"/>
+   <rect x="745" y="636" width="553" height="26"/>
+   <rect x="756" y="660" width="530" height="100"/>
+  </g>
+  <rect x="822" y="680" width="398" height="62" fill="none" stroke="#4A3EE0" stroke-width="4"/>
+  <path d="M870 703 q0 24 24 24 q24 0 24 -24 M1122 703 q0 24 24 24 q24 0 24 -24" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+  <ellipse cx="1020" cy="711" rx="10" ry="15" fill="#FF2D78"/>
+  <rect x="760" y="641" width="200" height="4" fill="#4A3EE0"/>
+
+  <!-- officer -->
+  <ellipse cx="617" cy="928" rx="90" ry="14" fill="#1E177A"/>
+  <g id="off">
+   <g fill="#0d0a1f">
+    <rect x="570" y="790" width="42" height="110"/><rect x="622" y="790" width="42" height="110"/>
+    <ellipse cx="580" cy="908" rx="36" ry="20"/><ellipse cx="652" cy="908" rx="36" ry="20"/>
+    <path d="M560 598 L676 598 Q712 640 716 728 L694 800 L540 800 L518 728 Q522 640 560 598 Z"/>
+    <circle cx="535" cy="736" r="19"/><circle cx="699" cy="736" r="19"/>
+   </g>
+   <rect x="540" y="756" width="154" height="5" fill="#4A3EE0"/>
+   <rect x="606" y="752" width="22" height="26" fill="#FF2D78"/>
+   <rect x="553" y="590" width="36" height="14" rx="4" fill="#FF2D78"/><rect x="645" y="590" width="36" height="14" rx="4" fill="#FF2D78"/>
+   <circle cx="617" cy="642" r="6" fill="#4A3EE0"/><circle cx="617" cy="680" r="6" fill="#4A3EE0"/><circle cx="617" cy="716" r="6" fill="#4A3EE0"/>
+   <g id="offHead">
+    <circle cx="617" cy="530" r="72" fill="#0d0a1f"/>
+    <circle cx="604" cy="517" r="12" fill="#fff"/><circle cx="656" cy="517" r="12" fill="#fff"/>
+    <circle cx="606" cy="519" r="5" fill="#0d0a1f"/><circle cx="654" cy="519" r="5" fill="#0d0a1f"/>
+    <path id="offBrowL" d="M576 486 L612 499" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+    <path id="offBrowR" d="M668 488 L638 497" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+    <path id="offMouthLine" d="M602 556 L634 556" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+    <ellipse id="offMouthOpen" cx="618" cy="558" rx="17" ry="0" fill="#FF2D78" stroke="#fff" stroke-width="5"/>
+    <g id="offCap">
+     <path d="M532 422 Q617 350 706 422 L688 465 L552 465 Z" fill="#0d0a1f"/>
+     <rect x="552" y="446" width="138" height="14" fill="#FF2D78"/>
+     <path d="M556 466 L686 462 L694 480 Q620 494 566 482 Z" fill="#0d0a1f"/>
+     <circle cx="618" cy="418" r="13" fill="#fff"/><circle cx="618" cy="418" r="6" fill="#FF2D78"/>
+    </g>
+   </g>
+  </g>
+
+  <!-- agent -->
+  <ellipse cx="1424" cy="930" rx="90" ry="14" fill="#1E177A"/>
+  <g id="agt">
+   <g fill="#0d0a1f">
+    <rect x="1377" y="800" width="42" height="100"/><rect x="1429" y="800" width="42" height="100"/>
+    <ellipse cx="1388" cy="910" rx="36" ry="20"/><ellipse cx="1460" cy="910" rx="36" ry="20"/>
+    <path d="M1365 604 L1485 604 Q1522 650 1525 730 L1500 808 L1348 808 L1323 730 Q1326 650 1365 604 Z"/>
+    <circle cx="1343" cy="738" r="19"/><circle cx="1505" cy="738" r="19"/>
+   </g>
+   <path d="M1403 602 L1424 674 L1445 602 Z" fill="#fff"/>
+   <path d="M1417 606 L1431 606 L1434 655 L1424 668 L1414 655 Z" fill="#FF2D78"/>
+   <path d="M1385 606 L1385 645 L1424 676 L1463 645 L1463 606" fill="none" stroke="#4A3EE0" stroke-width="4"/>
+   <g id="agtHead">
+    <circle cx="1425" cy="532" r="72" fill="#0d0a1f"/>
+    <g id="agtEyes">
+     <circle cx="1386" cy="519" r="12" fill="#fff"/><circle cx="1438" cy="519" r="12" fill="#fff"/>
+     <circle cx="1388" cy="521" r="5" fill="#0d0a1f"/><circle cx="1436" cy="521" r="5" fill="#0d0a1f"/>
+    </g>
+    <path id="agtSmile" d="M1404 553 Q1424 569 1444 551" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+    <ellipse id="agtO" cx="1424" cy="560" rx="10" ry="0" fill="#FF2D78" stroke="#fff" stroke-width="4"/>
+    <path id="sweat" d="M1494 482 q-10 18 0 25 q10 -7 0 -25 Z" fill="#9FD8FF" opacity="0"/>
+    <g id="agtHat">
+     <ellipse cx="1425" cy="468" rx="106" ry="20" fill="#0d0a1f"/>
+     <path d="M1372 466 Q1368 400 1400 388 Q1425 396 1450 388 Q1480 400 1476 466 Z" fill="#0d0a1f"/>
+     <rect x="1374" y="442" width="102" height="12" fill="#FF2D78"/>
+    </g>
+   </g>
+  </g>
+
+  <g id="bubbles"></g>
+  <g id="fgParts"></g>
+ </g>
+ <rect width="2000" height="1125" fill="url(#vig)" pointer-events="none"/>
+</svg>
+<script>
+const $ = id => document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const prog=(t,a,b)=>clamp((t-a)/(b-a));
+const easeIn=p=>p*p*p, easeOut=p=>1-Math.pow(1-p,3);
+const backOut=p=>{const c=2.4;return 1+(c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,2);};
+const spring=(t,hit,amp,freq=14,decay=7)=>t<hit?0:amp*Math.exp(-decay*(t-hit))*Math.sin(freq*(t-hit));
+let seed=7; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const NS='http://www.w3.org/2000/svg';
+const el=(tag,attrs,parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent&&parent.appendChild(e);return e;};
+const DUR=4.2, T_N=0.55, T_O=0.85, T_PUNCH=2.0;
+
+// echoes
+const echoes=[]; for(let i=0;i<3;i++){const g=el('text',{x:1001,y:401,'font-size':400,'text-anchor':'middle',fill:'none',stroke:i%2?'#fff':'#FF2D78','stroke-width':6},$('echoes'));g.textContent='NO';echoes.push(g);}
+// dust (pink/white chunks)
+const puffs=[]; [[871,T_N],[1131,T_O]].forEach(([x,t0])=>{for(let i=0;i<8;i++){const c=el('rect',{width:14,height:14,fill:i%2?'#FF2D78':'#fff'},$('dust'));puffs.push({c,x,t0,a:Math.PI*(1.05+0.9*i/7),v:180+rnd()*160,r:rnd()*360});}});
+
+// floating particles: X-hearts (broken) & crosses
+function mkPart(layer,n,big){const arr=[];for(let i=0;i<n;i++){const g=el('g',{},layer);const kind=rnd();
+ if(kind<0.5){el('use',{href:'#heart',fill:rnd()<.5?'#FF2D78':'#fff'},g);}
+ else{el('path',{d:'M-9 -9 L9 9 M9 -9 L-9 9',stroke:rnd()<.5?'#FF2D78':'#fff','stroke-width':6,'stroke-linecap':'round'},g);}
+ arr.push({g,x:rnd()*2000,y:rnd()*1125,s:(big?1.6:0.9)+rnd()*(big?1.2:0.8),vy:-(25+rnd()*50),ph:rnd()*6.28,t0:big?T_O+rnd()*0.6:0});}return arr;}
+const bgP=mkPart($('bgParts'),26,false), fgP=mkPart($('fgParts'),14,true);
+
+// rejection bubbles
+const BUB=[['NOPE',330,240,0.9],['-40K',1560,250,0.98],['DENIED',200,790,1.06],['-999',1640,560,1.12],['NO',1170,560,1.2],['-5K',790,540,1.3],['NOPE',1620,820,1.45],['-40K',110,110,1.55],['DENIED',1340,110,2.05],['-999',1700,390,2.1]];
+const bubs=BUB.map(([txt,x,y,t0])=>{const g=el('g',{},$('bubbles'));const w=70+txt.length*21;
+ el('path',{d:`M-10 -30 H${w} a30 30 0 0 1 0 60 H20 l-22 18 l4 -18 H-10 a30 30 0 0 1 0 -60 Z`,fill:'#fff',stroke:'#0d0a1f','stroke-width':4},g);
+ el('use',{href:'#xicon',x:14,y:0},g);
+ const tx=el('text',{x:44,y:13,class:'bt'},g);tx.textContent=txt;
+ return {g,x,y,t0,w,rot:(rnd()-.5)*10,vy:-(10+rnd()*18)};});
+
+function letter(g,t,hit,fromX,fromRot,cx){
+ const p=prog(t,hit-0.22,hit);
+ const y=-650*(1-easeIn(p)), x=fromX*(1-easeIn(p)), r=fromRot*(1-easeIn(p));
+ let sx=1,sy=1;
+ if(t<hit){sy=1+0.3*p;sx=1-0.14*p;} else {const s=spring(t,hit,0.38,24,9);sy=1-s;sx=1+s*0.6;}
+ g.setAttribute('opacity',t<hit-0.22?0:1);
+ g.setAttribute('transform',`translate(${x} ${y}) translate(${cx} 401) rotate(${r}) scale(${sx} ${sy}) translate(${-cx} -401)`);
+}
+
+function seek(t){
+ const sh=spring(t,T_N,12,55,10)+spring(t,T_O,22,48,9)+spring(t,T_PUNCH,11,50,10);
+ const sh2=spring(t,T_N,7,41,10)+spring(t,T_O,14,37,9)+spring(t,T_PUNCH,7,44,10);
+ const zp=1+0.04*easeOut(prog(t,T_O,T_O+0.12))-0.04*easeOut(prog(t,T_O+0.12,T_O+0.7))+0.025*Math.sin(Math.PI*prog(t,T_PUNCH,T_PUNCH+0.5));
+ $('cam').setAttribute('transform',`translate(1000 562) scale(${zp}) translate(-1000 -562) translate(${sh} ${sh2})`);
+
+ letter($("N"),t,T_N,-200,-28,871);
+ letter($("O"),t,T_O,240,32,1131);
+
+ let ws=1+spring(t,T_PUNCH,-0.15,16,6)+(t>T_O+0.6?0.014*Math.sin((t-T_O)*6):0);
+ const pp=prog(t,T_PUNCH-0.25,T_PUNCH); if(t<T_PUNCH) ws-=0.08*Math.sin(Math.PI/2*pp);
+ $('word').setAttribute('transform',`translate(1001 260) scale(${ws}) rotate(${spring(t,T_PUNCH,4,14,6)}) translate(-1001 -260)`);
+
+ const up=easeOut(prog(t,T_PUNCH+0.1,T_PUNCH+0.35));
+ $('uline').setAttribute('width',520*up); $('uline').setAttribute('opacity',up>0?1:0);
+
+ echoes.forEach((e,i)=>{const a=1.1+i*0.18,p=prog(t,a,a+0.8),s=1+0.6*easeOut(p);
+  e.setAttribute('opacity',p>0&&p<1?0.7*(1-p):0);
+  e.setAttribute('transform',`translate(1001 260) scale(${s}) translate(-1001 -260)`);});
+
+ puffs.forEach(o=>{const p=prog(t,o.t0,o.t0+0.55);const d=o.v*easeOut(p);
+  o.c.setAttribute('x',o.x+Math.cos(o.a)*d*1.4-7);o.c.setAttribute('y',401-Math.sin(o.a)*d*0.5+220*p*p-7);
+  o.c.setAttribute('transform',`rotate(${o.r+400*p} ${o.x} 401)`);o.c.setAttribute('opacity',p>0&&p<1?1-p*p:0);});
+
+ const part=(arr)=>arr.forEach(o=>{const tt=Math.max(0,t-o.t0);const vis=t>=o.t0;
+  let y=((o.y+o.vy*tt)%1225+1225)%1225-50; const x=o.x+18*Math.sin(tt*1.5+o.ph);
+  const pop=o.t0?backOut(prog(t,o.t0,o.t0+0.25)):1;
+  o.g.setAttribute('opacity',vis?(o.t0?0.95:0.55):0);
+  o.g.setAttribute('transform',`translate(${x} ${y}) rotate(${25*Math.sin(tt*2+o.ph)}) scale(${o.s*pop})`);});
+ part(bgP); part(fgP);
+
+ bubs.forEach(b=>{const p=prog(t,b.t0,b.t0+0.3);const tt=Math.max(0,t-b.t0);
+  const s=p<=0?0:backOut(p);
+  b.g.setAttribute('opacity',p>0?1:0);
+  b.g.setAttribute('transform',`translate(${b.x} ${b.y+b.vy*tt}) rotate(${b.rot+3*Math.sin(tt*3)}) scale(${s})`);});
+
+ // officer
+ const cr=prog(t,0.15,0.4), bark=prog(t,0.4,0.5);
+ const crouch=t<0.4?0.05*easeOut(cr):0.05*(1-backOut(bark));
+ const lean=t<0.4?-2*easeOut(cr):4*Math.min(1,bark)*(1-0.6*prog(t,1.2,1.8))+spring(t,T_PUNCH,3,18,6);
+ $('off').setAttribute('transform',`translate(617 920) rotate(${lean}) scale(${1+crouch*0.4} ${1-crouch}) translate(-617 -920)`);
+ const mo=t<0.4?0:t<1.3?14*easeOut(prog(t,0.4,0.5)):14*(1-easeOut(prog(t,1.3,1.5)));
+ const mo2=t>=T_PUNCH-0.05?14*Math.sin(Math.PI*prog(t,T_PUNCH-0.05,T_PUNCH+0.5)):0;
+ const m=Math.max(mo,mo2);
+ $('offMouthOpen').setAttribute('ry',m); $('offMouthLine').setAttribute('opacity',m>1?0:1);
+ const bd=8*easeOut(cr);
+ $('offBrowL').setAttribute('d',`M576 ${486-bd*0.3} L612 ${499+bd}`); $('offBrowR').setAttribute('d',`M668 ${488-bd*0.3} L638 ${497+bd}`);
+ $('offCap').setAttribute('transform',`translate(0 ${-14*Math.max(0,spring(t,0.42,1,16,8))})`);
+
+ // agent
+ const rec=-7*easeOut(prog(t,T_O,T_O+0.12))*(1-0.5*prog(t,T_O+0.5,T_O+1.2))+spring(t,T_O,-4,20,6)+spring(t,T_PUNCH,-3,20,7);
+ $('agt').setAttribute('transform',`translate(1424 920) rotate(${-rec}) translate(-1424 -920) translate(${-rec*3} 0)`);
+ const hp=prog(t,T_O,T_O+0.5);
+ $('agtHat').setAttribute('transform',`translate(0 ${-75*Math.sin(Math.PI*hp)}) rotate(${18*Math.sin(Math.PI*hp)} 1425 468)`);
+ const shocked=t>=T_O;
+ $('agtSmile').setAttribute('opacity',shocked?0:1);
+ $('agtO').setAttribute('ry',shocked?12*easeOut(prog(t,T_O,T_O+0.1)):0);
+ const es=shocked?1.3-0.3*easeOut(prog(t,T_O+0.1,T_O+0.4)):1;
+ $('agtEyes').setAttribute('transform',`translate(1412 519) scale(${es}) translate(-1412 -519)`);
+ const sp=prog(t,1.4,2.6);
+ $('sweat').setAttribute('opacity',sp>0?Math.min(1,sp*5)*(1-prog(t,3.6,4.0)):0);
+ $('sweat').setAttribute('transform',`translate(0 ${40*easeIn(sp)})`);
+}
+window.seek=seek; window.DUR=DUR;
+if(!/render/.test(location.search)){const st=performance.now();(function loop(){seek(((performance.now()-st)/1000)%(DUR+0.6));requestAnimationFrame(loop);})();}
+else seek(0);
+</script>
+</body></html>

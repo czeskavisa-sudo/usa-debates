@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/fonts/fonts.css">
+<link rel="stylesheet" href="../../kit/style.css">
+<script src="../../kit/vendor/gsap.min.js"></script>
+</head>
+<body>
+<!-- @@META:BEGIN -->
+<div id="root" data-title="kit gallery 10" data-start="0" data-duration="6"></div>
+<!-- @@META:END -->
+<script src="../../kit/engine.js"></script>
+<script src="../../kit/draw.js"></script>
+<script src="../../kit/fx.js"></script>
+<script src="../../kit/sound.js"></script>
+<script>
+/* ГАЛЕРЕЯ KIT, ФАЙЛ 10 — сторінки 33–34 (kit 1.15.0, відео 08 «Almaz: the Space Cannon»: 33 — almazStation і soyuz у всіх виглядах і станах;
+   34 — rocket (proton, soyuz, ступені відпадають, уламки), tank, voskhodCapsule і тло orbitBg у трьох варіантах).
+   Тим самим способом, що файл 9: сторінки стоять у світі одна під одною, ?page=N (N = 33…) наводить камеру.
+   Знімок: npm run shoot -- "etalons/gallery/scene-10.html?page=N&t=4" etalons/gallery/page-N.jpg 1920 1080
+   Перевірка всього файла: node tools/render.js check etalons/gallery/scene-10.html */
+
+/* @@BUILD:BEGIN */
+const bgFar = $('bgFar'), mid = $('mid');
+const Q = new URLSearchParams(location.search), FIRST = 33, PAGE = +Q.get('page') || FIRST;
+const PAGES = ['ALMAZ STATION AND SOYUZ: VIEWS, CUTAWAY, CANNON, SEP, CHUTE (KIT 1.15.0)',
+  'ROCKETS, TANK, VOSKHOD CAPSULE, ORBIT BACKDROP (KIT 1.15.0)'];
+const TOTAL = FIRST - 1 + PAGES.length, PY = i => i * 1080;
+F(bgFar, rectD(-900, -700, 3900, 1080 * PAGES.length + 1400), 'var(--paper)');
+const pages = PAGES.map((t, i) => {
+  const g = el(mid, 'g', { transform: `translate(0 ${PY(i)})` });
+  TX(g, 960, 62, `KIT GALLERY  ·  ${FIRST + i}/${TOTAL}  ·  ${t}`, 32, { ls: 2 });
+  return g;
+});
+// плитка: обʼєкт малюється двічі — спершу для мірки (getBBox), потім у масштабі s, що вписує його в плитку; box — своя рамка обʼєкта [x, y, w, h] замість мірки
+const TW = 360, TH = 226;
+function tileR(pg, x0, y0, tw, th, label, draw, bg, box) {
+  P(pg, rrectD(x0, y0, tw, th, 12), 'var(--white)', 'd');
+  if (bg) F(pg, rrectD(x0 + 8, y0 + 8, tw - 16, th - 50, 8), bg);
+  TX(pg, x0 + tw / 2, y0 + th - 12, label, 19, { font: 'Golos Text', weight: 500, fill: 'var(--hXD)' });
+  let bb = box ? { x: box[0], y: box[1], width: box[2], height: box[3] } : null;
+  if (!bb) { const tmp = el(pg, 'g'); draw(tmp, 1); bb = tmp.getBBox(); tmp.remove(); }
+  const aw = tw - 36, ah = th - 62, k = Math.min(aw / Math.max(bb.width, 1), ah / Math.max(bb.height, 1), 2.4);
+  const cx = x0 + tw / 2, cy = y0 + 14 + ah / 2;
+  return draw(el(pg, 'g', { transform: `translate(${cx - (bb.x + bb.width / 2) * k} ${cy - (bb.y + bb.height / 2) * k})` }), k);
+}
+const tile = (pi, n, label, draw, bg) => tileR(pages[pi], 36 + (n % 5) * (TW + 12), 96 + Math.floor(n / 5) * (TH + 12), TW, TH, label, draw, bg);
+const add = (pi, list) => list.map(([label, draw, bg], i) => tile(pi, i, label, draw, bg));
+const SPACE = 'var(--night4)';
+
+const k33 = add(0, [
+  ['almazStation side (cannon, 2 panels)', (g, s) => almazStation(g, 0, 0, s), SPACE],
+  ["cannon:false = Salyut · tag 'SALYUT 1'", (g, s) => almazStation(g, 0, 0, s, { cannon: false, tag: { label: 'SALYUT 1', front: 'SCIENCE LAB' } }), SPACE],
+  ["view:'top' (panels face-on)", (g, s) => almazStation(g, 0, 0, s, { view: 'top' }), SPACE],
+  ['cutaway: 2 empty seats, telescope', (g, s) => almazStation(g, 0, 0, s, { cutaway: true, panels: 0 })],
+  ['panels:4 · cannon:false (Salyut 1)', (g, s) => almazStation(g, 0, 0, s, { panels: 4, cannon: false }), SPACE],
+  ['g.flash at g.muzzleXY · barrel recoil', (g, s) => almazStation(g, 0, 0, s), SPACE],
+  ['flame: g.thrusters burn (g.flame)', (g, s) => almazStation(g, 0, 0, s, { flame: true }), SPACE],
+  ["tag 'SCIENCE LAB' → turns: CANNON", (g, s) => almazStation(g, 0, 0, s, { tag: { label: 'SALYUT', front: 'SCIENCE LAB', back: 'CANNON' } }), SPACE],
+  ['g.panels[i] tear off one by one', (g, s) => almazStation(g, 0, 0, s), SPACE],
+  ['g.window · g.windowGlow on (11)', (g, s) => almazStation(g, 0, 0, s, { cannon: false }), SPACE],
+  ['soyuz side · sep 0 (panels)', (g, s) => soyuz(g, 0, 0, s), SPACE],
+  ['pose.sep 0 → 1: modules part', (g, s) => soyuz(g, 0, 0, s), SPACE],
+  ['panels:false · helmets (07)', (g, s) => soyuz(g, 0, 0, s, { panels: false, helmets: true }), SPACE],
+  ['g.valve opens, g.air · g.hatch', (g, s) => soyuz(g, 0, 0, s, { sep: 1 })],
+  ['sep 1 · chute · descent −90°', (g, s) => { const k = soyuz(g, 0, 0, s, { sep: 1, chute: true }); k.descent.setAttribute('transform', 'rotate(-90)'); return k; }],
+]);
+// четвертий ряд сторінки 33 — великі плитки: розріз крупно, ілюмінатор і клапан Союзу крупно, стикування за g.dockXY
+const k33b = [
+  ['cutaway, panels:0 · g.seats · g.windowGlow on', (g, s) => almazStation(g, 0, 0, s, { cutaway: true, panels: 0, cannon: false })],
+  ['soyuz close: helmets in g.window · g.valve open', (g, s) => soyuz(g, 0, 0, s, { sep: 1, helmets: true, panels: false }), SPACE, [-70, -110, 140, 150]],
+  ['07: soyuz (wrapper scale −1) at g.dockXY, 40 m', (g, s) => { const st = almazStation(g, 0, 0, s, { cannon: false });
+    soyuz(el(g, 'g', { transform: `translate(${(st.dockXY[0] + 40 + 180) * s} 0) scale(-1 1)` }), 0, 0, s * .8); return st; }, SPACE],
+].map(([label, draw, bg, box], i) => tileR(pages[0], 36 + i * (604 + 18), 820, 604, 236, label, draw, bg, box));
+
+// сторінка 34: угорі шість високих плиток із ракетами (одна рамка обʼєкта — один масштаб), посередині п'ять плиток, унизу три панелі 16:9 з тлом orbitBg
+const pg34 = pages[1], RBOX = [-120, -600, 240, 830], RW = 298;
+const k34 = [
+  ["rocket type:'proton' · flame", (g, s) => rocket(g, 0, 0, s, { flame: true })],
+  ['proton · stages:1 (first gone)', (g, s) => rocket(g, 0, 0, s, { stages: 1, flame: true })],
+  ['stages:0 · g.payload away', (g, s) => rocket(g, 0, 0, s, { stages: 0 })],
+  ['g.upper: g.burst, g.debris (04)', (g, s) => rocket(g, 0, 0, s, { stages: 0 })],
+  ["type:'soyuz' · flame", (g, s) => rocket(g, 0, 0, s, { type: 'soyuz', flame: true })],
+  ['soyuz · g.stages[0] fall away', (g, s) => rocket(g, 0, 0, s, { type: 'soyuz', flame: true })],
+].map(([label, draw], i) => tileR(pg34, 36 + i * (RW + 12), 92, RW, 322, label, draw, SPACE, RBOX));
+let obN;
+const k34b = [
+  ["tank (tone = bus 'water')", (g, s) => tank(g, 0, 0, s)],
+  ['03: tank (flip) ↔ bus, one paint', (g, s) => { bus(g, 170 * s, 0, s); return tank(g, -180 * s, 0, s, { flip: true }); }],
+  ["voskhodCapsule (burnt) · hatch 'open'", (g, s) => voskhodCapsule(g, 0, 0, s, { hatch: 'open' })],
+  ['burnt:false · snow:true · hatch opens', (g, s) => voskhodCapsule(g, 0, 0, s, { burnt: false, snow: true })],
+].map(([label, draw], i) => tileR(pg34, 36 + i * (TW + 12), 426, TW, 222, label, draw));
+{ // плитка 5: orbitBg night:true (кадр 1920 × 1080 у рамці 344 × 160)
+  const x0 = 36 + 4 * (TW + 12), y0 = 426; P(pg34, rrectD(x0, y0, TW, 222, 12), 'var(--white)', 'd');
+  TX(pg34, x0 + TW / 2, y0 + 210, "orbitBg night:true · city lights", 19, { font: 'Golos Text', weight: 500, fill: 'var(--hXD)' });
+  el(el(pg34, 'clipPath', { id: 'gal10n' }), 'rect', { x: x0 + 8, y: y0 + 8, width: TW - 16, height: 172 });
+  obN = orbitBg(el(el(pg34, 'g', { 'clip-path': 'url(#gal10n)' }), 'g', { transform: `translate(${x0 + 8 - 6} ${y0 + 8}) scale(${172 / 1080})` }), 0, 0, 1, { night: true, w: 2200 });
+}
+// панелі 16:9 з тлом orbitBg (1920 × 1080), обрізані по рамці
+let _clipN34 = 0;
+function panel(x0, y0, pw, ph, label, draw) {
+  P(pg34, rrectD(x0 - 6, y0 - 6, pw + 12, ph + 12, 10), 'var(--white)', 'd');
+  TX(pg34, x0 + pw / 2, y0 + ph + 30, label, 19, { font: 'Golos Text', weight: 500, fill: 'var(--hXD)' });
+  const id = 'gal10clip' + (++_clipN34); el(el(pg34, 'clipPath', { id }), 'rect', { x: x0, y: y0, width: pw, height: ph });
+  return draw(el(pg34, 'g', { 'clip-path': `url(#${id})` }));
+}
+const KO = 592 / 1920;   // панель 592 × 333 = кадр 1920 × 1080
+let obA, obB, obC, stA, sozB, stC;
+panel(42, 668, 592, 333, "orbitBg earth:'curve' · station s 1.3", q => {
+  const w = el(q, 'g', { transform: `translate(42 668) scale(${KO})` });
+  obA = orbitBg(w, 0, 0, 1);
+  stA = almazStation(w, 960, 380, 1.3);
+});
+panel(664, 668, 592, 333, "earth:'disc' · g.terminator · soyuz", q => {
+  const w = el(q, 'g', { transform: `translate(664 668) scale(${KO})` });
+  obB = orbitBg(w, 0, 0, 1, { earth: 'disc' });
+  sozB = soyuz(w, 1560, 250, .8);
+});
+panel(1286, 668, 592, 333, "ocean:'pacific' (01, 08) · station dives", q => {
+  const w = el(q, 'g', { transform: `translate(1286 668) scale(${KO})` });
+  obC = orbitBg(w, 0, 0, 1, { ocean: 'pacific' });
+  stC = almazStation(el(w, 'g', { transform: 'translate(1300 300) rotate(28)' }), 0, 0, .7, { panels: 0, cannon: false });
+});
+/* @@BUILD:END */
+
+/* @@SET:BEGIN */
+gsap.set(cam, C(1, 960, 540 + PY(PAGE - FIRST)));
+gsap.set(k33[5].flash, { opacity: 1 }); gsap.set(k33[5].barrel, { x: -10 });
+gsap.set(k33[9].windowGlow, { opacity: 1 });
+gsap.set(k33[13].air, { opacity: 1 }); gsap.set(k33[13].valveCap, { rotation: -110, svgOrigin: k33[13].valveAt });
+gsap.set(k33[13].hatch, { rotation: -100, svgOrigin: k33[13].hatchAt });
+gsap.set(k33b[0].windowGlow, { opacity: 1 }); gsap.set(k33b[1].air, { opacity: 1 }); gsap.set(k33b[1].valveCap, { rotation: -110, svgOrigin: k33b[1].valveAt });
+gsap.set(k33b[1].orbital, { opacity: 0 }); gsap.set(k33b[1].service, { opacity: 0 });
+gsap.set(k33[14].orbital, { opacity: .35 }); gsap.set(k33[14].service, { opacity: .35 });
+gsap.set(k34[3].upper, { opacity: 0 }); gsap.set(k34[3].burst, { opacity: .8 }); k34[3].debris.forEach(d => gsap.set(d, { opacity: 1 }));
+/* @@SET:END */
+
+/* @@TIMELINE:BEGIN */
+quiet(0, DUR);   // галерея навмисно без звуку
+k33[7].tag.turn(1.2);
+T(k33[8].panels[0], { x: -50, y: -40, rotation: -40, svgOrigin: k33[8].panelAt[0], duration: 1.4, ease: 'power1.out' }, 1);
+T(k33[8].panels[1], { x: 40, y: 60, rotation: 25, opacity: .6, svgOrigin: k33[8].panelAt[1], duration: 1.4, ease: 'power1.out' }, 1.6);
+T(k33[11].pose, { sep: 1, duration: 2, ease: 'power1.inOut' }, 1);
+T(k34[2].payload, { y: -36, duration: 2, ease: 'power1.out' }, 1);
+k34[3].debris.forEach((d, i) => { T(d, { x: k34[3].debrisDir[i][0] * .5, y: k34[3].debrisDir[i][1] * .5, rotation: 90 + i * 20, svgOrigin: `0 ${k34[3].upperAt[1]}`, duration: 2, ease: 'power2.out' }, 1); });
+T(k34[5].stages[0], { y: 120, rotation: 0, opacity: .5, duration: 2, ease: 'power1.in' }, 1);
+T(k34[5].flames[0], { opacity: 0, duration: .2 }, 1);
+T(k34[5].flames[1], { opacity: 1, duration: .2 }, 1.2);
+T(k34b[0].barrel, { rotation: -8, svgOrigin: k34b[0].barrelAt, duration: 1, ease: 'power1.inOut' }, 1);
+T(k34b[3].hatch, { rotation: 115, svgOrigin: k34b[3].hatchAt, duration: 1.2, ease: 'power2.out' }, 1);
+/* @@TIMELINE:END */
+
+/* @@LIVE:BEGIN */
+function live(g, cx, cy, s) {
+  libLive(g);
+  gsap.set(obA.surface, { x: -((g * 40) % obA.period) });
+  gsap.set(obB.surface, { x: -((g * 40) % obB.period) });
+}
+/* @@LIVE:END */
+
+/* @@SOUND:BEGIN — галерея беззвучна */
+function sound() {
+}
+/* @@SOUND:END */
+</script>
+</body>
+</html>

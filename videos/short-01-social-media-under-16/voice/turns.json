@@ -1,0 +1,52 @@
+{
+ "turns": [
+  {
+   "n": "001",
+   "speaker": "YES",
+   "start": 0.0,
+   "end": 4.42
+  },
+  {
+   "n": "002",
+   "speaker": "NO",
+   "start": 4.77,
+   "end": 8.41
+  },
+  {
+   "n": "003",
+   "speaker": "MOD",
+   "start": 8.76,
+   "end": 13.04
+  },
+  {
+   "n": "004",
+   "speaker": "YES",
+   "start": 13.39,
+   "end": 20.11
+  },
+  {
+   "n": "005",
+   "speaker": "NO",
+   "start": 20.46,
+   "end": 28.92
+  },
+  {
+   "n": "006",
+   "speaker": "YES",
+   "start": 29.27,
+   "end": 37.77
+  },
+  {
+   "n": "007",
+   "speaker": "NO",
+   "start": 38.12,
+   "end": 46.0
+  },
+  {
+   "n": "008",
+   "speaker": "MOD",
+   "start": 46.35,
+   "end": 53.7
+  }
+ ]
+}

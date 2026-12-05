@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/fonts/fonts.css">
+<link rel="stylesheet" href="../../kit/style.css">
+<script src="../../kit/vendor/gsap.min.js"></script>
+</head>
+<body>
+<!-- @@META:BEGIN -->
+<div id="root" data-title="kit gallery 8" data-start="0" data-duration="6"></div>
+<!-- @@META:END -->
+<script src="../../kit/engine.js"></script>
+<script src="../../kit/draw.js"></script>
+<script src="../../kit/fx.js"></script>
+<script src="../../kit/sound.js"></script>
+<script>
+/* ГАЛЕРЕЯ KIT, ФАЙЛ 8 — сторінки 29–30 (kit 1.13.0, шортс short-11 «Operation Rooster 53»: 29 — РЛС П-12 на причепі в усіх станах;
+   30 — helicopter type 'ch53': гак підвісу, гідравлічний шланг, кабіна з пілотом, вантажі з bible). Тим самим способом, що файл 7:
+   сторінки стоять у світі одна під одною, ?page=N (N = 29…) наводить камеру.
+   Знімок: npm run shoot -- "etalons/gallery/scene-8.html?page=N&t=4" etalons/gallery/page-N.jpg 1920 1080
+   Перевірка всього файла: node tools/render.js check etalons/gallery/scene-8.html */
+
+/* @@BUILD:BEGIN */
+const bgFar = $('bgFar'), mid = $('mid');
+const Q = new URLSearchParams(location.search), FIRST = 29, PAGE = +Q.get('page') || FIRST;
+const PAGES = ['P-12 RADAR ON ITS TRAILER: RIG, BOLTS, FOLD, LAY, AIR (KIT 1.13.0)',
+  'CH-53 HEAVY HELICOPTER: HOOK, HYDRAULIC HOSE, COCKPIT, LOADS (KIT 1.13.0)'];
+const TOTAL = FIRST - 1 + PAGES.length, PY = i => i * 1080;
+F(bgFar, rectD(-900, -700, 3900, 1080 * PAGES.length + 1400), 'var(--paper)');
+const pages = PAGES.map((t, i) => {
+  const g = el(mid, 'g', { transform: `translate(0 ${PY(i)})` });
+  TX(g, 960, 62, `KIT GALLERY  ·  ${FIRST + i}/${TOTAL}  ·  ${t}`, 34, { ls: 2 });
+  return g;
+});
+// плитка: обʼєкт малюється двічі — спершу для мірки (getBBox), потім у масштабі s, що вписує його в плитку
+const TW = 360, TH = 226;
+function tile(pi, n, label, draw) {
+  const col = n % 5, row = Math.floor(n / 5), x0 = 36 + col * (TW + 12), y0 = 96 + row * (TH + 12), pg = pages[pi];
+  P(pg, rrectD(x0, y0, TW, TH, 12), 'var(--white)', 'd');
+  TX(pg, x0 + TW / 2, y0 + TH - 12, label, 19, { font: 'Golos Text', weight: 500, fill: 'var(--hXD)' });
+  const tmp = el(pg, 'g'); draw(tmp, 1); const bb = tmp.getBBox(); tmp.remove();
+  const aw = TW - 36, ah = TH - 58, k = Math.min(aw / Math.max(bb.width, 1), ah / Math.max(bb.height, 1), 2.4);
+  const cx = x0 + TW / 2, cy = y0 + 14 + ah / 2;
+  return draw(el(pg, 'g', { transform: `translate(${cx - (bb.x + bb.width / 2) * k} ${cy - (bb.y + bb.height / 2) * k})` }), k);
+}
+const add = (pi, list) => list.map(([label, draw], i) => tile(pi, i, label, draw));
+// персонажі й ніч — як у bible short-11
+const para29 = (p, x, y, s) => trooper(p, x, y, s, { hat: 'marine', outfit: 'uniform', coat: 'var(--leafDk)', pants: 'var(--leafDk)', mood: 'calm' });
+const pilot30 = (h, s) => person(h.cockpit, 0, 38, .7, 'pilot', false, false, LWc / s, { mood: 'calm' });
+const night29 = (g, s, x, y, w, h, tone = 'var(--night2)') => F(g, rectD(x * s, y * s, w * s, h * s), tone);
+const cable29 = (g, s, x0, y0, x1, y1) => limb(g, `M ${x0 * s} ${y0 * s} L ${x1 * s} ${y1 * s}`, 'var(--ironXD)', 1.6);
+// кадр петлі bible short-11 (світові координати кадру, зсунуті так, що радар у (0,0)); w — обгортка з масштабом s і товщиною контуру LWc
+function loop29(g, s) {
+  const w = layer(g, LWc / s, { transform: `scale(${s}) translate(-540 -1400)` }), L = LWc / s;
+  F(w, rectD(20, 840, 1040, 360), 'var(--night1)'); F(w, rectD(20, 1170, 1040, 15), 'var(--night3)');
+  F(w, rectD(20, 1185, 1040, 105), 'var(--night2)'); F(w, rectD(20, 1290, 1040, 220), 'var(--night4)');
+  P(w, rectD(250, 1400, 580, 20), 'var(--stone)');
+  for (const fx of [360, 430, 650, 720]) F(w, ellD(fx, 1407, 8, 8), 'var(--ironXD)');
+  lightPool(w, 155, 1438, 1, { rx: 170, ry: 48, lw: L });
+  sandbags(w, 155, 1432, 1, { n: 5, lw: L });
+  lamppost(w, 95, 1430, 230, true); lamppost(w, 215, 1430, 230, true);
+  crate(w, 935, 1470, 1.1); barrel(w, 1015, 1482, 1);
+  return p12Radar(w, 540, 1400, 1, { lw: L });
+}
+
+const k29 = add(0, [
+  ['p12Radar (loop frame, s 1)', (g, s) => p12Radar(g, 0, 0, s)],
+  ['folded: prongs 0 → 1 (pose)', (g, s) => p12Radar(g, 0, 0, s)],
+  ['lay: rig tips flat on the roof', (g, s) => p12Radar(g, 0, 0, s)],
+  ['folded:1, lay:1 — flat pack', (g, s) => p12Radar(g, 0, 0, s, { folded: 1, lay: 1 })],
+  ['antenna:false (bible 03)', (g, s) => p12Radar(g, 0, 0, s, { antenna: false })],
+  ['g.bolts unscrew, fly out', (g, s) => p12Radar(g, 0, 0, s)],
+  ['g.spare rolls out (spare bolt)', (g, s) => p12Radar(g, 0, 0, s, { folded: 1, lay: 1 })],
+  ['g.rig lifted off the roof', (g, s) => { night29(g, s, -340, -960, 680, 960, 'var(--night1)'); const r = p12Radar(g, 0, 0, s, { folded: 1, lay: 1 });
+    r.cab = cable29(r.rig, 1, 0, -900, 0, r.rigAt()[1]); return r; }],
+  ['g.eyes + g.rigAt(): cable points', (g, s) => { const r = p12Radar(g, 0, 0, s); for (const [ex, ey] of r.eyes) cable29(g, s, ex, ey - 400, ex, ey);
+    cable29(g, s, 0, r.rigAt()[1] - 140, 0, r.rigAt()[1]); return r; }],
+  ['air:1 — wheels hang, no shadow', (g, s) => { night29(g, s, -340, -320, 680, 330, 'var(--night1)');
+    const r = p12Radar(g, 0, 0, s, { antenna: false, air: 1 }); for (const [ex, ey] of r.eyes) cable29(g, s, ex * .4, ey - 260, ex, ey); return r; }],
+  ['air 0 → 1, wheels spin', (g, s) => p12Radar(g, 0, 0, s, { antenna: false })],
+  ['mini s .28 + fileTag (01)', (g, s) => { F(g, rectD(-150 * s, -250 * s, 300 * s, 270 * s), 'var(--mudLt)'); const r = p12Radar(g, 0, 0, .28 * s, { lw: LWc });
+    fileTag(g, r.mastTop()[0] * .28 * s, (r.mastTop()[1] + 60) * .28 * s, .7 * s, { label: 'EXHIBIT A', front: 'SOVIET-MADE', back: 'P-12' }); return r; }],
+  ['paratrooper on the roof (02-B)', (g, s) => { const r = p12Radar(g, 0, 0, s); para29(g, -120 * s, -275 * s, 1.54 * s); para29(g, 260 * s, 0, 1.54 * s); return r; }],
+  ['loop frame (bible short-11)', (g, s) => loop29(g, s)],
+  ['loop frame · radar gone (04)', (g, s) => { const r = loop29(g, s); r.setAttribute('style', 'opacity:0'); return r; }],
+]);
+const k30 = add(1, [
+  ["helicopter ch53 (gear)", (g, s) => helicopter(g, 0, 0, s, { type: 'ch53' })],
+  ["ch53 · gear:false, marks 'il', disc", (g, s) => helicopter(g, 0, 0, s, { type: 'ch53', gear: false, marks: 'il' })],
+  ['ch53 · flip, marks', (g, s) => helicopter(g, 0, 0, s, { type: 'ch53', flip: true, marks: 'il' })],
+  ['g.cockpit: pilot, alarm blinks', (g, s) => { const h = helicopter(g, 0, 0, s, { type: 'ch53', gear: false, marks: 'il' }); pilot30(h, s); return h; }],
+  ['flip: pilot unmirrored, alarm:true', (g, s) => { const h = helicopter(g, 0, 0, s, { type: 'ch53', gear: false, flip: true, alarm: true }); pilot30(h, s); return h; }],
+  ['g.hookXY / hookAt: cable down', (g, s) => { night29(g, s, -340, -270, 680, 470, 'var(--night1)');
+    const h = helicopter(g, 0, 0, s, { type: 'ch53', gear: false, marks: 'il' }); limb(g, `M ${h.hookAt[0]} ${h.hookAt[1]} L ${h.hookAt[0]} ${190 * s}`, 'var(--ironXD)', 1.6); return h; }],
+  ['hose · coupling bulges', (g, s) => helicopter(g, 0, 0, s, { type: 'ch53', gear: false })],
+  ['hose · burst: ends, spray', (g, s) => helicopter(g, 0, 0, s, { type: 'ch53', gear: false })],
+  ['burst:true, alarm:true (03-B)', (g, s) => { const h = helicopter(g, 0, 0, s, { type: 'ch53', gear: false, burst: true, alarm: true });
+    gsap.set(h.spray, { opacity: 1 }); return h; }],
+  ['one scale: huey, ch53', (g, s) => { helicopter(g, -150 * s, 0, s, { type: 'huey' }); return helicopter(g, 330 * s, 0, s, { type: 'ch53', marks: 'il' }); }],
+  ['02-C: two CH-53 lift cabin + rig', (g, s) => { night29(g, s, -700, -980, 1500, 1000, 'var(--night1)');
+    const r = p12Radar(g, 0, 0, .55 * s, { folded: 1, lay: 1, air: 1, lw: LWc });
+    const h1 = helicopter(g, -230 * s, -700 * s, .7 * s, { type: 'ch53', gear: false, marks: 'il', lw: LWc }), h2 = helicopter(g, 360 * s, -760 * s, .7 * s, { type: 'ch53', gear: false, marks: 'il', lw: LWc });
+    for (const [ex, ey] of r.eyes) limb(g, `M ${h1.hookAt[0]} ${h1.hookAt[1]} L ${ex * .55 * s} ${ey * .55 * s}`, 'var(--ironXD)', 1.6);
+    limb(g, `M ${h2.hookAt[0]} ${h2.hookAt[1]} L 0 ${r.rigAt()[1] * .55 * s}`, 'var(--ironXD)', 1.6); return r; }],
+  ['03: CH-53 + TONS gauge + cabin', (g, s) => { night29(g, s, -420, -470, 840, 800, 'var(--night1)');
+    const h = helicopter(g, 0, -460 * s, s, { type: 'ch53', gear: false, marks: 'il', lw: LWc }); pilot30(h, s);
+    const gy = -150 * s; limb(g, `M ${h.hookAt[0]} ${h.hookAt[1]} L ${h.hookAt[0]} ${gy - 60 * s}`, 'var(--ironXD)', 1.6);
+    const ga = gauge(g, h.hookAt[0], gy, 1.1 * s, { min: 0, max: 5, ticks: 5, label: 'TONS', redFrom: 3, lw: LWc });
+    const r = p12Radar(g, 0, 290 * s, .8 * s, { antenna: false, air: 1, lw: LWc });
+    for (const [ex, ey] of r.eyes) limb(g, `M ${h.hookAt[0]} ${gy + 60 * s} L ${ex * .8 * s} ${290 * s + ey * .8 * s}`, 'var(--ironXD)', 1.6);
+    gsap.set(ga.needle, { rotation: ga.deg(4.3), svgOrigin: '0 0' }); return h; }],
+  ['ch53 · tone leafDk, marks us', (g, s) => helicopter(g, 0, 0, s, { type: 'ch53', tone: 'var(--leafDk)', marks: 'us' })],
+  ['old calls unchanged: huey', (g, s) => helicopter(g, 0, 0, s, { type: 'huey' })],
+  ['old calls unchanged: cobra', (g, s) => helicopter(g, 0, 0, s, { type: 'cobra' })],
+]);
+/* @@BUILD:END */
+
+/* @@SET:BEGIN */
+gsap.set(cam, C(1, 960, 540 + PY(PAGE - FIRST)));
+gsap.set(k29[10].shadow, { opacity: 1 });
+gsap.set(k30[1].disc, { opacity: .35 });
+/* @@SET:END */
+
+/* @@TIMELINE:BEGIN */
+quiet(0, DUR);   // галерея навмисно без звуку
+T(k29[1].pose, { folded: 1, duration: .6 }, 1);
+T(k29[2].pose, { folded: 1, duration: .4 }, .8);
+T(k29[2].pose, { lay: 1, duration: .8, ease: 'power2.in' }, 1.4);
+k29[5].bolts.forEach((b, i) => T(b, { y: -120 - i * 14, x: (i - 1.5) * 40, rotation: 300, svgOrigin: k29[5].boltAt[i], duration: .5, ease: 'power2.out' }, 1 + i * .15));
+T(k29[6].spare, { opacity: 1, duration: .05 }, 1);
+T(k29[6].spare, { x: 150, rotation: 360, svgOrigin: k29[6].spareAt, duration: .8, ease: 'power1.in' }, 1.1);
+T(k29[7].rig, { y: -260, duration: 1, ease: 'power2.inOut' }, 1);
+T(k29[10].pose, { air: 1, duration: .4 }, 1);
+T(k29[10].shadow, { opacity: 0, duration: .4 }, 1);
+k29[10].wheels.forEach((w, i) => T(w, { rotation: 90, svgOrigin: k29[10].wheelAt[i], duration: 2, ease: 'sine.out' }, 1.2));
+T(k30[3].alarm, { opacity: 1, duration: .1, repeat: 5, yoyo: true }, 1);
+T(k30[6].coupling, { scale: 1.35, svgOrigin: k30[6].burstAt, duration: .12, repeat: 7, yoyo: true }, 1);
+T(k30[7].hoseLine, { opacity: 0, duration: .02 }, 1.5);
+T(k30[7].hoseEnds[0], { opacity: 1, duration: .02 }, 1.5);
+T(k30[7].hoseEnds[1], { opacity: 1, duration: .02 }, 1.5);
+T(k30[7].spray, { opacity: 1, duration: .02 }, 1.5);
+T(k30[7].hoseEnds[0], { rotation: 14, svgOrigin: k30[7].hoseEndAt[0], duration: .15, repeat: 5, yoyo: true }, 1.55);
+/* @@TIMELINE:END */
+
+/* @@LIVE:BEGIN */
+function live(g, cx, cy, s) {
+  libLive(g);
+}
+/* @@LIVE:END */
+
+/* @@SOUND:BEGIN — галерея беззвучна */
+function sound() {
+}
+/* @@SOUND:END */
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+{
+ "tracks": [
+  {
+   "id": "twisting",
+   "file": "twisting.mp3",
+   "title": "Twisting",
+   "author": "Kevin MacLeod (incompetech.com)",
+   "license": "CC BY 4.0",
+   "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Twisting.mp3",
+   "isrc": "USUAN1800009",
+   "moods": [
+    "hook",
+    "clash"
+   ],
+   "seconds": 317.8,
+   "bpm": "108",
+   "feel": [
+    "Grooving",
+    "Driving",
+    "Mysterious"
+   ],
+   "credit": "Music: \"Twisting\" by Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttp://creativecommons.org/licenses/by/4.0/",
+   "added": "2026-12-05",
+   "mean_db": -17.6,
+   "peak_db": -0.5,
+   "used_in": [
+    "short-01-social-media-under-16"
+   ]
+  }
+ ],
+ "rejected": []
+}

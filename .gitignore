@@ -1,0 +1,14 @@
+node_modules/
+.venv/
+.cache/
+__pycache__/
+*.mp4
+*.wav
+*.mp3
+frames/
+sheet.jpg
+.DS_Store
+videos/*/out/
+videos/*/voice/*.wav
+!sounds/**/*.wav
+!channel/music/*.mp3

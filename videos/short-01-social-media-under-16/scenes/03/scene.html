@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../../../kit/fonts/fonts.css">
+<link rel="stylesheet" href="../../../../kit/style.css">
+<script src="../../../../kit/vendor/gsap.min.js"></script>
+</head>
+<body>
+<!-- @@META:BEGIN — назва сцени й межі в ролику (секунди). data-start/data-duration пише tools/timeline.py, руками не вигадувати -->
+<div id="root" data-title="03 — Clash 2 YES: beer, CARD, 65%" data-start="28.9" data-duration="9.4667" data-w="1080" data-h="1920"></div>
+<!-- @@META:END -->
+<script src="../../../../kit/engine.js"></script>
+<script src="../../../../kit/draw.js"></script>
+<script src="../../../../kit/fx.js"></script>
+<script src="../../../../kit/debate.js"></script>
+<script src="../../../../kit/sound.js"></script>
+<script>
+/* Сцена = лише блоки нижче й лише виклики kit (довідник kit/KIT.md). Свої кольори, товщини, шрифти,
+   копії функцій kit і Math.random заборонені — `render check` їх ловить. Текст у кадрі — англійською. */
+
+/* @@BUILD:BEGIN — малюнок без анімації. Шари: bgFar (далекий фон, паралакс), mid (усе основне), fg (розмитий передній план) */
+const bgFar = $('bgFar'), mid = $('mid'), fg = $('fg');
+const st = debateStage(bgFar);
+const dust = particles(bgFar, {n: 22, y1: 1450});
+motionBanner(mid, 540, 170, 'BAN SOCIAL MEDIA <16?', {size: 80});
+const yes = debater(mid, 285, 1505, .98, {side: 'YES', mood: 'smug', pose: 'point'});
+const no = debater(mid, 795, 1505, .98, {side: 'NO', mood: 'smug'});
+const mod = moderator(mid, 540, 1830, .8);
+const cardW = el(mid, 'g'), lensW = el(mid, 'g');
+const idc = dIdCard(cardW, 0, 0, .8, {label: 'ID'});
+const lns = dLens(lensW, 0, 0, .6);
+debateVignette(fg);
+/* @@BUILD:END */
+
+/* @@SET:BEGIN — тільки gsap.set; перший рядок — камера кадру 0 */
+gsap.set(cam, C(1, 540, 960));
+gsap.set(cardW, {x: 540, y: 1010, opacity: 0, scale: .6});
+gsap.set(lensW, {x: 600, y: 980, opacity: 0, scale: .6});
+/* @@SET:END */
+
+/* @@TIMELINE:BEGIN — тільки T(), CAM(), shake(), squash() і прийоми fx.js; кожна дія — на своєму слові */
+gesture(yes, .05, 'point');
+T(cardW, {opacity: 1, scale: 1, duration: .4, ease: 'back.out(1.6)'}, 1.26);
+T(lensW, {opacity: 1, scale: 1, duration: .4, ease: 'back.out(1.6)'}, 1.5);
+CUT(2.28, 1.2, 540, 1080);
+const wc = slamWord(mid, 'CARD', 3.38, {x: 540, y: 780, size: 230, from: 'left', side: 'YES'});
+recoil(no, 3.78); mood(no, 3.78, 'shock');
+CUT(4.72, 1.45, 300, 1150);
+const oc = wc.out(4.72);
+T(cardW, {opacity: 0, duration: .2}, 4.72);
+T(lensW, {opacity: 0, duration: .2}, 4.72);
+const sc = statCard(mid, 90, 620, '65%', 'parents want ban', 'Pew Research', 4.72, {side: 'YES', out: 7.34});
+const bb = bubble(mid, 160, 1010, '+31K', 5.94, {icon: 'heart', side: 'YES'});
+CUT(7.34, 1, 540, 960); mood(yes, 7.34, 'calm'); gesture(yes, 7.34, 'down');
+gesture(no, 8.42, 'raise');
+/* @@TIMELINE:END */
+
+/* @@LIVE:BEGIN — постійний рух, що НЕ є сюжетом (вогник, пил, дихання); тільки від загального часу g, без стану */
+function live(g, cx, cy, s) {
+  particlesLive(dust, g);
+  talkLive(no, g, [[28.9, 28.92], [38.12, 38.367]]);
+  talkLive(yes, g, [[29.27, 37.77]]);
+}
+/* @@LIVE:END */
+
+/* @@SOUND:BEGIN — кожна подія таймлайну = свій звук на своїй секунді (на 0,02–0,07 с раніше за картинку) */
+function sound() {
+  whoosh(.0, .25, 500, 900, .1); click(.03, 1, .1);
+  rustle(1.2, .3, 1, .08); click(1.23, 1.2, .1); tone(1.45, 700, .08, .06, 'sine', 900);
+  cutSwish(2.22, .1); click(2.24, 1.1, .12);
+  slamSound(wc, .85, 80); thud(wc.hits[wc.hits.length - 1] - .03, 140, .25);
+  crowdOoh(3.55, 1.0, .3);
+  rustle(3.72, .3, 2, .12); tone(3.74, 520, .1, .06, 'sine', 380);
+  cutSwish(4.66, .1); whoosh(4.67, .25, 450, 1000, .1); rustle(4.7, .2, 1.5, .06);
+  statPop(sc.at - .03, 1); crowdGasp(4.95, .12);
+  applause(bb.at - .03, 1.3, .14);
+  cutSwish(7.28, .1); whoosh(7.29, .25, 400, 900, .1); tone(7.3, 500, .1, .05, 'sine', 400); rustle(7.31, .25, .8, .06);
+  click(8.36, 1.2, .1); whoosh(8.37, .3, 1200, 2000, .05);
+}
+/* @@SOUND:END */
+</script>
+</body>
+</html>

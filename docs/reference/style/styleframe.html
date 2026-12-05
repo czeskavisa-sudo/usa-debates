@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>USA Debate — style frame</title>
+<style>
+html,body{margin:0;background:#111;}
+svg{display:block;margin:auto;max-width:100vw;max-height:100vh;}
+text{font-family:Impact,'Haettenschweiler',sans-serif;}
+</style></head>
+<body>
+<svg id="s" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+// Стиль-кадр (статичний) для затвердження: ?v=1 — вертикаль 1080×1920, інакше 1920×1080.
+const V = /v=1/.test(location.search);
+const W = V ? 1080 : 1920, H = V ? 1920 : 1080;
+const C = {ink:'#0d0a1f', pink:'#FF2D78', white:'#fff', paper:'#F4EEFF', yes1:'#2D44D6', yes2:'#2436AE', no1:'#7A2FCC', no2:'#5F22A8',
+           yesFloor:'#1F2A8E', noFloor:'#4A1C8C', yesLine:'#5468F0', noLine:'#9A5BE8'};
+const NS = 'http://www.w3.org/2000/svg';
+const svg = document.getElementById('s');
+svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('width', W); svg.setAttribute('height', H);
+const el = (p, tag, a = {}) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const G = (p, x, y, s = 1) => el(p, 'g', {transform: `translate(${x} ${y}) scale(${s})`});
+
+// ── defs
+const defs = el(svg, 'defs');
+const lg = (id, a, b) => { const g = el(defs, 'linearGradient', {id, x1: 0, y1: 0, x2: 0, y2: 1});
+  el(g, 'stop', {offset: 0, 'stop-color': a}); el(g, 'stop', {offset: 1, 'stop-color': b}); };
+lg('gy', C.yes1, C.yes2); lg('gn', C.no1, C.no2);
+const rg = el(defs, 'radialGradient', {id: 'vig', cx: .5, cy: .45, r: .75});
+el(rg, 'stop', {offset: .6, 'stop-color': '#000', 'stop-opacity': 0}); el(rg, 'stop', {offset: 1, 'stop-color': '#0b0730', 'stop-opacity': .55});
+const glow = el(defs, 'radialGradient', {id: 'glow'});
+el(glow, 'stop', {offset: 0, 'stop-color': '#FF2D78', 'stop-opacity': .55}); el(glow, 'stop', {offset: 1, 'stop-color': '#FF2D78', 'stop-opacity': 0});
+
+// ── сцена: розірваний поділ
+const FLOOR = V ? 1500 : 860, CX = W / 2;
+el(svg, 'rect', {width: W, height: H, fill: 'url(#gy)'});
+el(svg, 'rect', {y: FLOOR, width: W, height: H - FLOOR, fill: C.yesFloor});
+const tear = []; let x = 0;
+for (let y = -20; y <= H + 20; y += 18) { x = Math.max(-26, Math.min(26, x * .55 + (rnd() - .5) * 28)); tear.push([CX + x, y]); }
+const poly = (dx, j) => tear.map(([a, b]) => `${(a + dx + (rnd() - .5) * 2 * j).toFixed(1)},${b}`).join(' ') + ` ${W + 50},${H + 20} ${W + 50},-20`;
+el(svg, 'polygon', {points: poly(-16, 2), fill: '#0a0626', opacity: .35});
+el(svg, 'polygon', {points: poly(-9, 4), fill: C.paper});
+const cp = el(defs, 'clipPath', {id: 'torn'}); el(cp, 'polygon', {points: poly(0, 0)});
+const right = el(svg, 'g', {'clip-path': 'url(#torn)'});
+el(right, 'rect', {x: CX - 100, width: W, height: H, fill: 'url(#gn)'});
+el(right, 'rect', {x: CX - 100, y: FLOOR, width: W, height: H - FLOOR, fill: C.noFloor});
+el(svg, 'rect', {y: FLOOR - 4, width: W, height: 9, fill: C.ink});
+
+// ── великі напівпрозорі YES / NO на стінах своїх половин
+const sideWord = (t, x, y, size) => el(svg, 'text', {x, y, 'font-size': size, 'text-anchor': 'middle', fill: '#fff', opacity: .07}).textContent = t;
+sideWord('YES', W * .25, V ? 1060 : 560, V ? 300 : 420); sideWord('NO', W * .75, V ? 1060 : 560, V ? 300 : 420);
+
+// ── частинки (фон)
+for (let i = 0; i < (V ? 22 : 28); i++) {
+  const px = rnd() * W, py = rnd() * FLOOR, s = .7 + rnd() * .8, pink = rnd() < .5;
+  const g = G(svg, px, py, s); g.setAttribute('opacity', .55);
+  if (rnd() < .5) el(g, 'path', {d: 'M0 8 C-14 -2 -14 -14 -6 -14 C-2 -14 0 -10 0 -8 C0 -10 2 -14 6 -14 C14 -14 14 -2 0 8 Z', fill: pink ? C.pink : '#fff'});
+  else el(g, 'path', {d: 'M-9 -9 L9 9 M9 -9 L-9 9', stroke: pink ? C.pink : '#fff', 'stroke-width': 6, 'stroke-linecap': 'round'});
+}
+
+// ── персонажі: чорний силует, білі очі, рот відкритий/закритий
+function face(g, {mouth = 'line', brows = 'flat', glasses = false}) {
+  el(g, 'circle', {cx: -26, cy: -14, r: 12, fill: '#fff'}); el(g, 'circle', {cx: 26, cy: -14, r: 12, fill: '#fff'});
+  el(g, 'circle', {cx: -24, cy: -12, r: 5, fill: C.ink}); el(g, 'circle', {cx: 24, cy: -12, r: 5, fill: C.ink});
+  if (glasses) { el(g, 'circle', {cx: -26, cy: -14, r: 21, fill: 'none', stroke: '#fff', 'stroke-width': 5});
+    el(g, 'circle', {cx: 26, cy: -14, r: 21, fill: 'none', stroke: '#fff', 'stroke-width': 5});
+    el(g, 'path', {d: 'M-5 -16 L5 -16', stroke: '#fff', 'stroke-width': 5}); }
+  const b = {flat: ['M-44 -44 L-12 -40', 'M44 -44 L12 -40'], angry: ['M-46 -50 L-10 -36', 'M46 -50 L10 -36'], up: ['M-44 -40 L-12 -50', 'M44 -40 L12 -50']}[brows];
+  b.forEach(d => el(g, 'path', {d, stroke: '#fff', 'stroke-width': 7, 'stroke-linecap': 'round'}));
+  if (mouth === 'open') el(g, 'ellipse', {cx: 0, cy: 28, rx: 20, ry: 16, fill: C.pink, stroke: '#fff', 'stroke-width': 5});
+  else if (mouth === 'smirk') el(g, 'path', {d: 'M-16 26 Q4 36 20 20', fill: 'none', stroke: '#fff', 'stroke-width': 6, 'stroke-linecap': 'round'});
+  else el(g, 'path', {d: 'M-16 28 L16 28', stroke: '#fff', 'stroke-width': 6, 'stroke-linecap': 'round'});
+}
+// дебатер за трибуною: ноги не видно, тулуб, руки, голова (0,0 — низ трибуни по центру)
+function debater(p, x, y, s, o) {
+  const g = G(p, x, y, s);
+  if (o.talking) el(g, 'ellipse', {cx: 0, cy: 4, rx: 300, ry: 46, fill: 'url(#glow)'});
+  el(g, 'ellipse', {cx: 0, cy: 6, rx: 150, ry: 16, fill: C.ink, opacity: .35});
+  // тулуб
+  el(g, 'path', {d: 'M-95 -330 Q-120 -330 -128 -260 L-140 -120 L140 -120 L128 -260 Q120 -330 95 -330 Z', fill: C.ink});
+  if (o.tie) el(g, 'path', {d: 'M-10 -330 L10 -330 L14 -270 L0 -252 L-14 -270 Z', fill: C.pink});
+  if (o.collar) el(g, 'path', {d: 'M-30 -332 L0 -290 L30 -332 Z', fill: '#fff'});
+  if (o.pin) el(g, 'circle', {cx: 52, cy: -290, r: 10, fill: C.pink});
+  // руки: жест
+  const armL = o.gesture ? 'M-118 -280 Q-200 -330 -210 -420' : 'M-118 -280 Q-150 -200 -120 -150';
+  el(g, 'path', {d: armL, fill: 'none', stroke: C.ink, 'stroke-width': 40, 'stroke-linecap': 'round'});
+  el(g, 'circle', {cx: o.gesture ? -212 : -118, cy: o.gesture ? -430 : -146, r: 26, fill: C.ink});
+  el(g, 'path', {d: 'M118 -280 Q150 -200 120 -150', fill: 'none', stroke: C.ink, 'stroke-width': 40, 'stroke-linecap': 'round'});
+  // голова
+  const h = G(g, 0, -420, 1);
+  if (o.bun) el(h, 'circle', {cx: 0, cy: -92, r: 34, fill: C.ink});
+  el(h, 'circle', {cx: 0, cy: 0, r: 92, fill: C.ink});
+  if (o.hair === 'side') el(h, 'path', {d: 'M-92 -10 Q-80 -96 10 -94 Q80 -92 92 -20 Q40 -70 -40 -50 Z', fill: C.ink, stroke: C.pink, 'stroke-width': 0});
+  face(h, o);
+  if (o.talking) for (let i = 0; i < 3; i++)
+    el(h, 'path', {d: `M${118 + i * 26} ${-20 - i * 4} q 16 ${30 + i * 8} 0 ${60 + i * 16}`, fill: 'none', stroke: '#fff', 'stroke-width': 6, 'stroke-linecap': 'round', opacity: 1 - i * .25,
+      transform: o.flip ? 'scale(-1 1)' : ''});
+  // трибуна
+  el(g, 'path', {d: 'M-170 -180 L170 -180 L150 0 L-150 0 Z', fill: C.ink});
+  el(g, 'rect', {x: -180, y: -200, width: 360, height: 30, fill: C.ink});
+  el(g, 'rect', {x: -150, y: -150, width: 300, height: 96, fill: o.panel});
+  el(g, 'text', {x: 0, y: -68, 'font-size': 82, 'text-anchor': 'middle', fill: '#fff'}).textContent = o.label;
+  el(g, 'path', {d: `M${o.flip ? -60 : 60} -200 Q${o.flip ? -60 : 60} -260 ${o.flip ? -20 : 20} -290`, fill: 'none', stroke: C.ink, 'stroke-width': 8});
+  el(g, 'ellipse', {cx: o.flip ? -18 : 18, cy: -294, rx: 12, ry: 16, fill: C.pink});
+  return g;
+}
+// ведучий за низьким пультом посередині
+function moderator(p, x, y, s) {
+  const g = G(p, x, y, s);
+  el(g, 'path', {d: 'M-80 -250 Q-100 -250 -108 -190 L-116 -90 L116 -90 L108 -190 Q100 -250 80 -250 Z', fill: C.ink});
+  el(g, 'path', {d: 'M-22 -250 L0 -236 L22 -250 L22 -226 L0 -240 L-22 -226 Z', fill: C.pink});
+  const h = G(g, 0, -320, .8);
+  el(h, 'circle', {cx: 0, cy: 0, r: 92, fill: C.ink});
+  face(h, {mouth: 'line', brows: 'flat'});
+  el(h, 'path', {d: 'M-96 -10 Q-100 -110 0 -112 Q100 -110 96 -10', fill: 'none', stroke: '#fff', 'stroke-width': 8});
+  el(h, 'rect', {x: -110, y: -22, width: 24, height: 40, rx: 8, fill: '#fff'});
+  el(h, 'path', {d: 'M-98 18 Q-90 60 -40 58', fill: 'none', stroke: '#fff', 'stroke-width': 5});
+  el(g, 'rect', {x: -170, y: -110, width: 340, height: 110, fill: C.ink});
+  el(g, 'rect', {x: -170, y: -110, width: 340, height: 14, fill: C.pink});
+  el(g, 'text', {x: 0, y: -30, 'font-size': 46, 'text-anchor': 'middle', fill: '#fff', 'letter-spacing': 4}).textContent = 'MODERATOR';
+  // картки в руці
+  el(g, 'rect', {x: 92, y: -200, width: 56, height: 74, rx: 4, fill: '#fff', transform: 'rotate(12 120 -160)'});
+  return g;
+}
+
+// ── банер теми згори
+function banner(y, text, size) {
+  const w = text.length * size * .48 + 80;
+  el(svg, 'rect', {x: CX - w / 2 + 10, y: y + 10, width: w, height: size * 1.35, fill: C.ink});
+  el(svg, 'rect', {x: CX - w / 2, y, width: w, height: size * 1.35, fill: '#fff'});
+  el(svg, 'rect', {x: CX - w / 2, y: y + size * 1.35 - 12, width: w, height: 12, fill: C.pink});
+  el(svg, 'text', {x: CX, y: y + size * 1.05, 'font-size': size, 'text-anchor': 'middle', fill: C.ink}).textContent = text;
+}
+// ── кінетичне слово: білий + рожевий шар + чорна тінь
+function bigWord(text, x, y, size, rot = 0) {
+  const g = el(svg, 'g', {transform: `rotate(${rot} ${x} ${y})`});
+  [[20, C.ink], [10, C.pink], [0, '#fff']].forEach(([d, f]) =>
+    el(g, 'text', {x: x + d, y: y + d, 'font-size': size, 'text-anchor': 'middle', fill: f}).textContent = text);
+}
+// ── бульбашка реакції
+function bubble(x, y, txt, icon, s = 1) {
+  const g = G(svg, x, y, s); const w = 70 + txt.length * 21;
+  el(g, 'path', {d: `M-10 -30 H${w} a30 30 0 0 1 0 60 H20 l-22 18 l4 -18 H-10 a30 30 0 0 1 0 -60 Z`, fill: '#fff', stroke: C.ink, 'stroke-width': 4});
+  el(g, 'circle', {cx: 14, cy: 0, r: 17, fill: C.pink});
+  if (icon === 'x') el(g, 'path', {d: 'M7 -7 L21 7 M21 -7 L7 7', stroke: '#fff', 'stroke-width': 5, 'stroke-linecap': 'round'});
+  else el(g, 'path', {d: 'M14 8 C0 -2 0 -14 8 -14 C12 -14 14 -10 14 -8 C14 -10 16 -14 20 -14 C28 -14 28 -2 14 8 Z', fill: '#fff'});
+  el(g, 'text', {x: 44, y: 13, 'font-size': 34, fill: C.ink}).textContent = txt;
+}
+// ── картка з цифрою
+function statCard(x, y, big, small, s = 1) {
+  const g = G(svg, x, y, s);
+  el(g, 'rect', {x: 12, y: 12, width: 300, height: 190, rx: 14, fill: C.ink});
+  el(g, 'rect', {width: 300, height: 190, rx: 14, fill: '#fff'});
+  el(g, 'rect', {y: 0, width: 300, height: 36, rx: 14, fill: C.pink}); el(g, 'rect', {y: 20, width: 300, height: 16, fill: C.pink});
+  el(g, 'text', {x: 150, y: 27, 'font-size': 26, 'text-anchor': 'middle', fill: '#fff', 'letter-spacing': 2}).textContent = 'PEW RESEARCH';
+  el(g, 'text', {x: 150, y: 130, 'font-size': 96, 'text-anchor': 'middle', fill: C.ink}).textContent = big;
+  el(g, 'text', {x: 150, y: 172, 'font-size': 28, 'text-anchor': 'middle', fill: C.ink}).textContent = small;
+}
+// ── таблиця раунду
+function roundTag(x, y, t) {
+  el(svg, 'rect', {x: x - 130, y: y - 44, width: 260, height: 64, fill: C.pink, transform: `rotate(-3 ${x} ${y})`});
+  el(svg, 'text', {x, y: y + 6, 'font-size': 52, 'text-anchor': 'middle', fill: '#fff', transform: `rotate(-3 ${x} ${y})`}).textContent = t;
+}
+
+// ── компоновка
+if (!V) {
+  banner(36, 'SHOULD THE US BAN TIKTOK?', 54);
+  roundTag(250, 70, 'CROSSFIRE');
+  bigWord('FREE SPEECH!', 640, 380, 190, -4);
+  debater(svg, 470, FLOOR + 10, .92, {label: 'YES', panel: C.yes1, glasses: true, tie: true, collar: true, sleeves: true, mouth: 'open', brows: 'angry', gesture: true, talking: true});
+  debater(svg, 1450, FLOOR + 10, .92, {label: 'NO', panel: C.no1, bun: true, pin: true, collar: true, mouth: 'smirk', brows: 'up', flip: true});
+  moderator(svg, CX, FLOOR + 150, .8);
+  statCard(1540, 150, '62%', 'of teens use it daily', .95);
+  bubble(1170, 470, 'NOPE', 'x'); bubble(120, 560, '+40K', 'h', .9);
+  bubble(1660, 520, 'TRUE', 'h', .85);
+} else {
+  banner(120, 'BAN TIKTOK?', 80);
+  roundTag(230, 330, 'ROUND 1');
+  bigWord('FREE', CX, 640, 240, -4);
+  bigWord('SPEECH!', CX, 860, 210, 3);
+  statCard(735, 255, '62%', 'of teens use it daily', .8);
+  bubble(60, 960, 'NOPE', 'x'); bubble(700, 990, '+40K', 'h', .9);
+  debater(svg, 290, FLOOR + 10, .82, {label: 'YES', panel: C.yes1, glasses: true, tie: true, collar: true, sleeves: true, mouth: 'open', brows: 'angry', gesture: true, talking: true});
+  debater(svg, 800, FLOOR + 10, .82, {label: 'NO', panel: C.no1, bun: true, pin: true, collar: true, mouth: 'smirk', brows: 'up', flip: true});
+  moderator(svg, CX, FLOOR + 330, .9);
+}
+el(svg, 'rect', {width: W, height: H, fill: 'url(#vig)'});
+</script>
+</body></html>

@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/fonts/fonts.css">
+<link rel="stylesheet" href="../../kit/style.css">
+<script src="../../kit/vendor/gsap.min.js"></script>
+</head>
+<body>
+<!-- @@META:BEGIN -->
+<div id="root" data-title="kit gallery 2" data-start="0" data-duration="6"></div>
+<!-- @@META:END -->
+<script src="../../kit/engine.js"></script>
+<script src="../../kit/draw.js"></script>
+<script src="../../kit/fx.js"></script>
+<script src="../../kit/sound.js"></script>
+<script>
+/* ГАЛЕРЕЯ KIT, ФАЙЛ 2 — сторінки 10+ (kit 1.2.0; сторінка 14 — kit 1.3.0; 15–16 — kit 1.6.0; 17 — kit 1.7.0). Перший файл (scene.html, сторінки 1–9) майже впирається в ліміт check
+   (1 млн символів), тому нові сторінки каталогу живуть тут, тим самим способом: сторінки стоять у світі одна під одною,
+   ?page=N (N = 10…) наводить камеру. Знімок: npm run shoot -- "etalons/gallery/scene-2.html?page=N&t=4" etalons/gallery/page-N.jpg 1920 1080
+   Перевірка всього файла: node tools/render.js check etalons/gallery/scene-2.html */
+
+/* @@BUILD:BEGIN */
+const bgFar = $('bgFar'), mid = $('mid');
+const Q = new URLSearchParams(location.search), FIRST = 10, PAGE = +Q.get('page') || FIRST;
+const PAGES = ['EVIDENCE TAG, JETS & ROUNDELS (KIT 1.2.0)', 'RADAR, CALENDAR, FLAGS, PORT, ELECTRONICS (KIT 1.2.0)',
+  'SMALL PROPS (KIT 1.2.0)', 'SETS & FIGURE SKILLS (KIT 1.2.0)', 'B-70 WINGTIPS, JETS, MISSILES, PROPS (KIT 1.3.0)',
+  'SR-71, PRESSURE SUIT, PARACHUTE, MAPS, PROPS (KIT 1.6.0)', 'DAVY CROCKETT & EMU WAR (KIT 1.6.0)',
+  'U-2, THERMOMETER, BUICK CART, RING, COUNTER (KIT 1.7.0)'];
+const TOTAL = FIRST - 1 + PAGES.length, PY = i => i * 1080;
+F(bgFar, rectD(-900, -700, 3900, 1080 * PAGES.length + 1400), 'var(--paper)');
+const pages = PAGES.map((t, i) => {
+  const g = el(mid, 'g', { transform: `translate(0 ${PY(i)})` });
+  TX(g, 960, 62, `KIT GALLERY  ·  ${FIRST + i}/${TOTAL}  ·  ${t}`, 38, { ls: 2 });
+  return g;
+});
+// плитка: обʼєкт малюється двічі — спершу для мірки (getBBox), потім у масштабі s, що вписує його в плитку
+const TW = 360, TH = 226;
+function tile(pi, n, label, draw) {
+  const col = n % 5, row = Math.floor(n / 5), x0 = 36 + col * (TW + 12), y0 = 96 + row * (TH + 12), pg = pages[pi];
+  P(pg, rrectD(x0, y0, TW, TH, 12), 'var(--white)', 'd');
+  TX(pg, x0 + TW / 2, y0 + TH - 12, label, 19, { font: 'Golos Text', weight: 500, fill: 'var(--hXD)' });
+  const tmp = el(pg, 'g'); draw(tmp, 1); const bb = tmp.getBBox(); tmp.remove();
+  const aw = TW - 36, ah = TH - 58, k = Math.min(aw / Math.max(bb.width, 1), ah / Math.max(bb.height, 1), 2.4);
+  const cx = x0 + TW / 2, cy = y0 + 14 + ah / 2;
+  return draw(el(pg, 'g', { transform: `translate(${cx - (bb.x + bb.width / 2) * k} ${cy - (bb.y + bb.height / 2) * k})` }), k);
+}
+const add = (pi, list) => list.map(([label, draw], i) => tile(pi, i, label, draw));
+// 1.7.0: плитка без вписування — для прийомів fx (counter, ringMark), які ставляться викликом у TIMELINE; → {pg, x, y} центр поля плитки
+function spot(pi, n, label) {
+  const col = n % 5, row = Math.floor(n / 5), x0 = 36 + col * (TW + 12), y0 = 96 + row * (TH + 12), pg = pages[pi];
+  P(pg, rrectD(x0, y0, TW, TH, 12), 'var(--white)', 'd');
+  TX(pg, x0 + TW / 2, y0 + TH - 12, label, 19, { font: 'Golos Text', weight: 500, fill: 'var(--hXD)' });
+  return { pg, x: x0 + TW / 2, y: y0 + 14 + (TH - 58) / 2 };
+}
+
+add(0, [
+  ['fileTag · label, front', (g, s) => fileTag(g, 0, 0, s, { label: 'EXHIBIT A', front: 'BIG WINGS' })],
+  ['fileTag · side back', (g, s) => fileTag(g, 0, 0, s, { label: 'EXHIBIT B', front: 'MACH 3.2', back: 'ONCE PER ENGINES', side: 'back' })],
+  ['fileTag · TO: THE WEST, no rope', (g, s) => fileTag(g, 0, 0, s, { label: 'TO:', front: 'THE WEST', rope: false })],
+  ['roundel · su us jp il iq', (g, s) => ['su', 'us', 'jp', 'il', 'iq'].forEach((m, i) => roundel(g, i * 44 * s + (i > 1 ? 14 * s : 0), 0, s, { mark: m, r: 14 }))],
+  ['aircraft · f15', (g, s) => aircraft(g, 0, 0, s, { type: 'f15' })],
+  ['aircraft · f4, marks jp', (g, s) => aircraft(g, 0, 0, s, { type: 'f4', marks: 'jp' })],
+  ['aircraft · fa18', (g, s) => aircraft(g, 0, 0, s, { type: 'fa18' })],
+  ['aircraft · b70', (g, s) => aircraft(g, 0, 0, s, { type: 'b70' })],
+  ['aircraft · b727', (g, s) => aircraft(g, 0, 0, s, { type: 'b727' })],
+  ['aircraft · c5', (g, s) => aircraft(g, 0, 0, s, { type: 'c5' })],
+  ['aircraft · f15 top', (g, s) => aircraft(g, 0, 0, s, { type: 'f15', view: 'top' })],
+  ['aircraft · f4 top, marks il', (g, s) => aircraft(g, 0, 0, s, { type: 'f4', view: 'top', marks: 'il' })],
+  ['aircraft · fa18 top', (g, s) => aircraft(g, 0, 0, s, { type: 'fa18', view: 'top' })],
+  ['aircraft · b70 top, flame', (g, s) => aircraft(g, 0, 0, s, { type: 'b70', view: 'top', flame: true })],
+  ['aircraft · b727 top', (g, s) => aircraft(g, 0, 0, s, { type: 'b727', view: 'top' })],
+  ['aircraft · c5 top', (g, s) => aircraft(g, 0, 0, s, { type: 'c5', view: 'top' })],
+  ['aircraft · f15 no gear, flame, flip', (g, s) => aircraft(g, 0, 0, s, { type: 'f15', gear: false, flame: true, flip: true })],
+  ['aircraft · f4 marks il, flame', (g, s) => aircraft(g, 0, 0, s, { type: 'f4', marks: 'il', flame: true })],
+  ['aircraft · fa18 marks iq, no gear', (g, s) => aircraft(g, 0, 0, s, { type: 'fa18', marks: 'iq', gear: false })],
+  ['aircraft · c5 nose open', (g, s) => { const j = aircraft(g, 0, 0, s, { type: 'c5' }); j.nose.setAttribute('transform', 'rotate(-62 300 -150)'); }],
+]);
+add(1, [
+  ['radarScope', (g, s) => radarScope(g, 0, 0, s, { blips: [[.42, -.34], [-.3, .5]] })],
+  ['calendarPage', (g, s) => calendarPage(g, 0, 0, s)],
+  ['calendarPage · pages', (g, s) => { const c = calendarPage(g, 0, 0, s, { pages: [{ day: '27', month: 'SEPTEMBER' }, { day: '28', month: 'SEPTEMBER' }] }); c.pages[0].setAttribute('transform', 'rotate(-14 -70 -62) translate(-6 40)'); }],
+  ['flagPole · FLAG_SU', (g, s) => flagPole(g, 0, 0, s, { stripes: FLAG_SU })],
+  ['flagPole · FLAG_US', (g, s) => flagPole(g, 0, 0, s, { stripes: FLAG_US })],
+  ['flagPole · FLAG_JP', (g, s) => flagPole(g, 0, 0, s, { stripes: FLAG_JP })],
+  ['flagPole · FLAG_IL', (g, s) => flagPole(g, 0, 0, s, { stripes: FLAG_IL })],
+  ['flagPole · FLAG_IQ', (g, s) => flagPole(g, 0, 0, s, { stripes: FLAG_IQ })],
+  ['flagTile · SU US JP IL IQ', (g, s) => [FLAG_SU, FLAG_US, FLAG_JP, FLAG_IL, FLAG_IQ].forEach((f, i) => flagTile(g, i * 72 * s, 0, s, { stripes: f }))],
+  ['flagTile · PY AR BR UY', (g, s) => [FLAG_PY, FLAG_AR, FLAG_BR, FLAG_UY].forEach((f, i) => flagTile(g, i * 72 * s, 0, s, { stripes: f }))],
+  ['freighter', (g, s) => freighter(g, 0, 0, s)],
+  ['freighter · flip, FLAG_JP, no cargo', (g, s) => freighter(g, 0, 0, s, { flip: true, flag: FLAG_JP, cargo: false })],
+  ['portCrane', (g, s) => portCrane(g, 0, 0, s)],
+  ['portCrane · flip, drop 70', (g, s) => portCrane(g, 0, 0, s, { flip: true, drop: 70 })],
+  ['vacuumTube · glow', (g, s) => { vacuumTube(g, 0, 0, s); vacuumTube(g, 70 * s, 0, s, { glow: true }); }],
+  ['chip · burnt', (g, s) => { chip(g, 0, 0, s, { label: 'CPU' }); chip(g, 130 * s, 0, s, { pins: 5, burnt: true }); }],
+]);
+add(2, [
+  ['pistol · flash', (g, s) => { pistol(g, 0, 0, s); pistol(g, 60 * s, 0, s, { flash: true }); }],
+  ['photoCamera · flash', (g, s) => { photoCamera(g, 0, 0, s); photoCamera(g, 60 * s, 0, s, { flash: true }); }],
+  ['phone · tone accent', (g, s) => { phone(g, 0, 0, s); phone(g, 110 * s, 0, s, { tone: 'var(--accent)' }); }],
+  ['pressMics', (g, s) => pressMics(g, 0, 0, s, { n: 5 })],
+  ['teletype', (g, s) => teletype(g, 0, 0, s)],
+  ['car · flip', (g, s) => { car(g, 0, 0, s); car(g, 140 * s, 0, s, { flip: true, tone: 'var(--hL)' }); }],
+  ['scaffold', (g, s) => scaffold(g, 0, 0, s)],
+  ['magnifier', (g, s) => { TX(g, 0, 6 * s, 'EVIDENCE', 14 * s, { font: 'Golos Text' }); magnifier(g, 8 * s, 0, s, { r: 22 }); }],
+  ['ruler', (g, s) => ruler(g, 0, 0, s)],
+  ['binoculars', (g, s) => binoculars(g, 0, 0, s)],
+  ['megaphone · waves', (g, s) => megaphone(g, 0, 0, s, { waves: true })],
+  ['padlock · open', (g, s) => { padlock(g, 0, 0, s); padlock(g, 60 * s, 0, s, { open: true }); }],
+  ['pocketMirror · glint', (g, s) => { pocketMirror(g, 0, 0, s); pocketMirror(g, 56 * s, 0, s, { glint: true, rot: 20 }); }],
+  ['radarDish', (g, s) => radarDish(g, 0, 0, s)],
+  ['playground', (g, s) => playground(g, 0, 0, s)],
+  ['filmReel', (g, s) => filmReel(g, 0, 0, s)],
+  ['joystick', (g, s) => joystick(g, 0, 0, s)],
+  ['bill', (g, s) => bill(g, 0, 0, s)],
+  ['paperScroll · open 0.6', (g, s) => { paperScroll(g, 0, 0, s, { len: 300, h: 60, text: 'MILLIONS' }); paperScroll(g, 0, 100 * s, s, { len: 300, h: 60, text: 'MILLIONS', open: .6 }); }],
+  ['clothPatch', (g, s) => { clothPatch(g, 0, 0, s); clothPatch(g, 80 * s, 0, s, { tone: 'var(--smoke2)', rot: -8, w: 52, h: 40 }); }],
+]);
+const skills = add(3, [
+  ['sea', (g, s) => sea(g, 0, 0, s, { w: 900, h: 300 })],
+  ['lighthouse · lit', (g, s) => { lighthouse(g, 0, 0, s); lighthouse(g, 130 * s, 0, s, { lit: true }); }],
+  ['jpHouse', (g, s) => jpHouse(g, 0, 0, s)],
+  ['jpTown', (g, s) => jpTown(g, 0, 0, s)],
+  ['barrack', (g, s) => barrack(g, 0, 0, s)],
+  ['barrack · type panel', (g, s) => barrack(g, 0, 0, s, { type: 'panel', w: 380 })],
+  ['spruce · no snow', (g, s) => { spruce(g, 0, 0, s); spruce(g, 96 * s, 0, s, { snow: false }); }],
+  ['taiga', (g, s) => taiga(g, 0, 0, s, { w: 900, n: 9 })],
+  ['nightDesert', (g, s) => nightDesert(g, 0, 0, s, { w: 1200, h: 675 })],
+  ['situationRoom', (g, s) => situationRoom(g, 0, 0, s, { w: 1200, h: 675 })],
+  ['person · pose.look tweened (-4 → 4)', (g, s) => person(g, 0, 0, s, 'peaked', false, false, LWc, { mood: 'grim' })],
+  ['person · g.arm raised, pocketMirror in g.hand', (g, s) => { const p = person(g, 0, 0, s, 'pilot', false, false, LWc, { mood: 'grim' });
+    pocketMirror(p.hand, 0, 21, .7, { rot: 180, glint: true, lw: LWc / s }); gsap.set(p.arm, { rotation: -128, svgOrigin: '12.5 -73' }); return p; }],
+  ['person · walk (libLive, pose.walk 0 → 1)', (g, s) => person(g, 0, 0, s, 'cap', false, true, LWc, { outfit: 'overalls' })],
+  ['trooper · walk live, arm, look', (g, s) => { const p = trooper(g, 0, 0, s, { hat: 'police', walk: 'live', mood: 'calm', look: 3 }); gsap.set(p.arm, { rotation: -150, svgOrigin: '12.5 -73' }); return p; }],
+  ['child · walk, look', (g, s) => child(g, 0, 0, s, { walk: true, look: -3 })],
+]);
+const k13 = add(4, [
+  ['b70 side · tips 65, number 2', (g, s) => aircraft(g, 0, 0, s, { type: 'b70', tips: 65, number: '2' })],
+  ['b70 side · tips 25, fins hidden, no gear', (g, s) => { const j = aircraft(g, 0, 0, s, { type: 'b70', tips: 25, gear: false }); gsap.set([j.finL, j.finR], { opacity: 0 }); return j; }],
+  ['b70 top · tips 65', (g, s) => aircraft(g, 0, 0, s, { type: 'b70', view: 'top', tips: 65 })],
+  ['b70 front · tips 0', (g, s) => aircraft(g, 0, 0, s, { type: 'b70', view: 'front' })],
+  ['b70 front · pose.tips tweened 0 → 65', (g, s) => aircraft(g, 0, 0, s, { type: 'b70', view: 'front', gear: false })],
+  ['b70 front · tipXY(R) + fileTag', (g, s) => { const j = aircraft(g, 0, 0, s, { type: 'b70', view: 'front', tips: 65, gear: false }), [tx, ty] = j.tipXY('R');
+    fileTag(g, tx + 6 * s * .9, ty + 56 * s * .9, s * .9, { label: 'EXHIBIT B', front: 'WINGTIPS', lw: 3 }); return j; }],
+  ['b52 side', (g, s) => aircraft(g, 0, 0, s, { type: 'b52' })],
+  ['b52 top', (g, s) => aircraft(g, 0, 0, s, { type: 'b52', view: 'top' })],
+  ["b52 engines false + only:'engines', new", (g, s) => { aircraft(g, 0, 0, s, { type: 'b52', engines: false }); return aircraft(g, 0, -70 * s, s, { type: 'b52', only: 'engines', engines: 'new' }); }],
+  ['f104 side · g.tail', (g, s) => aircraft(g, 0, 0, s, { type: 'f104' })],
+  ['f104 side · no gear, flame', (g, s) => aircraft(g, 0, 0, s, { type: 'f104', gear: false, flame: true })],
+  ['f104 top', (g, s) => aircraft(g, 0, 0, s, { type: 'f104', view: 'top' })],
+  ['bizjet side', (g, s) => aircraft(g, 0, 0, s, { type: 'bizjet' })],
+  ['bizjet top', (g, s) => aircraft(g, 0, 0, s, { type: 'bizjet', view: 'top' })],
+  ['missile · icbm, flame', (g, s) => { missile(g, 0, 0, s); missile(g, 70 * s, 0, s, { flame: true }); }],
+  ['missile · sam, flame, rot 20', (g, s) => { missile(g, 0, 0, s, { type: 'sam' }); missile(g, 80 * s, 0, s, { type: 'sam', flame: true, rot: 20 }); }],
+  ['photoPrint · g.content', (g, s) => { const ph = photoPrint(g, 0, 0, s); aircraft(ph.content, -10, 34, .26, { type: 'b70', gear: false, tips: 65 }); aircraft(ph.content, -66, -24, .17, { type: 'f104', gear: false }); return ph; }],
+  ['photoPrint · rot -8, w 200, h 150', (g, s) => photoPrint(g, 0, 0, s, { rot: -8, w: 200, h: 150, bg: 'var(--hL)' })],
+  ['fireTruck · light', (g, s) => fireTruck(g, 0, 0, s, { light: true })],
+  ['fireTruck · flip, car for scale', (g, s) => { fireTruck(g, 0, 0, s, { flip: true }); car(g, 190 * s, 0, s); }],
+]);
+const k16 = add(5, [
+  ['aircraft · sr71 side, number', (g, s) => aircraft(g, 0, 0, s, { type: 'sr71', number: '17972' })],
+  ['sr71 side · no gear, flame', (g, s) => aircraft(g, 0, 0, s, { type: 'sr71', gear: false, flame: true })],
+  ['sr71 top', (g, s) => aircraft(g, 0, 0, s, { type: 'sr71', view: 'top' })],
+  ['sr71 front', (g, s) => aircraft(g, 0, 0, s, { type: 'sr71', view: 'front' })],
+  ['a12 side (one seat, no marks)', (g, s) => aircraft(g, 0, 0, s, { type: 'a12' })],
+  ['a12 top', (g, s) => aircraft(g, 0, 0, s, { type: 'a12', view: 'top' })],
+  ['sr71 · glow, drips, bay', (g, s) => aircraft(g, 0, 0, s, { type: 'sr71', glow: true, drips: true, bay: true })],
+  ['sr71 · chute; spikeR tweened', (g, s) => aircraft(g, 0, 0, s, { type: 'sr71', chute: true })],
+  ['sr71 · g.parts drifting apart', (g, s) => { const j = aircraft(g, 0, 0, s, { type: 'sr71', gear: false });
+    [[-32, -14, -6], [-13, 20, 4], [10, -8, 3], [38, -25, -8], [-3, 31, 10]].forEach(([dx, dy, r], i) => j.parts[i].setAttribute('transform', `translate(${dx} ${dy}) rotate(${r} 0 -80)`)); return j; }],
+  ['sr71 front · glow, no gear', (g, s) => aircraft(g, 0, 0, s, { type: 'sr71', view: 'front', glow: true, gear: false })],
+  ["person 'pressure'", (g, s) => person(g, 0, 0, s, 'pressure', false, false, LWc, {})],
+  ["trooper 'pressure' · g.arm", (g, s) => { const t = trooper(g, 0, 0, s, { hat: 'pressure', mood: 'calm' }); gsap.set(t.arm, { rotation: -140, svgOrigin: '12.5 -73' }); return t; }],
+  ["parachute · g.canopy tweened 0 → 1", (g, s) => parachute(g, 0, 0, s, { hat: 'pressure' })],
+  ["parachute · state 'ground'", (g, s) => parachute(g, 0, 0, s, { state: 'ground' })],
+  ["stopwatch · text, sec; hand tweened", (g, s) => stopwatch(g, 0, 0, s, { text: '64:20' })],
+  ["ingot · label 'Ti', stamp 'USSR'", (g, s) => { ingot(g, 0, 0, s); ingot(g, 0, -42 * s, s, { stamp: '' }); }],
+  ['usaMap · g.pt la → dc', (g, s) => { const u = usaMap(g, 0, 0, s); const [a, b] = [u.pt.la, u.pt.dc]; mapRoute(g, 0, 0, s, { d: `M ${a} Q 0 ${a[1] - 130} ${b}`, dashed: false }); return u; }],
+  ['europeMap · ussr, sweden, frg, border', (g, s) => europeMap(g, 0, 0, s)],
+  ["person 'brim' · hatTone mudD", (g, s) => { person(g, 0, 0, s, 'brim'); person(g, 56 * s, 0, s, 'brim', false, false, LWc, { coat: 'var(--leafDk)', pants: 'var(--mudD)', hatTone: 'var(--mudD)' }); }],
+  ["trooper 'brim' · hatTone, band", (g, s) => trooper(g, 0, 0, s, { hat: 'brim', coat: 'var(--leafDk)', pants: 'var(--mudD)', hatTone: 'var(--mudD)', band: 'var(--ironD)', mood: 'calm' })],
+]);
+const k16b = add(6, [
+  ['jeep', (g, s) => jeep(g, 0, 0, s)],
+  ['jeep · seatF / seatR, gun on mount', (g, s) => { const j = jeep(g, 0, 0, s);
+    for (const st of [j.seatR, j.seatF]) trooper(st, 0, 0, 1, { hat: 'marine', coat: 'var(--leafDk)', hatTone: 'var(--leafDk)', mood: 'calm', lw: LWc / s });
+    const rf = recoillessRifle(g, j.mount[0] * s, j.mount[1] * s, s, { mount: 'jeep', elev: 22 }); atomicRound(rf.tip, 0, 0, .55, { lw: LWc / s / .55 }); return j; }],
+  ['recoillessRifle · small, tripod', (g, s) => recoillessRifle(g, 0, 0, s)],
+  ["recoillessRifle · big; g.tube tweened", (g, s) => recoillessRifle(g, 0, 0, s, { size: 'big' })],
+  ["recoillessRifle · mount 'jeep', elev 22", (g, s) => recoillessRifle(g, 0, 0, s, { mount: 'jeep', elev: 22 })],
+  ['atomicRound', (g, s) => atomicRound(g, 0, 0, s)],
+  ['atomicRound · fins false, g.halo', (g, s) => { const r = atomicRound(g, 0, 0, s, { fins: false }); r.halo.setAttribute('style', 'opacity:1'); return r; }],
+  ['atomicRound · cut, g.top lifted', (g, s) => { const r = atomicRound(g, 0, 0, s, { cut: true }); r.top.setAttribute('transform', 'translate(0 -30) rotate(-12 88 0)'); return r; }],
+  ['coonskinCap; g.tail swings', (g, s) => coonskinCap(g, 0, 0, s)],
+  ['coonskinCap on atomicRound (hatAt)', (g, s) => { const r = atomicRound(g, 0, 0, s); coonskinCap(r, r.hatAt[0], r.hatAt[1] + 2, .9, { lw: LWc / s / .9 }); return r; }],
+  ['emu · look; eye blinks', (g, s) => emu(g, 0, 0, s, { look: 1.5 })],
+  ['emu · walk (libLive, pose.walk 0 → 1.5)', (g, s) => emu(g, 0, 0, s, { walk: true })],
+  ['emu · medal', (g, s) => emu(g, 0, 0, s, { medal: true })],
+  ['emu · g.neck down, flip', (g, s) => { const e = emu(g, 0, 0, s, { flip: true }); e.neck.setAttribute('transform', 'rotate(80 20 -76)'); return e; }],
+  ['lewisGun · drum spin (pose.spin)', (g, s) => lewisGun(g, 0, 0, s)],
+  ['lewisGun · flash, spring, drum off', (g, s) => { const l = lewisGun(g, 0, 0, s); l.flash.setAttribute('style', ''); l.spring.setAttribute('style', ''); l.spring.setAttribute('transform', 'translate(-12 -22) rotate(-30 2 -36)'); l.drum.setAttribute('transform', 'translate(-60 34) rotate(-14 5 -45)'); return l; }],
+  ['casing · rot', (g, s) => { for (let i = 0; i < 5; i++) casing(g, i * 16 * s, 0, s, { rot: i * 40 }); }],
+  ['casingHeap', (g, s) => casingHeap(g, 0, 0, s)],
+  ['casingHeap + emu (shadow false)', (g, s) => { const h = casingHeap(g, 0, 0, s, { w: 360, h: 140 }); emu(g, 0, (-140 + 8) * s, s * 1.6, { medal: true, shadow: false }); return h; }],
+  ['medal · loop, glint; in fig.hand', (g, s) => { medal(g, 0, 0, s); const m = medal(g, 44 * s, 20 * s, s, { loop: 24 }); m.glint.setAttribute('style', ''); }],
+]);
+const k17 = add(7, [
+  ['aircraft · u2 side (gear, pogo)', (g, s) => aircraft(g, 0, 0, s, { type: 'u2' })],
+  ['u2 side · no gear, flame', (g, s) => aircraft(g, 0, 0, s, { type: 'u2', gear: false, flame: true })],
+  ['u2 top (span ≈ 2 × length)', (g, s) => aircraft(g, 0, 0, s, { type: 'u2', view: 'top' })],
+  ['u2 top · g.wingR broken off', (g, s) => { const j = aircraft(g, 0, 0, s, { type: 'u2', view: 'top', gear: false });
+    j.wingR.setAttribute('transform', `translate(40 120) rotate(55 ${j.rootR.join(' ')})`); return j; }],
+  ["u2 top · marks 'us', flame", (g, s) => aircraft(g, 0, 0, s, { type: 'u2', view: 'top', marks: 'us', gear: false, flame: true })],
+  ['thermometer · 500°F', (g, s) => thermometer(g, 0, 0, s, { value: 500 })],
+  ['thermometer · max 800; column grows', (g, s) => thermometer(g, 0, 0, s, { max: 800, step: 200 })],
+  ['thermometer · plate false, value 250', (g, s) => thermometer(g, 0, 0, s, { plate: false, value: 250 })],
+  ['buickCart', (g, s) => buickCart(g, 0, 0, s)],
+  ['buickCart · pose.shaft 0 → 1', (g, s) => buickCart(g, 0, 0, s, { shaft: 1 })],
+  ['buickCart · flip, no plates', (g, s) => buickCart(g, 0, 0, s, { flip: true, plates: false, shaft: .5 })],
+  ['buickCart · g.exhaust smoke', (g, s) => { const c = buickCart(g, 0, 0, s);
+    c.exhaust.forEach((e, i) => blob(e, [[0, -10, 9], [6 - i * 12, -24, 12], [12 - i * 24, -42, 15]], 'var(--smoke2)')); c.engines[1].setAttribute('transform', 'translate(0 -5)'); return c; }],
+]);
+const spots = [12, 13, 14, 15, 16, 17, 18, 19].map((n, i) => spot(7, n, ["ringMark · thick (as in video 04)", 'ringMark · thin on ingot stampAt', 'ringMark · rot -12, tone ironL, at null',
+  'counter · ticks 98 → 101 (3 digits)', 'counter · roll 0 → 4,000 in 1 s', 'counter · roll 1 → 27 in 1 s', 'counter · digits 4, comma false', 'counter · old call (2 digits)'][i]));
+placard(spots[0].pg, spots[0].x, spots[0].y + 10, 1, { text: 'NO RETURN', size: 30, w: 210 });
+const ing17 = ingot(spots[1].pg, spots[1].x - 14, spots[1].y + 36, 1.5);
+placard(spots[2].pg, spots[2].x, spots[2].y + 10, 1, { text: 'INTAKE', size: 30, w: 180 });
+/* @@BUILD:END */
+
+/* @@SET:BEGIN */
+gsap.set(cam, C(1, 960, 540 + PY(PAGE - FIRST)));
+gsap.set(skills[12].pose, { walk: 0 });
+gsap.set(k13[4].pose, { tips: 0 });
+gsap.set(k16[12].canopy, { scale: 0, svgOrigin: '0 0' });
+gsap.set(k16b[11].pose, { walk: 0 });
+gsap.set(k17[6].column, { scaleY: k17[6].lvl(0), svgOrigin: '0 0' });
+gsap.set(k17[9].pose, { shaft: 0 });
+/* @@SET:END */
+
+/* @@TIMELINE:BEGIN */
+quiet(0, DUR);   // галерея навмисно без звуку
+T(skills[10].pose, { look: -4, duration: .3 }, .5);
+T(skills[10].pose, { look: 4, duration: .6 }, 1.5);
+T(skills[12].pose, { walk: 1, duration: .3 }, 1);
+T(k13[4].pose, { tips: 65, duration: 1.2 }, 1);
+T(k16[7].spikeR, { x: -30, duration: .6 }, 1);
+T(k16[12].canopy, { scale: 1, svgOrigin: '0 0', duration: .5 }, 1);
+T(k16[14].hand, { rotation: 120, svgOrigin: '0 0', duration: 2 }, .5);
+T(k16b[3].tube, { rotation: -10, svgOrigin: '0 0', duration: .8 }, 1);
+T(k16b[8].tail, { rotation: 14, svgOrigin: '-22 -14', duration: .5 }, 1);
+T(k16b[10].eye, { scaleY: .12, svgOrigin: '36 -115', duration: .08 }, 2);
+T(k16b[10].eye, { scaleY: 1, svgOrigin: '36 -115', duration: .1 }, 2.12);
+T(k16b[11].pose, { walk: 1.5, duration: .3 }, 1);
+T(k16b[14].pose, { spin: 8, duration: 2 }, 1);
+ringMark(spots[0].pg, 1, { x: spots[0].x, y: spots[0].y + 4, rx: 150, ry: 55, dur: .5 });
+ringMark(spots[1].pg, 1, { x: spots[1].x - 14 + ing17.stampAt[0] * 1.5, y: spots[1].y + 36 + ing17.stampAt[1] * 1.5, rx: 46, ry: 26, dur: .6, thin: true });
+ringMark(spots[2].pg, null, { x: spots[2].x, y: spots[2].y + 4, rx: 130, ry: 50, rot: -12, tone: 'var(--ironL)' });
+counter(.5, { parent: spots[3].pg, x: spots[3].x, y: spots[3].y, from: 98, ticks: [1, 1.5, 2] });
+counter(.5, { parent: spots[4].pg, x: spots[4].x, y: spots[4].y, from: 0, roll: { at: 1, to: 4000, d: 1 } });
+counter(.5, { parent: spots[5].pg, x: spots[5].x, y: spots[5].y, from: 1, roll: { at: 1, to: 27, d: 1 } });
+counter(.5, { parent: spots[6].pg, x: spots[6].x, y: spots[6].y, from: 0, digits: 4, comma: false, roll: { at: 1, to: 1250, d: 1.2 } });
+counter(.5, { parent: spots[7].pg, x: spots[7].x, y: spots[7].y, from: 11, ticks: [1, 1.5] });
+T(k17[6].column, { scaleY: k17[6].lvl(800), svgOrigin: '0 0', duration: .6, ease: 'power3.out' }, 1);
+T(k17[9].pose, { shaft: 1, duration: .8 }, 1);
+/* @@TIMELINE:END */
+
+/* @@LIVE:BEGIN */
+function live(g, cx, cy, s) {
+  libLive(g);
+}
+/* @@LIVE:END */
+
+/* @@SOUND:BEGIN — галерея беззвучна */
+function sound() {
+}
+/* @@SOUND:END */
+</script>
+</body>
+</html>

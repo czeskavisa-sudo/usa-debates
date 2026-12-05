@@ -1,0 +1,30 @@
+{
+  "slug": "01-social-media-under-16",
+  "title": "Should the US ban social media for kids under 16?",
+  "topic_n": 1,
+  "format": "long",
+  "kit_version": "2.3.0",
+  "stage": 3,
+  "review": "pilot",
+  "waiting_for_human": null,
+  "scenes": {},
+  "gates": {
+    "script": "ok",
+    "timeline": null,
+    "direction": null,
+    "sound": null,
+    "balance": null,
+    "final": null,
+    "package": null
+  },
+  "log": [
+    "2026-12-05 відео створено; тема №1 затверджена власником («на твій розсуд»)",
+    "2026-12-05 сценарій і sources.md написано; first_speaker=NO (перше відео каналу), ворота script зелені",
+    "2026-12-05 сценарій написано (1207 слів, YES 529 / NO 533), gate script OK; факт-чек запущено",
+    "2026-12-05 факт-чек: 1 ПОМИЛКА + 17 уточнень + 2 зауваги чесності → сценарист виправив; речення про «missing out» прибрано (не звірено з PDF eSafety)",
+    "2026-12-05 сценарій затверджено власником; на паузі — спершу тестовий шортс short-01-social-media-under-16 (рішення власника)",
+    "2026-12-06: тизер — short-01-social-media-under-16"
+  ],
+  "first_speaker": "NO",
+  "teaser": "short-01-social-media-under-16"
+}

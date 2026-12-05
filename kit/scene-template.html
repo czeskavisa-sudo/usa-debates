@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../../../kit/fonts/fonts.css">
+<link rel="stylesheet" href="../../../../kit/style.css">
+<script src="../../../../kit/vendor/gsap.min.js"></script>
+</head>
+<body>
+<!-- @@META:BEGIN — назва сцени й межі в ролику (секунди). data-start/data-duration пише tools/timeline.py, руками не вигадувати -->
+<div id="root" data-title="NN — scene title" data-start="0" data-duration="10"></div>
+<!-- @@META:END -->
+<script src="../../../../kit/engine.js"></script>
+<script src="../../../../kit/draw.js"></script>
+<script src="../../../../kit/fx.js"></script>
+<script src="../../../../kit/debate.js"></script>
+<script src="../../../../kit/sound.js"></script>
+<script>
+/* Сцена = лише блоки нижче й лише виклики kit (довідник kit/KIT.md). Свої кольори, товщини, шрифти,
+   копії функцій kit і Math.random заборонені — `render check` їх ловить. Текст у кадрі — англійською. */
+
+/* @@BUILD:BEGIN — малюнок без анімації. Шари: bgFar (далекий фон, паралакс), mid (усе основне), fg (розмитий передній план) */
+const bgFar = $('bgFar'), mid = $('mid'), fg = $('fg');
+F(bgFar, rectD(-900, -700, 3900, 2900), 'var(--paper)');
+
+/* @@BUILD:END */
+
+/* @@SET:BEGIN — тільки gsap.set; перший рядок — камера кадру 0 */
+gsap.set(cam, C(1, 960, 540));
+
+/* @@SET:END */
+
+/* @@TIMELINE:BEGIN — тільки T(), CAM(), shake(), squash() і прийоми fx.js; кожна дія — на своєму слові */
+
+/* @@TIMELINE:END */
+
+/* @@LIVE:BEGIN — постійний рух, що НЕ є сюжетом (вогник, пил, дихання); тільки від загального часу g, без стану */
+function live(g, cx, cy, s) {
+}
+/* @@LIVE:END */
+
+/* @@SOUND:BEGIN — кожна подія таймлайну = свій звук на своїй секунді (на 0,02–0,07 с раніше за картинку) */
+function sound() {
+}
+/* @@SOUND:END */
+</script>
+</body>
+</html>

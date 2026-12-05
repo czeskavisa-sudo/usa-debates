@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/fonts/fonts.css">
+<link rel="stylesheet" href="../../kit/style.css">
+<script src="../../kit/vendor/gsap.min.js"></script>
+</head>
+<body>
+<!-- @@META:BEGIN -->
+<div id="root" data-title="kit gallery 17" data-start="0" data-duration="6"></div>
+<!-- @@META:END -->
+<script src="../../kit/engine.js"></script>
+<script src="../../kit/draw.js"></script>
+<script src="../../kit/fx.js"></script>
+<script src="../../kit/sound.js"></script>
+<script>
+/* ГАЛЕРЕЯ KIT, ФАЙЛ 17 — сторінка 47 (kit 1.22.0, відео 13 «Kinmen: odd days»):
+   47 — artilleryShell (steel, rust, leaflet закритий / відкритий, casing), cleaver, anvil, forge, aim9 у кількох масштабах;
+   ?page=N наводить камеру.
+   Знімок: npm run shoot -- "etalons/gallery/scene-17.html?page=N&t=4" etalons/gallery/page-N.jpg 1920 1080
+   Перевірка всього файла: node tools/render.js check etalons/gallery/scene-17.html */
+
+/* @@BUILD:BEGIN */
+const bgFar = $('bgFar'), mid = $('mid');
+const Q = new URLSearchParams(location.search), FIRST = 47, PAGE = +Q.get('page') || FIRST;
+const PAGES = ['SHELLS, CLEAVER, ANVIL, FORGE, AIM-9 SIDEWINDER (KIT 1.22.0)'];
+const TOTAL = FIRST - 1 + PAGES.length, PY = i => i * 1080;
+F(bgFar, rectD(-900, -700, 3900, 1080 * PAGES.length + 1400), 'var(--paper)');
+const pages = PAGES.map((t, i) => {
+  const g = el(mid, 'g', { transform: `translate(0 ${PY(i)})` });
+  TX(g, 960, 62, `KIT GALLERY  ·  ${FIRST + i}/${TOTAL}  ·  ${t}`, 32, { ls: 2 });
+  return g;
+});
+// плитка: обʼєкт у масштабі s, що вписує рамку box [x, y, w, h] у плитку
+function tileR(pg, x0, y0, tw, th, label, draw, bg, box) {
+  P(pg, rrectD(x0, y0, tw, th, 12), 'var(--white)', 'd');
+  if (bg) F(pg, rrectD(x0 + 8, y0 + 8, tw - 16, th - 50, 8), bg);
+  TX(pg, x0 + tw / 2, y0 + th - 12, label, 19, { font: 'Golos Text', weight: 500, fill: 'var(--hXD)' });
+  const aw = tw - 36, ah = th - 62, k = Math.min(aw / box[2], ah / box[3], 2.4);
+  const cx = x0 + tw / 2, cy = y0 + 14 + ah / 2;
+  return draw(el(pg, 'g', { transform: `translate(${cx - (box[0] + box[2] / 2) * k} ${cy - (box[1] + box[3] / 2) * k})` }), k);
+}
+const SKY = 'var(--sky)';
+const row = (pg, y, h, list) => { let x = 36; const gap = 12, W = (1848 - gap * (list.length - 1)); const sum = list.reduce((a, t) => a + (t[4] || 1), 0);
+  return list.map(([label, draw, bg, box, wt = 1]) => { const tw = Math.round(W * wt / sum); const r = tileR(pg, x, y, tw, h, label, draw, bg, box); x += tw + gap; return r; }); };
+const open = (sh, a = -40) => { gsap.set(sh.top, { rotation: a, svgOrigin: '0 0' }); return sh; };
+
+/* ---------- сторінка 47 ---------- */
+const SH = [-6, -28, 172, 56], SHO = [-18, -82, 184, 110], CS = [-6, -28, 108, 56];
+const p47a = row(pages[0], 92, 290, [
+  ["artilleryShell · tone 'steel'", (g, s) => artilleryShell(g, 0, 0, s), SKY, SH],
+  ["tone 'rust'", (g, s) => artilleryShell(g, 0, 0, s, { tone: 'rust' }), SKY, SH],
+  ['leaflet (closed)', (g, s) => artilleryShell(g, 0, 0, s, { leaflet: true }), SKY, SH],
+  ['leaflet · open (g.top rotation −40)', (g, s) => open(artilleryShell(g, 0, 0, s, { leaflet: true })), SKY, SHO],
+]);
+const p47b = row(pages[0], 394, 300, [
+  ['leaflet · open · g.scroll pulled out', (g, s) => { const sh = open(artilleryShell(g, 0, 0, s, { leaflet: true, tone: 'rust' }), -55);
+    gsap.set(sh.scroll, { x: 40, y: -46, rotation: -12, svgOrigin: '48 0' }); return sh; }, SKY, [-22, -112, 196, 140]],
+  ['casing (empty, no nose)', (g, s) => artilleryShell(g, 0, 0, s, { casing: true }), SKY, CS, .7],
+  ["casing · rust · rot −20", (g, s) => artilleryShell(g, 0, 0, s, { casing: true, tone: 'rust', rot: -20 }), SKY, [-6, -60, 108, 90], .7],
+  ['scales .4 · .7 · 1 · flip · rot −90', (g, s) => { artilleryShell(g, 0, 0, s * .4); artilleryShell(g, 0, 40 * s, s * .7, { tone: 'rust' }); artilleryShell(g, 0, 100 * s, s, { flip: true, leaflet: true });
+    artilleryShell(g, 200 * s, 150 * s, s, { rot: -90 }); return g; }, SKY, [-170, -24, 400, 190], 1.3],
+]);
+const p47c = row(pages[0], 706, 366, [
+  ['cleaver', (g, s) => cleaver(g, 0, 0, s), SKY, [-6, -20, 184, 68], .9],
+  ['in fig.hand · flip', (g, s) => { const f = person(g, -40 * s, 0, s, 'none', false, false, LWc, { coat: 'var(--white)', mood: 'grim' });
+    cleaver(f.hand, 0, 0, .3, { rot: -35, lw: LWc / s }); cleaver(g, 110 * s, -20 * s, s * .45, { flip: true, rot: 70 }); return f; }, SKY, [-80, -150, 230, 160], .9],
+  ['anvil · item on g.top', (g, s) => { const a = anvil(g, 0, 0, s); cleaver(a.top, -40, -8, .5, { lw: LWc / s }); return a; }, SKY, [-120, -132, 190, 140], .8],
+  ['forge', (g, s) => forge(g, 0, 0, s), SKY, [-110, -322, 220, 330], .7],
+  ['forge · smoke false', (g, s) => forge(g, 0, 0, s, { smoke: false }), SKY, [-110, -222, 220, 230], .7],
+  ['aim9 · flip + g.flame', (g, s) => { const m = aim9(g, 0, 0, s, { flip: true }); gsap.set(m.flame, { opacity: 1 }); const m2 = aim9(g, 0, 60 * s, s); return m2; }, SKY, [-134, -26, 268, 112]],
+  ['.3 · .6 · 1 · rot −20', (g, s) => { aim9(g, -40 * s, 0, s * .3); aim9(g, 50 * s, 0, s * .6); aim9(g, 0, 70 * s, s, { rot: -20 }); return g; }, SKY, [-90, -24, 180, 130], .8],
+]);
+/* @@BUILD:END */
+
+/* @@SET:BEGIN */
+gsap.set(cam, C(1, 960, 540 + PY(PAGE - FIRST)));
+/* @@SET:END */
+
+/* @@TIMELINE:BEGIN */
+quiet(0, DUR);   // галерея навмисно без звуку
+/* @@TIMELINE:END */
+
+/* @@LIVE:BEGIN */
+function live(g, cx, cy, s) {
+  libLive(g);
+}
+/* @@LIVE:END */
+
+/* @@SOUND:BEGIN — галерея беззвучна */
+function sound() {
+}
+/* @@SOUND:END */
+</script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/fonts/fonts.css">
+<link rel="stylesheet" href="../../kit/style.css">
+<script src="../../kit/vendor/gsap.min.js"></script>
+</head>
+<body>
+<!-- @@META:BEGIN -->
+<div id="root" data-title="kit gallery 3" data-start="0" data-duration="6"></div>
+<!-- @@META:END -->
+<script src="../../kit/engine.js"></script>
+<script src="../../kit/draw.js"></script>
+<script src="../../kit/fx.js"></script>
+<script src="../../kit/sound.js"></script>
+<script>
+/* ГАЛЕРЕЯ KIT, ФАЙЛ 3 — сторінки 18+ (kit 1.8.0: відео 06 про B-59). Другий файл (scene-2.html, сторінки 10–17) уже ≈ 780 тис. символів із ліміту check 1 млн,
+   тому нові сторінки живуть тут, тим самим способом: сторінки стоять у світі одна під одною, ?page=N (N = 18…) наводить камеру.
+   Знімок: npm run shoot -- "etalons/gallery/scene-3.html?page=N&t=4" etalons/gallery/page-N.jpg 1920 1080
+   Перевірка всього файла: node tools/render.js check etalons/gallery/scene-3.html */
+
+/* @@BUILD:BEGIN */
+const bgFar = $('bgFar'), mid = $('mid');
+const Q = new URLSearchParams(location.search), FIRST = 18, PAGE = +Q.get('page') || FIRST;
+const PAGES = ['SUBMARINE, TORPEDOES, COMPARTMENTS (KIT 1.8.0)', 'DESTROYER, P2V, CARIBBEAN MAP, PAPERS, SAILORS (KIT 1.8.0)'];
+const TOTAL = FIRST - 1 + PAGES.length, PY = i => i * 1080;
+F(bgFar, rectD(-900, -700, 3900, 1080 * PAGES.length + 1400), 'var(--paper)');
+const pages = PAGES.map((t, i) => {
+  const g = el(mid, 'g', { transform: `translate(0 ${PY(i)})` });
+  TX(g, 960, 62, `KIT GALLERY  ·  ${FIRST + i}/${TOTAL}  ·  ${t}`, 38, { ls: 2 });
+  return g;
+});
+// плитка: обʼєкт малюється двічі — спершу для мірки (getBBox), потім у масштабі s, що вписує його в плитку; bg — тло поля плитки (вода, ніч)
+const TW = 360, TH = 226;
+function tile(pi, n, label, draw, bg) {
+  const col = n % 5, row = Math.floor(n / 5), x0 = 36 + col * (TW + 12), y0 = 96 + row * (TH + 12), pg = pages[pi];
+  P(pg, rrectD(x0, y0, TW, TH, 12), 'var(--white)', 'd');
+  if (bg) F(pg, rrectD(x0 + 8, y0 + 8, TW - 16, TH - 52, 8), bg);
+  TX(pg, x0 + TW / 2, y0 + TH - 12, label, 19, { font: 'Golos Text', weight: 500, fill: 'var(--hXD)' });
+  const tmp = el(pg, 'g'); draw(tmp, 1); const bb = tmp.getBBox(); tmp.remove();
+  const aw = TW - 36, ah = TH - 58, k = Math.min(aw / Math.max(bb.width, 1), ah / Math.max(bb.height, 1), 2.4);
+  const cx = x0 + TW / 2, cy = y0 + 14 + ah / 2;
+  return draw(el(pg, 'g', { transform: `translate(${cx - (bb.x + bb.width / 2) * k} ${cy - (bb.y + bb.height / 2) * k})` }), k);
+}
+const add = (pi, list) => list.map(([label, draw, bg], i) => tile(pi, i, label, draw, bg));
+
+const subs = add(0, [
+  ["submarine · side (Foxtrot), number", (g, s) => submarine(g, 0, 0, s, { number: '945' })],
+  ['submarine · surfaced, lamp, hatch', (g, s) => submarine(g, 0, 0, s, { surfaced: true, lamp: true, hatch: true })],
+  ['submarine · masts down, bubbles', (g, s) => submarine(g, 0, 0, s, { periscope: false, snorkel: false, antenna: false }), 'var(--water)'],
+  ['submarine · cutaway (5 compartments)', (g, s) => submarine(g, 0, 0, s, { cutaway: true })],
+  ['submarine · snow; g.snow melts', (g, s) => submarine(g, 0, 0, s, { snow: true, surfaced: true })],
+  ['submarine · top', (g, s) => submarine(g, 0, 0, s, { view: 'top' }), 'var(--water)'],
+  ['submarine · top, surfaced, snow', (g, s) => submarine(g, 0, 0, s, { view: 'top', surfaced: true, snow: true }), 'var(--water)'],
+  ['submarine · figures in g.bridge', (g, s) => { const sb = submarine(g, 0, 0, s, { surfaced: true });
+    person(sb.bridge, -50, 0, 1, 'beskozyrka', false, false, LWc / (s * sb.bridgeK), { mood: 'calm' });
+    person(sb.bridge, 0, 0, 1, 'peaked', false, false, LWc / (s * sb.bridgeK), { outfit: 'uniform', coat: 'var(--ink)', hatTone: 'var(--ink)', mood: 'calm' }); return sb; }],
+  ['subInterior; lamps swing', (g, s) => subInterior(g, 0, 0, s, { w: 1200, h: 675 })],
+  ['subInterior · shaft (1080 × 1920)', (g, s) => subInterior(g, 0, 0, s, { w: 1080, h: 1920, shaft: true, shaftH: 700 })],
+  ['torpedoRoom', (g, s) => torpedoRoom(g, 0, 0, s, { w: 1200, h: 675 })],
+  ['torpedoRoom · open [1], wash; g.tubes', (g, s) => { const tr = torpedoRoom(g, 0, 0, s, { w: 1200, h: 675, open: [1], wash: .2 }), k = tr.tubeR / 18 * .9;
+    torpedo(tr.tubes[0], 0, 0, k, { view: 'front', nuclear: true, glow: true, lw: LWc / s / k }); return tr; }],
+  ['torpedo', (g, s) => torpedo(g, 0, 0, s)],
+  ['torpedo · nuclear, label 1, glow', (g, s) => torpedo(g, 0, 0, s, { nuclear: true, label: '1', glow: true })],
+  ['torpedo · split (dock: warhead x 0)', (g, s) => torpedo(g, 0, 0, s, { nuclear: true, split: true })],
+  ["torpedo · view 'front', nuclear", (g, s) => { torpedo(g, 0, 0, s, { view: 'front' }); torpedo(g, 50 * s, 0, s, { view: 'front', nuclear: true }); }],
+  ['practiceCharge · flash, bubbles', (g, s) => { practiceCharge(g, 0, 0, s); practiceCharge(g, 110 * s, 0, s, { flash: true }); practiceCharge(g, 220 * s, 0, s, { bubbles: true }); }, 'var(--water)'],
+  ['practiceCharge in fig.hand + ruler', (g, s) => { const p = person(g, 0, 0, s, 'none', false, false, LWc, { outfit: 'suit', coat: 'var(--ironM)', mood: 'calm' });
+    gsap.set(p.arm, { rotation: -100, svgOrigin: '12.5 -73' }); practiceCharge(p.hand, 0, -4, 1, { lw: LWc / s }); ruler(g, 40 * s, -40 * s, s * .6); return p; }],
+]);
+const misc = add(1, [
+  ['destroyer · side, number 471', (g, s) => destroyer(g, 0, 0, s, { number: '471' })],
+  ['destroyer · lamp, beam, flip', (g, s) => destroyer(g, 0, 0, s, { number: '508', lamp: true, beam: true, flip: true })],
+  ['destroyer · top, beam', (g, s) => destroyer(g, 0, 0, s, { view: 'top', beam: true }), 'var(--water)'],
+  ['patrolPlane · side (P2V Neptune)', (g, s) => patrolPlane(g, 0, 0, s)],
+  ['patrolPlane · no gear, beam, flash', (g, s) => patrolPlane(g, 0, 0, s, { gear: false, beam: true, flash: true })],
+  ['patrolPlane · top; g.props spin', (g, s) => patrolPlane(g, 0, 0, s, { view: 'top', beam: true })],
+  ['caribbeanMap · ring, sargasso', (g, s) => caribbeanMap(g, 0, 0, s, { dc: true })],
+  ['caribbeanMap · wide (Kola → Cuba)', (g, s) => { const c = caribbeanMap(g, 0, 0, s, { wide: true });
+    mapRoute(g, 0, 0, s, { d: `M ${c.pt.kola} Q ${c.pt.faroes[0]} ${c.pt.faroes[1] + 40} ${c.pt.azores} T ${c.pt.sargasso}` }); return c; }],
+  ['caribbeanMap in mapSheet · g.pt pins', (g, s) => { const m = mapSheet(g, 0, 0, s); const c = caribbeanMap(m.content, 0, 0, 1);
+    for (const k of ['havana', 'miami', 'banes', 'sargasso']) mapPin(m.content, c.pt[k][0], c.pt[k][1], .8); return m; }],
+  ['envelope · closed, seal', (g, s) => envelope(g, 0, 0, s)],
+  ['envelope · open; g.flap closes', (g, s) => envelope(g, 0, 0, s, { flap: 'open' })],
+  ["folder · tab 'B-59'", (g, s) => folder(g, 0, 0, s)],
+  ['folder · pose.open 0 → 1', (g, s) => folder(g, 0, 0, s, { tab: 'ARKHIPOV', label: 'TOP SECRET', open: 1 })],
+  ['folder · two folders overlap', (g, s) => { folder(g, 0, 0, s, { tab: 'ORLOV', tabX: -.6 }); folder(g, 40 * s, 30 * s, s, { tab: 'ARKHIPOV', tabX: .6, label: 'B-59' }); }],
+  ["person 'cap' + headphones", (g, s) => { const p = person(g, 0, 0, s, 'cap', false, false, LWc, { outfit: 'uniform', coat: 'var(--ironD)', mood: 'calm' }); headphones(p, 0, 0, 1, { lw: LWc / s }); return p; }],
+  ['headphones · on a table; g.cupR off', (g, s) => { headphones(g, 0, 100 * s, s, { rot: -12 }); const h = headphones(g, 80 * s, 100 * s, s); h.cupR.setAttribute('transform', 'rotate(-40 18 -106)'); }],
+  ["person 'sailor' / trooper 'sailor'", (g, s) => { person(g, 0, 0, s, 'sailor', false, false, LWc, { mood: 'calm' }); trooper(g, 60 * s, 0, s, { hat: 'sailor', mood: 'calm' }); }],
+  ["person 'beskozyrka' / trooper", (g, s) => { person(g, 0, 0, s, 'beskozyrka', false, false, LWc, { mood: 'calm' }); trooper(g, 60 * s, 0, s, { hat: 'beskozyrka', mood: 'grim' }); }],
+  ['beskozyrka + overalls; sailor walks', (g, s) => { person(g, 0, 0, s, 'beskozyrka', false, false, LWc, { outfit: 'overalls', coat: 'var(--hL)', mood: 'calm' }); return person(g, 60 * s, 0, s, 'sailor', false, true, LWc, { mood: 'calm' }); }],
+]);
+/* @@BUILD:END */
+
+/* @@SET:BEGIN */
+gsap.set(cam, C(1, 960, 540 + PY(PAGE - FIRST)));
+gsap.set(misc[12].pose, { open: 0 });
+gsap.set(misc[18].pose, { walk: 0 });
+/* @@SET:END */
+
+/* @@TIMELINE:BEGIN */
+quiet(0, DUR);   // галерея навмисно без звуку
+T(subs[4].snow, { opacity: .35, duration: 2 }, 1);
+T(subs[8].lamps[0], { rotation: 10, svgOrigin: subs[8].lampAt[0], duration: .8, ease: 'sine.inOut' }, 1);
+T(subs[8].lamps[2], { rotation: -8, svgOrigin: subs[8].lampAt[2], duration: .8, ease: 'sine.inOut' }, 1);
+T(subs[14].warhead, { x: 30, duration: 1 }, 1);
+T(misc[10].flap, { scaleY: 1, svgOrigin: misc[10].flapAt, duration: .4 }, 3);
+T(misc[12].pose, { open: 1, duration: .8 }, 1);
+T(misc[18].pose, { walk: 1, duration: .3 }, 1);
+/* @@TIMELINE:END */
+
+/* @@LIVE:BEGIN */
+function live(g, cx, cy, s) {
+  libLive(g);
+  for (const q of misc[5].props) gsap.set(q, { scaleY: Math.cos(g * 50) });
+}
+/* @@LIVE:END */
+
+/* @@SOUND:BEGIN — галерея беззвучна */
+function sound() {
+}
+/* @@SOUND:END */
+</script>
+</body>
+</html>

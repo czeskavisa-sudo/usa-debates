@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../../kit/fonts/fonts.css">
+<link rel="stylesheet" href="../../../kit/style.css">
+<script src="../../../kit/vendor/gsap.min.js"></script>
+</head>
+<body>
+<!-- Обкладинки USA Debate. Копія лягає в videos/<slug>/package/thumbs.html (шляхи ../../../kit розраховані на це).
+     Знімок: npm run shoot -- videos/<slug>/package/thumbs.html?v=1&t=2.5 videos/<slug>/package/thumb-1.jpg
+     ?v=1|2|3 — варіант, ?lang=<код> — мова напису, ?t=2.5 — кінцевий кадр (усе вже приземлилось).
+     Шортс: data-w="1080" data-h="1920", розміри 1080 1920 у shoot, головне — в центральній зоні 1080×1080. -->
+<div id="root" data-title="thumbs" data-start="0" data-duration="3"></div>
+<script src="../../../kit/engine.js"></script>
+<script src="../../../kit/draw.js"></script>
+<script src="../../../kit/fx.js"></script>
+<script src="../../../kit/debate.js"></script>
+<script src="../../../kit/sound.js"></script>
+<script>
+const Q = new URLSearchParams(location.search), V = Q.get('v') || '1', L = Q.get('lang') || 'en';
+/* Тексти обкладинки по мовах — затверджує людина. Цифри — лише з factcheck.md, обидві сторони. */
+const TXT = {
+  en: {q: 'BAN TIKTOK?', yes: 'YES', no: 'NO', vs: 'VS', decide: 'YOU DECIDE',
+       numYes: '62%', subYes: 'of teens use it daily', srcYes: 'Pew Research',
+       numNo: '170M', subNo: 'US users', srcNo: 'TikTok, 2024'},
+  es: {q: '¿PROHIBIR TIKTOK?', yes: 'SÍ', no: 'NO', vs: 'VS', decide: 'TÚ DECIDES'},
+  de: {q: 'TIKTOK VERBIETEN?', yes: 'JA', no: 'NEIN', vs: 'VS', decide: 'DU ENTSCHEIDEST'},
+  fr: {q: 'INTERDIRE TIKTOK ?', yes: 'OUI', no: 'NON', vs: 'VS', decide: 'À VOUS DE JUGER'},
+  it: {q: 'VIETARE TIKTOK?', yes: 'SÌ', no: 'NO', vs: 'VS', decide: 'DECIDI TU'},
+};
+const X = {...TXT.en, ...(TXT[L] || {})};
+
+const bgFar = $('bgFar'), mid = $('mid'), fg = $('fg');
+debateStage(bgFar, {words: false});
+const dust = particles(bgFar, {n: 22, y1: 840});
+let yes, no;
+if (V === '1') {            // лоб у лоб: обидва крупно біля розриву, питання зверху
+  yes = debater(mid, 520, 1080, 1.25, {side: 'YES', mood: 'angry', pose: 'point', label: X.yes});
+  no = debater(mid, 1400, 1080, 1.25, {side: 'NO', mood: 'angry', pose: 'point', label: X.no});
+} else if (V === '2') {     // дві цифри: по картці на сторону, VS на розриві
+  yes = debater(mid, 330, 1080, 1, {side: 'YES', mood: 'shock', label: X.yes});
+  no = debater(mid, 1590, 1080, 1, {side: 'NO', mood: 'shock', label: X.no});
+} else {                    // табло: великі YES / NO над героями, заклик унизу
+  yes = debater(mid, 480, 1080, 1.05, {side: 'YES', mood: 'smug', pose: 'raise', label: X.yes});
+  no = debater(mid, 1440, 1080, 1.05, {side: 'NO', mood: 'smug', pose: 'raise', label: X.no});
+}
+debateVignette(fg);
+gsap.set(cam, C(1, 960, 540));
+
+/* усе приземляється до 1.6 с; знімок на ?t=2.5 */
+if (V === '1') {
+  slamWord(mid, X.q, .1, {x: 960, y: 250, size: 230, side: 'MID', maxW: 1700});
+} else if (V === '2') {
+  statCard(mid, 420, 240, X.numYes, X.subYes, X.srcYes, .1, {s: 1.45, side: 'YES'});
+  statCard(mid, 1050, 240, X.numNo, X.subNo, X.srcNo, .1, {s: 1.45, side: 'NO'});
+  slamWord(mid, X.vs, .3, {x: 960, y: 900, size: 170, side: 'MID'});
+} else {
+  slamWord(mid, X.yes, .1, {x: 480, y: 300, size: 240, side: 'YES'});
+  slamWord(mid, X.no, .1, {x: 1440, y: 300, size: 240, side: 'NO'});
+  slamWord(mid, X.decide, .4, {x: 960, y: 520, size: 120, side: 'MID'});
+}
+
+function live(g) { particlesLive(dust, g); }
+function sound() {}
+</script>
+</body>
+</html>

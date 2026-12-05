@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/fonts/fonts.css">
+<link rel="stylesheet" href="../../kit/style.css">
+<script src="../../kit/vendor/gsap.min.js"></script>
+</head>
+<body>
+<!-- @@META:BEGIN -->
+<div id="root" data-title="kit gallery 15" data-start="0" data-duration="6"></div>
+<!-- @@META:END -->
+<script src="../../kit/engine.js"></script>
+<script src="../../kit/draw.js"></script>
+<script src="../../kit/fx.js"></script>
+<script src="../../kit/sound.js"></script>
+<script>
+/* ГАЛЕРЕЯ KIT, ФАЙЛ 15 — сторінки 42–44 (kit 1.20.0, відео 11 «The War of the Pacific»):
+   42 — pacificMap (вертикальна, горизонтальна, перефарбування), FLAG_CL / FLAG_PE / FLAG_BO;
+   43 — coin, writingDesk, seabird;
+   44 — warship (6 типів), statue;
+   ?page=N наводить камеру.
+   Знімок: npm run shoot -- "etalons/gallery/scene-15.html?page=N&t=4" etalons/gallery/page-N.jpg 1920 1080
+   Перевірка всього файла: node tools/render.js check etalons/gallery/scene-15.html */
+
+/* @@BUILD:BEGIN */
+const bgFar = $('bgFar'), mid = $('mid');
+const Q = new URLSearchParams(location.search), FIRST = 42, PAGE = +Q.get('page') || FIRST;
+const PAGES = ['PACIFIC MAP AND FLAGS (KIT 1.20.0)', 'COIN, WRITING DESK, SEABIRD (KIT 1.20.0)', 'WARSHIPS AND STATUE (KIT 1.20.0)'];
+const TOTAL = FIRST - 1 + PAGES.length, PY = i => i * 1080;
+F(bgFar, rectD(-900, -700, 3900, 1080 * PAGES.length + 1400), 'var(--paper)');
+const pages = PAGES.map((t, i) => {
+  const g = el(mid, 'g', { transform: `translate(0 ${PY(i)})` });
+  TX(g, 960, 62, `KIT GALLERY  ·  ${FIRST + i}/${TOTAL}  ·  ${t}`, 32, { ls: 2 });
+  return g;
+});
+// плитка: обʼєкт у масштабі s, що вписує рамку box [x, y, w, h] у плитку
+function tileR(pg, x0, y0, tw, th, label, draw, bg, box) {
+  P(pg, rrectD(x0, y0, tw, th, 12), 'var(--white)', 'd');
+  if (bg) F(pg, rrectD(x0 + 8, y0 + 8, tw - 16, th - 50, 8), bg);
+  TX(pg, x0 + tw / 2, y0 + th - 12, label, 19, { font: 'Golos Text', weight: 500, fill: 'var(--hXD)' });
+  const aw = tw - 36, ah = th - 62, k = Math.min(aw / box[2], ah / box[3], 2.4);
+  const cx = x0 + tw / 2, cy = y0 + 14 + ah / 2;
+  return draw(el(pg, 'g', { transform: `translate(${cx - (box[0] + box[2] / 2) * k} ${cy - (box[1] + box[3] / 2) * k})` }), k);
+}
+const SKY = 'var(--sky)', SEA = 'var(--water)', DEEP = 'var(--nWater)', NIGHT = 'var(--night3)';
+const row = (pg, y, h, list) => { let x = 36; const gap = 12, W = (1848 - gap * (list.length - 1)); const sum = list.reduce((a, t) => a + (t[4] || 1), 0);
+  return list.map(([label, draw, bg, box, wt = 1]) => { const tw = Math.round(W * wt / sum); const r = tileR(pg, x, y, tw, h, label, draw, bg, box); x += tw + gap; return r; }); };
+
+
+/* ---------- сторінка 42 ---------- */
+const MAP = [-280, -380, 560, 760], HOR = [-380, -220, 760, 440];
+const m1 = tileR(pages[0], 36, 92, 600, 980, 'pacificMap · labels (560 × 760)', (g, s) => pacificMap(g, 0, 0, s, { labels: true }), null, MAP);
+const m2 = tileR(pages[0], 648, 92, 600, 420, '{w:760, h:440} · labels', (g, s) => pacificMap(g, 0, 0, s, { w: 760, h: 440, labels: true }), null, HOR);
+const m3 = tileR(pages[0], 648, 524, 300, 548, "tint litoral · ring", (g, s) => { const m = pacificMap(g, 0, 0, s); gsap.set(m.tint('litoral'), { opacity: 1 }); gsap.set(m.ring, { opacity: 1 }); return m; }, null, MAP);
+const m4 = tileR(pages[0], 960, 524, 288, 548, "litoral moved · tint · hatch", (g, s) => { const m = pacificMap(g, 0, 0, s);
+  gsap.set(m.litoral, { x: -90, rotation: -5, svgOrigin: m.litoralAt }); const t = m.tint('tarapaca'); gsap.set(t, { opacity: 1 }); t.pose.fill = .6;
+  for (const n of ['tacnaZone', 'aricaZone']) gsap.set(m.hatch(n).lines, { opacity: 1 }); return m; }, null, MAP);
+[['FLAG_CL', FLAG_CL], ['FLAG_PE', FLAG_PE], ['FLAG_BO', FLAG_BO]].forEach(([n, st], i) => {
+  tileR(pages[0], 1260, 92 + i * 330, 340, 320, 'flagPole · ' + n, (g, s) => flagPole(g, 0, 0, s, { stripes: st }), SKY, [-30, -330, 200, 336]);
+  tileR(pages[0], 1612, 92 + i * 330, 272, 320, 'flagTile · ' + n, (g, s) => flagTile(g, 0, 0, s, { stripes: st }), SKY, [-6, -6, 72, 52]);
+});
+
+/* ---------- сторінка 43 ---------- */
+const CN = [-68, -68, 136, 136];
+const p43a = row(pages[1], 92, 300, [
+  ["coin · default", (g, s) => coin(g, 0, 0, s), SKY, CN],
+  ['glint', (g, s) => coin(g, 0, 0, s, { glint: true }), SKY, CN],
+  ["rot 35", (g, s) => coin(g, 0, 0, s, { rot: 35 }), SKY, CN],
+  ["in fig.hand (s .2)", (g, s) => { const t = trooper(g, 0, 0, s, { hat: 'kepi', coat: 'var(--glass)', pants: 'var(--accent)' }); coin(t.hand, 0, 0, .2, { lw: LWc / s }); return t; }, SKY, [-60, -145, 120, 150]],
+  ["seabird · fly", (g, s) => seabird(g, 0, 0, s), SKY, [-45, -52, 90, 70]],
+  ['fly · flap −.6 · flip', (g, s) => { const b = seabird(g, 0, 0, s, { flip: true }); b.pose.flap = -.6; return b; }, SKY, [-45, -45, 90, 85]],
+  ["seabird · stand", (g, s) => seabird(g, 0, 0, s, { state: 'stand' }), SKY, [-40, -70, 80, 74]],
+]);
+const DK = [-220, -260, 440, 266];
+const p43b = row(pages[1], 404, 330, [
+  ['writingDesk · open 0', (g, s) => writingDesk(g, 0, 0, s), SKY, DK],
+  ['open .5', (g, s) => writingDesk(g, 0, 0, s, { open: .5 }), SKY, DK],
+  ['open 1 · envelope w 160 in g.content', (g, s) => { const d = writingDesk(g, 0, 0, s, { open: 1 }); envelope(d.content, 0, 0, 1, { w: 160, lw: LWc / s }); return d; }, SKY, DK],
+  ['lock false · coin and tag on g.top', (g, s) => { const d = writingDesk(g, 0, 0, s, { lock: false }); coin(d.top, -90, -18, .3, { lw: LWc / s }); placard(d.top, 60, -22, 1, { text: '1873', size: 22, w: 80, lw: LWc / s }); return d; }, SKY, DK],
+]);
+const p43c = tileR(pages[1], 36, 746, 1848, 326, 'seabirds over the sea and on posts', (g, s) => {
+  F(g, rectD(0, 0, 900, 200), SKY); sea(g, 0, 130, 1, { w: 900, h: 70, rows: 3 });
+  for (const [x, y, k, fl] of [[110, 70, 1, 1], [240, 52, .8, .2], [340, 92, .7, -.6], [470, 66, .9, .6]]) seabird(g, x, y, k).pose.flap = fl;
+  P(g, rectD(640, 110, 26, 70), 'var(--hXD)'); seabird(g, 653, 110, 1.1, { state: 'stand' }); P(g, rectD(740, 130, 26, 50), 'var(--hXD)'); seabird(g, 753, 130, 1.1, { state: 'stand', flip: true });
+  return g; }, null, [0, 0, 900, 200]);
+/* ---------- сторінка 44 ---------- */
+const ship = (pg, x, y, w, h, label, o, box, extra) => tileR(pg, x, y, w, h, label, (g, s) => { const q = warship(g, 0, 0, s, o); if (extra) extra(q); return q; }, SKY, box);
+const BIG = [-380, -330, 760, 360];
+ship(pages[2], 36, 92, 760, 420, "warship · huascar · FLAG_PE", { type: 'huascar', flag: FLAG_PE }, [-320, -285, 640, 312]);
+ship(pages[2], 808, 92, 620, 420, "ironclad · FLAG_CL", { type: 'ironclad', flag: FLAG_CL }, BIG);
+const w44 = ship(pages[2], 36, 524, 450, 270, "corvette · FLAG_CL", { type: 'corvette', flag: FLAG_CL }, [-320, -310, 640, 340]);
+ship(pages[2], 498, 524, 300, 270, "schooner · FLAG_CL", { type: 'schooner', flag: FLAG_CL }, [-190, -220, 410, 250]);
+ship(pages[2], 810, 524, 430, 270, "transport · flag null", { type: 'transport' }, [-320, -230, 620, 260]);
+ship(pages[2], 1252, 524, 176, 270, "launch · BO", { type: 'launch', flag: FLAG_BO }, [-130, -125, 260, 150]);
+const w44h = ship(pages[2], 36, 806, 450, 266, "huascar · flip · holes · smoke false · CL", { type: 'huascar', flag: FLAG_CL, flip: true, smoke: false }, [-310, -285, 620, 312], q => gsap.set(q.holes, { opacity: 1 }));
+const w44t = ship(pages[2], 498, 806, 300, 266, "turret turned (scaleX −1)", { type: 'huascar', flag: FLAG_PE, foam: false, smoke: false }, [-190, -150, 380, 180], q => gsap.set(q.turret, { scaleX: -1, svgOrigin: q.turretAt }));
+tileR(pages[2], 810, 806, 618, 266, 'small icons on pacificMap (s .22 / .2)', (g, s) => { const m = pacificMap(g, 0, 0, s, { w: 760, h: 300 });
+  warship(g, (m.pt.iquique[0] - 60) * s, m.pt.iquique[1] * s, .22 * s, { type: 'huascar', flag: FLAG_PE, lw: LWc * .7 });
+  warship(g, (m.pt.antofagasta[0] - 70) * s, m.pt.antofagasta[1] * s, .2 * s, { type: 'ironclad', flag: FLAG_CL, lw: LWc * .7 }); return m; }, null, [-380, -150, 760, 300]);
+tileR(pages[2], 1440, 92, 444, 980, "statue · 'ABAROA'", (g, s) => statue(g, 0, 0, s), SKY, [-110, -432, 220, 440]);
+/* @@BUILD:END */
+
+/* @@SET:BEGIN */
+gsap.set(cam, C(1, 960, 540 + PY(PAGE - FIRST)));
+/* @@SET:END */
+
+/* @@TIMELINE:BEGIN */
+quiet(0, DUR);   // галерея навмисно без звуку
+T(p43b[1].pose, { open: .55, duration: .3 }, 1);
+/* @@TIMELINE:END */
+
+/* @@LIVE:BEGIN */
+function live(g, cx, cy, s) {
+  libLive(g);
+}
+/* @@LIVE:END */
+
+/* @@SOUND:BEGIN — галерея беззвучна */
+function sound() {
+}
+/* @@SOUND:END */
+</script>
+</body>
+</html>

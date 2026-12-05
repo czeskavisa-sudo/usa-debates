@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/fonts/fonts.css">
+<link rel="stylesheet" href="../../kit/style.css">
+<script src="../../kit/vendor/gsap.min.js"></script>
+</head>
+<body>
+<!-- @@META:BEGIN -->
+<div id="root" data-title="kit gallery 16" data-start="0" data-duration="6"></div>
+<!-- @@META:END -->
+<script src="../../kit/engine.js"></script>
+<script src="../../kit/draw.js"></script>
+<script src="../../kit/fx.js"></script>
+<script src="../../kit/sound.js"></script>
+<script>
+/* ГАЛЕРЕЯ KIT, ФАЙЛ 16 — сторінки 45–46 (kit 1.21.0, відео 12 «Operation Chavín de Huántar»):
+   45 — residenceCut (повний розріз із тунелями, дерев'яна копія), curtainBall, убір 'miner', одяг 'jersey' і 'vest';
+   46 — ambulance, apc, guitar (xray), book / waterBottle / boardGame / bugMic, speakerStack, chavinTemple, faxMachine;
+   ?page=N наводить камеру.
+   Знімок: npm run shoot -- "etalons/gallery/scene-16.html?page=N&t=4" etalons/gallery/page-N.jpg 1920 1080
+   Перевірка всього файла: node tools/render.js check etalons/gallery/scene-16.html */
+
+/* @@BUILD:BEGIN */
+const bgFar = $('bgFar'), mid = $('mid');
+const Q = new URLSearchParams(location.search), FIRST = 45, PAGE = +Q.get('page') || FIRST;
+const PAGES = ['RESIDENCE CUT, CURTAIN BALL, NEW HATS AND OUTFITS (KIT 1.21.0)', 'VEHICLES, SPY PROPS, SPEAKERS, TEMPLE, FAX (KIT 1.21.0)'];
+const TOTAL = FIRST - 1 + PAGES.length, PY = i => i * 1080;
+F(bgFar, rectD(-900, -700, 3900, 1080 * PAGES.length + 1400), 'var(--paper)');
+const pages = PAGES.map((t, i) => {
+  const g = el(mid, 'g', { transform: `translate(0 ${PY(i)})` });
+  TX(g, 960, 62, `KIT GALLERY  ·  ${FIRST + i}/${TOTAL}  ·  ${t}`, 32, { ls: 2 });
+  return g;
+});
+// плитка: обʼєкт у масштабі s, що вписує рамку box [x, y, w, h] у плитку
+function tileR(pg, x0, y0, tw, th, label, draw, bg, box) {
+  P(pg, rrectD(x0, y0, tw, th, 12), 'var(--white)', 'd');
+  if (bg) F(pg, rrectD(x0 + 8, y0 + 8, tw - 16, th - 50, 8), bg);
+  TX(pg, x0 + tw / 2, y0 + th - 12, label, 19, { font: 'Golos Text', weight: 500, fill: 'var(--hXD)' });
+  const aw = tw - 36, ah = th - 62, k = Math.min(aw / box[2], ah / box[3], 2.4);
+  const cx = x0 + tw / 2, cy = y0 + 14 + ah / 2;
+  return draw(el(pg, 'g', { transform: `translate(${cx - (box[0] + box[2] / 2) * k} ${cy - (box[1] + box[3] / 2) * k})` }), k);
+}
+const SKY = 'var(--sky)', SEA = 'var(--water)', DEEP = 'var(--nWater)', NIGHT = 'var(--night3)';
+const row = (pg, y, h, list) => { let x = 36; const gap = 12, W = (1848 - gap * (list.length - 1)); const sum = list.reduce((a, t) => a + (t[4] || 1), 0);
+  return list.map(([label, draw, bg, box, wt = 1]) => { const tw = Math.round(W * wt / sum); const r = tileR(pg, x, y, tw, h, label, draw, bg, box); x += tw + gap; return r; }); };
+
+
+/* ---------- сторінка 45 ---------- */
+const RC = [-780, -705, 1480, 1066];
+const r45 = tileR(pages[0], 36, 92, 1240, 760, "residenceCut · dig {kitchen 1, hall 1, tent .85} · hole · time 3:23 · figures in g.hall / g.rooms / g.tunnels", (g, s) => {
+  const rc = residenceCut(g, 0, 0, s, { dig: { kitchen: 1, hall: 1, tent: .85 }, hole: true });
+  const L = LWc / s;
+  const club = [['var(--accent)', 'var(--white)', '10'], ['var(--leaf)', 'var(--white)', '7'], ['var(--sun)', 'var(--accent)', '9']];
+  rc.spots.hall.slice(0, 3).forEach(([px, py], i) => { const [c, st, n] = club[i]; person(rc.hall, px + (i === 2 ? 90 : 0), py, 1, 'cap', false, false, L, { outfit: 'jersey', coat: c, stripe: st, number: n, pants: 'var(--ironXD)', mood: 'calm' }); });
+  curtainBall(rc.hall, 40, -24, 1, { lw: L, shadow: true, rot: 30 });
+  for (const [i, [px, py]] of rc.spots.rooms.entries()) person(rc.rooms[i], px, py, 1, 'none', false, false, L, { coat: i === 1 ? 'var(--ironM)' : 'var(--white)', mood: 'sad' });
+  person(rc.kitchen, rc.spots.kitchen[0][0], rc.spots.kitchen[0][1], 1, 'cap', false, false, L, { coat: 'var(--ironD)', mood: 'grim' });
+  person(rc.tunnels, -330, 250, .4, 'miner', false, false, L, { beam: false });
+  const [tx] = rc.tipXY('tent'); person(rc.tunnels, tx - 70, 250, .4, 'miner', false, false, L);
+  return rc; }, null, RC);
+tileR(pages[0], 1288, 92, 596, 372, "tone 'wood' (dig 0, garden)", (g, s) => residenceCut(g, 0, 0, s, { tone: 'wood' }), SKY, RC);
+const r45c = tileR(pages[0], 1288, 476, 596, 376, "time 3:17 · dig .3 → 1 (timeline) · soil, no garden", (g, s) => residenceCut(g, 0, 0, s, { dig: .3, time: 3 + 17 / 60, garden: false }), SKY, RC);
+const BALL = [-22, -22, 44, 44], FIG = [-90, -150, 180, 160];
+row(pages[0], 864, 208, [
+  ['curtainBall', (g, s) => curtainBall(g, 0, 0, s), SKY, BALL],
+  ['rot 70 · shadow', (g, s) => curtainBall(g, 0, 0, s, { rot: 70, shadow: true }), SKY, [-22, -22, 44, 48]],
+  ["hat 'miner' (beam)", (g, s) => person(g, -50, 0, s, 'miner'), SKY, FIG, 1.3],
+  ["trooper · beamDir left", (g, s) => trooper(g, 50, 0, s, { hat: 'miner', beamDir: 'left', mood: 'calm' }), SKY, FIG, 1.3],
+  ["'jersey' · sun, accent, 9", (g, s) => person(g, 0, 0, s, 'cap', false, false, LWc, { outfit: 'jersey', coat: 'var(--sun)', stripe: 'var(--accent)', number: '9', pants: 'var(--ironXD)' }), SKY, [-40, -130, 80, 136]],
+  ["jersey · trooper", (g, s) => trooper(g, 0, 0, s, { hat: 'cap', outfit: 'jersey', coat: 'var(--leaf)', stripe: 'var(--white)', mood: 'calm' }), SKY, [-40, -130, 80, 136]],
+  ["'vest' over suit", (g, s) => person(g, 0, 0, s, 'none', false, false, LWc, { outfit: 'vest', coat: 'var(--ironM)', tie: 'var(--ink)', mood: 'calm' }), SKY, [-40, -130, 80, 136]],
+]);
+
+/* ---------- сторінка 46 ---------- */
+const AMB = [-195, -150, 350, 158], APC = [-200, -160, 400, 168];
+const p46a = row(pages[1], 92, 292, [
+  ['ambulance', (g, s) => ambulance(g, 0, 0, s), SKY, AMB],
+  ['light · door 1 (figure in g.inside) · doors 1 · flip', (g, s) => { const a = ambulance(g, 0, 0, s, { light: true, door: 1, doors: 1, flip: true });
+    trooper(a.inside, 0, 0, .7, { hat: 'cap', coat: 'var(--ironD)', mood: 'grim', lw: LWc / s }); return a; }, SKY, [-160, -175, 360, 183]],
+  ['apc', (g, s) => apc(g, 0, 0, s), SKY, APC],
+  ['apc · flip · hatch', (g, s) => apc(g, 0, 0, s, { flip: true, hatch: true }), SKY, APC],
+]);
+const GT = [-50, -262, 100, 268];
+const p46b = row(pages[1], 396, 330, [
+  ['guitar', (g, s) => guitar(g, 0, 0, s), SKY, GT, .7],
+  ['guitar · xray', (g, s) => guitar(g, 0, 0, s, { xray: true }), SKY, GT, .7],
+  ['book · title', (g, s) => book(g, 0, 0, s, { title: 'POEMS' }), SKY, [-70, -160, 140, 168], .8],
+  ['open · bugMic in g.inside', (g, s) => { const b = book(g, 0, 0, s, { open: true }); bugMic(b.inside, -6, -20, .9, { lw: LWc / s }); return b; }, SKY, [-124, -160, 248, 168]],
+  ['waterBottle · bugMic', (g, s) => { const w = waterBottle(g, 0, 0, s); bugMic(w.inside, 0, -8, .8, { lw: LWc / s, rot: 20 }); return w; }, SKY, [-56, -172, 112, 178], .8],
+  ['boardGame · lift .6 · bugMic', (g, s) => { const b = boardGame(g, 0, 0, s, { lift: .6, title: 'CHESS' }); bugMic(b.inside, 0, 0, .9, { lw: LWc / s, rot: -70 }); return b; }, SKY, [-130, -200, 296, 208]],
+  ['closed', (g, s) => boardGame(g, 0, 0, s, { open: false, title: 'CHESS' }), SKY, [-130, -116, 296, 124], .8],
+  ['bugMic', (g, s) => bugMic(g, 0, 0, s), SKY, [-30, -12, 60, 96], .5],
+]);
+const p46c = row(pages[1], 738, 334, [
+  ['speakerStack · waves', (g, s) => speakerStack(g, -40, 0, s, { waves: true }), SKY, [-140, -316, 300, 324]],
+  ['chavinTemple', (g, s) => chavinTemple(g, 0, 0, s), SKY, [-380, -330, 760, 486], 1.6],
+  ['galleries .45 (timeline → 1) · under false', (g, s) => chavinTemple(g, 0, 0, s, { galleries: .45, under: false }), SKY, [-380, -330, 760, 340], 1.3],
+  ['faxMachine · paper 1', (g, s) => faxMachine(g, 0, 0, s, { paper: 1 }), SKY, [-145, -255, 270, 262]],
+  ['paper .3', (g, s) => faxMachine(g, 0, 0, s, { paper: .3 }), SKY, [-145, -255, 270, 262], .8],
+]);
+/* @@BUILD:END */
+
+/* @@SET:BEGIN */
+gsap.set(cam, C(1, 960, 540 + PY(PAGE - FIRST)));
+/* @@SET:END */
+
+/* @@TIMELINE:BEGIN */
+quiet(0, DUR);   // галерея навмисно без звуку
+T(r45c.pose, { dig: 1, duration: 1 }, 4.3);   // після кадру знімка t=4
+T(p46c[2].pose, { galleries: 1, duration: .8 }, 4.4);
+T(p46c[4].pose, { paper: .7, duration: .8 }, 5);
+/* @@TIMELINE:END */
+
+/* @@LIVE:BEGIN */
+function live(g, cx, cy, s) {
+  libLive(g);
+}
+/* @@LIVE:END */
+
+/* @@SOUND:BEGIN — галерея беззвучна */
+function sound() {
+}
+/* @@SOUND:END */
+</script>
+</body>
+</html>

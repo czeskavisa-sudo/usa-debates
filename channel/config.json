@@ -1,0 +1,218 @@
+{
+ "channel": "USA Debate",
+ "format": "cartoon-debate",
+ "language_on_screen": "English",
+ "canvas": [
+  1920,
+  1080
+ ],
+ "fps": 30,
+ "direction": {
+  "max_static_sec": 2.5,
+  "timecode_tolerance_sec": 0.75,
+  "min_beats_per_scene": 3,
+  "help_pace": "2026-12-05 власник: «сповільни анімацію» — пороги нерухомості підняті (шортс 1.0→2.0, довге 1.5→2.5), kit 2.4.0 повільніші твіни"
+ },
+ "sound": {
+  "min_events_to_judge": 8,
+  "max_share_of_one_sound_in_scene": 0.3,
+  "min_unique_in_scene": 6,
+  "min_unique_in_video": 20,
+  "max_share_of_one_sound_in_video": 0.12,
+  "forbidden": {
+   "help": "мем-звуки й комічні акценти: висміюють сторону → порушують нейтральність каналу",
+   "names": [
+    "vineBoom",
+    "bonk",
+    "scratchPro",
+    "mgsAlert",
+    "cashRegister",
+    "achievementUnlock",
+    "arpeggio",
+    "drone",
+    "beat"
+   ]
+  }
+ },
+ "mix": {
+  "voice": 1.0,
+  "sfx": 0.05,
+  "music": 0.08,
+  "limiter": 0.97,
+  "voice_loudnorm": "I=-16:TP=-1.5:LRA=11",
+  "voice_chain": "highpass=f=75,equalizer=f=200:t=q:w=1.0:g=-3,equalizer=f=450:t=q:w=1.2:g=-3.5,equalizer=f=3000:t=q:w=1.0:g=3,treble=g=3:f=8000,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120:makeup=1,deesser=i=0.3",
+  "music_file": null,
+  "music_required": true
+ },
+ "final_audio": {
+  "max_peak_db": -1.0,
+  "mean_db_range": [
+   -22.0,
+   -14.0
+  ],
+  "max_voice_offset_sec": 0.05
+ },
+ "review": {
+  "mode": "pilot",
+  "modes_help": "pilot = людина дивиться пілотні сцени й пише правки до того, як робиться решта; every-wave = після кожної хвилі сцен; final-only = лише готове відео",
+  "pilot_scenes": 4
+ },
+ "parallel": {
+  "animators": 5,
+  "help": "скільки агентів запускати одночасно; локальні перевірки й рендери все одно йдуть через чергу tools/render.js"
+ },
+ "formats": {
+  "help": "Профілі форматів. У state.json відео поле format: long | short. Пороги профілю накладаються на загальні; поле direction у state.json — ще поверх.",
+  "long": {
+   "canvas": [
+    1920,
+    1080
+   ],
+   "target_min": [
+    6.5,
+    8
+   ],
+   "direction": {
+    "max_static_sec": 2.5
+   },
+   "words": [
+    1000,
+    1250
+   ]
+  },
+  "short": {
+   "canvas": [
+    1080,
+    1920
+   ],
+   "target_sec": 45,
+   "words": [
+    95,
+    120
+   ],
+   "direction": {
+    "max_static_sec": 2.0
+   }
+  }
+ },
+ "languages": {
+  "help": "Мови пакування (обирає власник): на кожну — обкладинка thumb-<код>.jpg, заголовок і опис у package/localized.json",
+  "list": [
+   "es",
+   "de",
+   "fr",
+   "it"
+  ]
+ },
+ "speakers": {
+  "help": "Ролі голосів у дебатах; voice_id ElevenLabs вписує власник",
+  "list": [
+   {
+    "id": "MOD",
+    "role": "Moderator",
+    "voice_id": null
+   },
+   {
+    "id": "YES",
+    "role": "Side YES (ліва половина)",
+    "voice_id": null
+   },
+   {
+    "id": "NO",
+    "role": "Side NO (права половина)",
+    "voice_id": null
+   }
+  ],
+  "max_word_imbalance": 0.1
+ },
+ "music": {
+  "help": "Музику обирає ud-music-supervisor: шукає треки в каталозі (npm run music -- find <настрій>), додає в бібліотеку (add) і збирає підкладку відео (npm run music -- <slug>). Настрої: hook, pulse, clash, weigh, close. auto_download=false — ручний режим (людина кладе треки сама).",
+  "auto_download": true,
+  "source": "incompetech.com",
+  "author": "Kevin MacLeod (incompetech.com)",
+  "license": "CC BY 4.0",
+  "catalog_url": "https://incompetech.com/music/royalty-free/pieces.json",
+  "file_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/{filename}",
+  "allowed_hosts": [
+   "incompetech.com"
+  ],
+  "credit_template": "Music: \"{title}\" by Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttp://creativecommons.org/licenses/by/4.0/",
+  "catalog_refresh_days": 30,
+  "min_track_sec": 75,
+  "max_track_sec": 600,
+  "max_file_mb": 25,
+  "max_library_tracks": 40,
+  "max_new_tracks_per_video": 3,
+  "max_videos_in_a_row_with_same_track": 2,
+  "exclude_words": [
+   "amazing grace",
+   "anthem",
+   "cartoon",
+   "choir",
+   "christmas",
+   "comedy",
+   "fanfare",
+   "halloween",
+   "holiday",
+   "hymn",
+   "jingle",
+   "march",
+   "national anthem",
+   "patriotic",
+   "polka",
+   "religious",
+   "santa",
+   "victory",
+   "vocals",
+   "voice",
+   "wedding"
+  ],
+  "target_mean_db": -20.0,
+  "max_boost_db": 20.0
+ },
+ "balance": {
+  "help": "gate balance: різниця подачі сторін по всьому відео (рахує ?check з викликів debate.js і планів камери)",
+  "max_diff": {
+   "slam": 1,
+   "card": 1,
+   "bubble": 1,
+   "crowd": 1
+  },
+  "max_close_share_diff": 0.2,
+  "max_talk_share_diff": 0.1
+ },
+ "package": {
+  "help": "пакування (docs/PACKAGING_SPEC.md); gate package ловить ці слова в заголовках, описі й перекладах",
+  "title_len": [
+   45,
+   70
+  ],
+  "short_title_max": 60,
+  "description_words": [
+   180,
+   260
+  ],
+  "forbidden_words": [
+   "destroys",
+   "destroyed",
+   "owned",
+   "owns",
+   "shuts down",
+   "wins the debate",
+   "won the debate",
+   "loses the debate",
+   "debunked",
+   "myth",
+   "lie",
+   "lies",
+   "exposed",
+   "humiliated",
+   "crushes",
+   "crushed",
+   "obliterates",
+   "wrecks",
+   "schooled",
+   "epic fail"
+  ]
+ }
+}
