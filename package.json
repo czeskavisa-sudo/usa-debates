@@ -11,6 +11,7 @@
     "doctor": "node tools/doctor.js",
     "render": "node tools/render.js",
     "align": "node tools/py.js align.py",
+    "voice-pauses": "node tools/py.js voice_pauses.py",
     "voice-prep": "node tools/py.js voice_prep.py",
     "voice-split": "node tools/py.js voice_split.py",
     "voice-join": "node tools/py.js voice_join.py",

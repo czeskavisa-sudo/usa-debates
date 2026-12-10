@@ -32,6 +32,10 @@ def main():
     if len(sys.argv) < 2:
         die("використання: python tools/timeline.py <slug>")
     vdir = video_dir(sys.argv[1])
+    from voice_pauses import gate_problem      # паузи за змістом ставляться ДО шкали часу (власник 10.12.2026)
+    pp = gate_problem(vdir, sys.argv[1])
+    if pp:
+        die(pp)
     w = load(vdir / "voice" / "words.json")
     words, total = w["words"], w["duration"]
     tf = vdir / "voice" / "turns.json"

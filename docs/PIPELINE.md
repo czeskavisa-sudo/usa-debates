@@ -10,7 +10,7 @@
 | 0 | Аналітика | analyst | `channel/insights.md` (утримання по сегментах, рівність YES/NO очима глядача, CTR за типом обкладинки, мови) | дані в `channel/analytics-inbox/<дата>/` (README там) |
 | 1 | Теми | gendir | `channel/topics-proposal.md` (15 тем: питання YES/NO, по 3 аргументи кожної сторони, розкол думок, момент удару) → `channel/topics.json` | **людина затверджує** |
 | 2 | Сценарій | script-writer → fact-checker (обовʼязково, один раз) | `sources.md` (обидві сторони), `script.md` (MOD/YES/NO), `factcheck.md`; для довгого — ще сценарій тизера у `videos/short-NN-slug/` | `gate script` (довге і тизер); **людина затверджує** обидва сценарії разом із factcheck |
-| 3 | Озвучка | voice-director → людина → скрипти | `voice/voice_lines.md` → `voice_MOD/YES/NO.txt` → людина кладе `voice/raw/MOD,YES,NO.mp3` → `voice-split` → `chunks/001_YES.wav…` → `voice-join` → `voiceover.wav` + `turns.json` | **людина генерує три голоси в ElevenLabs** (для довгого — одним заходом із тизером: 6 файлів) |
+| 3 | Озвучка | voice-director → людина → скрипти | `voice/voice_lines.md` → `voice_MOD/YES/NO.txt` → людина кладе `voice/raw/MOD,YES,NO.mp3` → `voice-split` → `chunks/001_YES.wav…` → `voice-join` → `voiceover.wav` + `turns.json` → `voice-pauses` (паузи за змістом; `words.json` і `turns.json` зсуваються) | **людина генерує три голоси в ElevenLabs** (для довгого — одним заходом із тизером: 6 файлів) |
 | 4 | Шкала часу | скрипти + director | `words.json`, `direction/bible.md` (з балансом сторін), `breakdown.json` (межа сцени = початок репліки), `timeline.json` (з `talk` — хто коли говорить), `timings.txt` (слова з роллю) | `gate timeline` |
 | 4б | Музика | music-supervisor | `music.json` (сегменти hook/pulse/clash/weigh/close, межі лише між репліками), `channel/music/<slug>-bed.mp3`, `music_file` у `state.json`, кредит у `CREDITS.md` | `npm run music -- check`; людина чує музику вже на тестовій сцені |
 | 5 | Задум сцен (14–18 сцен по 20–40 с) | director | `scenes/<id>/direction.md` (плани CUT, слова-удари, реакції, картки) | `gate direction`, баланс сторін у bible.md, один вердикт critic на задум усіх сцен |
@@ -150,3 +150,12 @@ npm run doctor                                  перевірка, що ком�
 - Усе механічне (слова, шкала, перевірки, збирання, зведення) роблять скрипти.
 - Спершу пілот, потім решта. Не більше двох кіл правок на агента, далі рішення приймає оркестратор.
 - Дорогі моделі тільки там, де мало тексту й великий вплив: сценарій, задум режисера, теми.
+
+## Паузи за змістом (власник 10.12.2026 — емоційна озвучка на всіх каналах)
+Після `align` і до шкали часу: `npm run voice-pauses -- <slug>`. Студія сама ставить паузи там, де їх вимагає зміст:
+розділові знаки й абзаци — зі сценарію озвучки, слова-тригери каналу і позначки режисера озвучки
+(`voice/pause_marks.json`). Паузи лише в тишу між словами (слово не ріжеться), час слів зсувається сам. Значення —
+`channel/voice_pauses.json` (змінювати лише за рішенням власника). Звіт — `voice/voice_pauses.json`; сира озвучка —
+`voice/voiceover_raw.wav`. Без пауз `timeline` не збирається, `gate timeline` червоний. Проба людині:
+`npm run voice-pauses -- <slug> --force --sample 120` → `voice/pauses_sample_before.wav` / `_after.wav`.
+Відео, у яких шкала зібрана до 10.12.2026, не перезбираються.

@@ -1,0 +1,38 @@
+{
+ "name": "USA Debates — дебати",
+ "help": "Паузи за змістом (власник 10.12.2026). Значення — ПОВНА тиша в секундах. punct — розділові знаки й абзаци зі сценарію озвучки; rules — слова-тригери; позначки режисера — videos/<slug>/voice/pause_marks.json. max_added_pct — стеля подовження озвучки (паузи пропорційно стискаються, щоб вміститись). Змінювати значення — лише за рішенням власника.",
+ "enabled": true,
+ "max_keep": 3.5,
+ "jitter": 0.06,
+ "silence_rel_db": -26,
+ "stale": [
+  "voice_mastered.wav",
+  "voice_mastered.chain.txt",
+  "whisper.json"
+ ],
+ "text_source": [
+  "voice/voice_lines.md"
+ ],
+ "paragraph_per_line": true,
+ "skip_paragraph_ends": true,
+ "section_header": "^##",
+ "no_pauses_in_sections": "crossfire",
+ "strip": [
+  "^\\d{3}\\s+(MOD|YES|NO):\\s*"
+ ],
+ "punct": {
+  "comma": 0.25,
+  "semi": 0.4,
+  "stop": 0.5,
+  "question": 0.8,
+  "exclaim": 0.5
+ },
+ "rules": [],
+ "max_added_pct": 6,
+ "by_format": {
+  "short": {
+   "scale": 0.7,
+   "max_added_pct": 4
+  }
+ }
+}

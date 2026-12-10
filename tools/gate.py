@@ -165,6 +165,10 @@ def gate_timeline(vdir):
                 p.append(f'сцена {s["id"]}: зайві файли в папці сцени (прибери): {", ".join(stray)}')
     if sc[-1]["end"] + 1e-6 < words["words"][-1][2]:
         p.append("шкала закінчується раніше за останнє слово озвучки")
+    from voice_pauses import gate_problem      # паузи за змістом мають бути застосовані до шкали
+    pp = gate_problem(vdir)
+    if pp:
+        p.append(pp)
     report("timeline", p)
 
 
