@@ -21,7 +21,7 @@ import difflib, hashlib, json, re, subprocess, sys, time
 from pathlib import Path
 import numpy as np
 
-VERSION = "1"
+VERSION = "2"
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
 try:
@@ -131,6 +131,7 @@ def boundary_pauses(T, prof):
     rules = prof.get("rules", [])
     skip_sec = re.compile(prof["no_pauses_in_sections"], re.I) if prof.get("no_pauses_in_sections") else None
     out = {}
+    run_words = 0
     # межі речень: індекс початку речення для кожного токена
     sent_start, st = [], 0
     for i, t in enumerate(T):
@@ -177,6 +178,13 @@ def boundary_pauses(T, prof):
             if "next_sentence_starts" in r and nx["n"] not in r["next_sentence_starts"]:
                 continue
             cands.append((r["name"], r["pause"], r.get("closure", False)))
+        br = prof.get("breath")
+        if br and not cands and not p and run_words >= br.get("min_run_words", 9) and nx["n"] in br.get("before", []):
+            cands.append(("breath", br["pause"], True))    # подих перед «and / which / when…» у довгій фразі без знаків
+        if cands:
+            run_words = 0
+        else:
+            run_words += 1
         if cands:
             best = max(cands, key=lambda c: c[1])
             out[i] = {"kind": best[0], "pause": float(best[1]), "closure": bool(best[2]) if len(best) > 2 else False}
@@ -297,9 +305,13 @@ def plan_ops(x, W, B, mp, prof, rng):
                 k0, best, run = k0w, bw, rw
         tgt = want["pause"] * (1 + rng.uniform(-jit, jit))
         if run < .025:
-            if want.get("closure"):                     # тиші нема — у змикання перед приголосною наступного слова
-                c0 = int(max(0, e - .1) * SR / hop); c1 = min(len(lev) - 9, int((nxt + .45) * SR / hop))
-                cand = [k for k in range(c0, c1) if lev[k] <= med - 17 and lev[k + 2:k + 9].max() >= lev[k] + 12]
+            if want.get("closure") or prof.get("closure_all"):   # тиші нема — у змикання перед приголосною наступного слова
+                deep = 17 if want.get("closure") else prof.get("closure_db", 20)
+                # позначка режисера / «перед Jesus» — ширше (до 0,45 с у наступне слово); решта — лише біля самої межі
+                # слів (±50 мс), щоб не влізти в змикання всередині слова («a|ttack»)
+                c0 = int(max(0, e - (.1 if want.get("closure") else .05)) * SR / hop)
+                c1 = min(len(lev) - 9, int((nxt + (.45 if want.get("closure") else .05)) * SR / hop))
+                cand = [k for k in range(c0, c1) if lev[k] <= med - deep and lev[k + 2:k + 9].max() >= lev[k] + 12]
                 if cand:
                     k = min(cand, key=lambda k: abs(t_of(k) - nxt))
                     ops.append((t_of(k), "add", tgt)); stat[want["kind"] + "*"] = stat.get(want["kind"] + "*", 0) + 1
@@ -428,18 +440,44 @@ def main():
     mp, cover = map_tokens(T, W)
     if cover < 0.6:
         die(f"сценарій озвучки ({src.name}) збігся з розпізнаним лише на {cover:.0%} — озвучено інший текст?")
-    x = read_pcm(raw_wav)
-    dur0 = len(x) / SR
-    rng = np.random.default_rng(len(W) + int(dur0))
-    ops, stat, skipped = plan_ops(x, W, B, mp, prof, rng)
-    add = sum(d for _, o, d in ops if o == "add"); rem = sum(d for _, o, d in ops if o == "del")
-    # бюджет: паузи не виводять озвучку за межі формату
-    budget = dur0 * prof.get("max_added_pct", 100) / 100 + rem
+    x_raw = read_pcm(raw_wav)
+    W_raw = W
+    dur_raw = len(x_raw) / SR
     mx = prof.get("max_total_sec")                                          # межа каналу (WW2 — 45 хв)
     if prof.get("fit_format_max") and wf is not None and hasattr(wf, "config"):
         f = wf.config().get("formats", {}).get(st.get("format", ""), {})
         if isinstance(f, dict):
             mx = f["minutes"][1] * 60 if "minutes" in f else (f["seconds"][1] if "seconds" in f else mx)
+    pct = prof.get("max_added_pct", 100)
+
+    def stretch(t):                                     # спокійніший темп мови; висота голосу не змінюється
+        if abs(t - 1.0) <= 1e-3:
+            return x_raw, W_raw
+        r = subprocess.run([FFMPEG, "-hide_banner", "-loglevel", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-",
+                            "-af", f"atempo={t}", "-f", "f32le", "-"], input=x_raw.tobytes(), capture_output=True)
+        return (np.frombuffer(r.stdout, np.float32).copy(),
+                [[w[0], round(w[1] / t, 3), round(w[2] / t, 3), *w[3:]] for w in W_raw])
+
+    def plan(t):
+        x_, W_ = stretch(t)
+        ops_, stat_, sk_ = plan_ops(x_, W_, B, mp, prof, np.random.default_rng(len(W_) + int(dur_raw)))
+        return x_, W_, ops_, stat_, sk_
+
+    tempo = float(prof.get("tempo", 1.0))
+    x, W, ops, stat, skipped = plan(tempo)
+    if mx:
+        # межа тривалості: запас ділимо між сповільненням і паузами пропорційно бажаному (паузи не «з'їдаються» темпом)
+        t_add = len(x) / SR - dur_raw
+        p_add = min(sum(d for _, o, d in ops if o == "add") - sum(d for _, o, d in ops if o == "del"), len(x) / SR * pct / 100)
+        avail = max(0.0, mx - dur_raw)
+        if t_add + p_add > avail and tempo < 1.0:
+            f = avail / (t_add + p_add) if t_add + p_add > 0 else 1.0
+            tempo = round(1.0 / (1.0 + (1.0 / tempo - 1.0) * f), 4)
+            x, W, ops, stat, skipped = plan(tempo)
+    dur0 = len(x) / SR
+    add = sum(d for _, o, d in ops if o == "add"); rem = sum(d for _, o, d in ops if o == "del")
+    # бюджет: паузи не виводять озвучку за межі формату
+    budget = dur0 * pct / 100 + rem
     if mx:
         budget = min(budget, max(0.0, mx - dur0) + rem)
     scale = 1.0
@@ -468,14 +506,14 @@ def main():
             (v / stale).unlink()
     added = sum(s[1] for s in shifts)
     rep = {"version": VERSION, "profile": prof.get("name", ""), "text": src.name, "out_fp": fingerprint(wav),
-           "raw_fp": fingerprint(raw_wav), "duration_before": round(dur0, 2), "duration": round(len(y) / SR, 2),
-           "added_sec": round(added, 2), "added_pct": round(100 * added / dur0, 1), "scale": round(scale, 3),
+           "raw_fp": fingerprint(raw_wav), "duration_before": round(dur_raw, 2), "duration": round(len(y) / SR, 2),
+           "tempo": tempo, "added_sec": round(added, 2), "added_pct": round(100 * added / dur0, 1), "scale": round(scale, 3),
            "kinds": stat, "no_silence_skipped": skipped, "script_matched": round(cover, 3),
            "marks": {"found": mfound, "missing": mmiss}, "at": time.strftime("%Y-%m-%d %H:%M"),
            "ops": [[round(p, 6), round(d, 6)] for p, d in shifts]}           # де й скільки (с) — для перевірки й аудиту
     jsave(v / REPORT, rep)
     print(f"паузи за змістом ({prof.get('name', '')}): " + ", ".join(f"{k} {n}" for k, n in sorted(stat.items())))
-    print(f"  озвучка {dur0 / 60:.1f} → {len(y) / SR / 60:.1f} хв ({added:+.0f} с, {rep['added_pct']:+.1f}%)"
+    print(f"  озвучка {dur_raw / 60:.1f} → {len(y) / SR / 60:.1f} хв (темп ×{tempo:g}) ({added:+.0f} с, {rep['added_pct']:+.1f}%)"
           + (f"; паузи стиснуто до {scale:.0%}, щоб вміститись у {mx / 60:.0f} хв" if scale < 1 and mx else
              f"; стиснуто до {scale:.0%} (межа +{prof.get('max_added_pct')}%)" if scale < 1 else ""))
     print(f"  без тиші між словами (не чіпали): {skipped}; позначки режисера: {mfound} знайдено"

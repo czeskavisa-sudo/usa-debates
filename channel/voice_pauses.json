@@ -21,18 +21,50 @@
   "^\\d{3}\\s+(MOD|YES|NO):\\s*"
  ],
  "punct": {
-  "comma": 0.25,
-  "semi": 0.4,
-  "stop": 0.5,
-  "question": 0.8,
-  "exclaim": 0.5
+  "comma": 0.3,
+  "semi": 0.45,
+  "stop": 0.65,
+  "question": 0.95,
+  "exclaim": 0.65
  },
  "rules": [],
- "max_added_pct": 6,
+ "max_added_pct": 10,
  "by_format": {
   "short": {
-   "scale": 0.7,
-   "max_added_pct": 4
+   "scale": 0.8,
+   "max_added_pct": 8
   }
+ },
+ "tempo": 0.96,
+ "closure_all": true,
+ "breath": {
+  "min_run_words": 10,
+  "before": [
+   "and",
+   "but",
+   "which",
+   "that",
+   "who",
+   "whom",
+   "whose",
+   "when",
+   "while",
+   "where",
+   "because",
+   "as",
+   "until",
+   "after",
+   "before",
+   "though",
+   "although",
+   "so",
+   "if",
+   "since",
+   "with",
+   "without",
+   "into",
+   "or"
+  ],
+  "pause": 0.22
  }
 }
