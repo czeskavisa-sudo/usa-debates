@@ -36,7 +36,6 @@
   }
  },
  "tempo": 0.96,
- "closure_all": true,
  "breath": {
   "min_run_words": 10,
   "before": [
@@ -66,5 +65,6 @@
    "or"
   ],
   "pause": 0.22
- }
+ },
+ "min_pause_run": 0.08
 }

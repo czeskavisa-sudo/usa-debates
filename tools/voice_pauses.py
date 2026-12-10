@@ -5,7 +5,8 @@ ElevenLabs v3 сам паузами не керує (<break> не працює, 
   • розділові знаки й абзаци — зі сценарію озвучки (а не з розпізнавання: воно губить коми й пише цифри);
   • слова-тригери каналу (молитви: Amen, Jesus; доки: поворот «But…», речення з датою чи числом втрат);
   • позначки режисера озвучки — videos/<slug>/voice/pause_marks.json (біт перед жартом, тиша перед розв'язкою).
-Паузу вставляє ЛИШЕ в тишу між словами, у найтихішу точку, з краями 6 мс — слово не ріже ніколи. Кожна пауза трохи
+Паузу вставляє ЛИШЕ в справжню тишу ≥ 80 мс між двома словами, що однозначно збіглися зі сценарієм, і лише туди,
+де ±50 мс навколо — тиша; перед записом це ще раз перевіряє незалежний запобіжник. Де диктор злив слова — пропускає. Кожна пауза трохи
 «дихає» (±6 %). Природні довгі паузи лишаються, задовгі вкорочуються. Час слів (words.json) і реплік (turns.json)
 зсувається сам — шкала часу, сцени й караоке будуються вже на новому часі. Профіль каналу — channel/voice_pauses.json.
 
@@ -21,7 +22,7 @@ import difflib, hashlib, json, re, subprocess, sys, time
 from pathlib import Path
 import numpy as np
 
-VERSION = "2"
+VERSION = "3"
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
 try:
@@ -222,16 +223,18 @@ def map_tokens(T, W):
     b = [norm(w[0]) for w in W]
     sm = difflib.SequenceMatcher(None, a, b, autojunk=False)
     m = [None] * len(T)
+    exact = [False] * len(T)
     matched = 0
     for tag, i1, i2, j1, j2 in sm.get_opcodes():
         if tag == "equal":
             for k in range(i2 - i1):
                 m[i1 + k] = j1 + k
+                exact[i1 + k] = True
             matched += i2 - i1
         elif tag == "replace" and j2 > j1:
             for k in range(i1, i2):                     # «nineteen forty-two» ↔ «1942»: кінець токена → кінець блоку
                 m[k] = j1 + int(round((k - i1 + 1) * (j2 - j1) / (i2 - i1))) - 1
-    return m, matched / max(1, len(T))
+    return m, exact, matched / max(1, len(T))
 
 
 # ---------- звук
@@ -265,73 +268,80 @@ def levels(x):
     return lev, hop
 
 
-def plan_ops(x, W, B, mp, prof, rng):
+def plan_ops(x, W, B, mp, exact, prof, rng):
+    """Пауза ставиться ЛИШЕ туди, де (1) обидва сусідні слова однозначно збіглися зі сценарієм і стоять поруч,
+    (2) між ними є справжня тиша ≥ min_pause_run (80 мс; змикання всередині слова коротші й тут не проходять),
+    (3) точка вставки має ≥ 50 мс тиші з обох боків. Інакше межу пропускаємо — слово не розривається ніколи
+    (власник 10.12: «ставить паузи в середину слова» — прибрано «змикання», розширений пошук і пропорційні межі)."""
     lev, hop = levels(x)
+    fr = lambda t: int(t * SR / hop)
     t_of = lambda k: (k * hop + int(.01 * SR) / 2) / SR
     med = float(np.median(lev[lev > np.percentile(lev, 50)]))      # рівень мови
     thr = min(-38.0, med + prof.get("silence_rel_db", -26.0))
     jit = prof.get("jitter", 0.06)
     keep = prof.get("max_keep", 3.5)
+    min_run = prof.get("min_pause_run", 0.08)
+    side = int(.05 * SR / hop)                         # ≥ 50 мс тиші з обох боків точки вставки
     ops, stat, skipped = [], {}, 0
     for i, want in sorted(B.items()):
         wi = mp[i]
-        if wi is None or wi + 1 >= len(W):
-            skipped += 1; continue
+        if wi is None or wi + 1 >= len(W) or not (exact[i] and exact[i + 1]) or mp[i + 1] != wi + 1:
+            skipped += 1; continue                       # межа не підтверджена сценарієм — не ризикуємо
         e, nxt = W[wi][2], W[wi + 1][1]
         if nxt < e - 0.02:
             skipped += 1; continue
-        def longest(lo, hi):
-            k0, k1 = int(max(0, lo) * SR / hop), min(len(lev), int(hi * SR / hop))
-            q = lev[k0:k1] <= thr
-            best, cur = (0, 0), None
-            for k, v in enumerate(q):
-                if v and cur is None:
-                    cur = k
-                if (not v or k == len(q) - 1) and cur is not None:
-                    end = k + 1 if v else k
-                    if end - cur > best[1] - best[0]:
-                        best = (cur, end)
-                    cur = None
-            return k0, best, (best[1] - best[0]) * hop / SR
-        k0, best, run = longest(e - .06, nxt + .06)
-        if run < .025:
-            # розпізнавання часто ставить межі слів впритул (кінець одного = початок іншого), а тиша — «всередині» слова:
-            # шукаємо в хвості попереднього й на початку наступного слова, але лише справжню паузу ≥ 60 мс
-            # (змикання всередині слова — 30–80 мс — так не зачепимо)
-            s_cur, e_nx = W[wi][1], W[wi + 1][2]
-            lo, hi = e - min(.35, .6 * max(0, e - s_cur)), nxt + min(.25, .4 * max(0, e_nx - nxt))
-            k0w, bw, rw = longest(lo, hi)
-            if rw >= .06:
-                k0, best, run = k0w, bw, rw
-        tgt = want["pause"] * (1 + rng.uniform(-jit, jit))
-        if run < .025:
-            if want.get("closure") or prof.get("closure_all"):   # тиші нема — у змикання перед приголосною наступного слова
-                deep = 17 if want.get("closure") else prof.get("closure_db", 20)
-                # позначка режисера / «перед Jesus» — ширше (до 0,45 с у наступне слово); решта — лише біля самої межі
-                # слів (±50 мс), щоб не влізти в змикання всередині слова («a|ttack»)
-                c0 = int(max(0, e - (.1 if want.get("closure") else .05)) * SR / hop)
-                c1 = min(len(lev) - 9, int((nxt + (.45 if want.get("closure") else .05)) * SR / hop))
-                cand = [k for k in range(c0, c1) if lev[k] <= med - deep and lev[k + 2:k + 9].max() >= lev[k] + 12]
-                if cand:
-                    k = min(cand, key=lambda k: abs(t_of(k) - nxt))
-                    ops.append((t_of(k), "add", tgt)); stat[want["kind"] + "*"] = stat.get(want["kind"] + "*", 0) + 1
-                    continue
-            skipped += 1; continue
+        k0, k1 = fr(max(0, e - .06)), min(len(lev), fr(nxt + .06))
+        q = lev[k0:k1] <= thr
+        best, cur = (0, 0), None
+        for k, v in enumerate(q):
+            if v and cur is None:
+                cur = k
+            if (not v or k == len(q) - 1) and cur is not None:
+                end = k + 1 if v else k
+                if end - cur > best[1] - best[0]:
+                    best = (cur, end)
+                cur = None
+        run = (best[1] - best[0]) * hop / SR
+        if run < min_run:
+            skipped += 1; continue                       # справжньої паузи нема (диктор злив слова) — не чіпаємо
         b0, b1 = k0 + best[0], k0 + best[1]
-        m = int(.012 * SR / hop)                       # точку ставимо щонайменше за 12 мс від країв тиші — згасання 6 мс
-        if b1 - b0 > 2 * m + 1:                        # не зачепить ні хвіст слова, ні початок наступного
-            b0, b1 = b0 + m, b1 - m
-        pos = t_of(b0 + int(np.argmin(lev[b0:b1])))
+        if b1 - b0 > 2 * side + 1:
+            k = b0 + side + int(np.argmin(lev[b0 + side:b1 - side]))
+        else:
+            k = (b0 + b1) // 2
+        if lev[max(0, k - side):k + side + 1].max() > thr:  # запобіжник: навколо точки — лише тиша
+            skipped += 1; continue
+        pos = t_of(k)
+        tgt = want["pause"] * (1 + rng.uniform(-jit, jit))
         have = run + 0.01
         if have < tgt:
             ops.append((pos, "add", tgt - have))
         elif have > keep:
-            a_, b_ = t_of(k0 + best[0]) + .15, t_of(k0 + best[1]) - .15
+            a_, b_ = t_of(b0) + .15, t_of(b1) - .15
             cut = min(have - keep, b_ - a_)
             if cut > .02:
                 ops.append(((a_ + b_) / 2 - cut / 2, "del", cut))
         stat[want["kind"]] = stat.get(want["kind"], 0) + 1
     return ops, stat, skipped
+
+
+def audit(x, ops, prof):
+    """Незалежна перевірка перед записом: у ±40 мс навколо кожної вставки — тиша. Хоч одна вставка біля мови → відмова."""
+    lev, hop = levels(x)
+    med = float(np.median(lev[lev > np.percentile(lev, 50)]))
+    thr = min(-38.0, med + prof.get("silence_rel_db", -26.0)) + 3
+    side = int(.04 * SR / hop)
+    win = int(.01 * SR)
+    bad = []
+    for p, o, d in ops:
+        k = round((p * SR - win / 2) / hop)            # той самий кадр, що й у плані (центр вікна 10 мс)
+        if o == "add":
+            seg = lev[max(0, k - side):k + side + 1]
+        else:                                          # вкорочення довгої паузи — увесь вирізаний шматок має бути тишею
+            seg = lev[max(0, k - 8):k + int(d * SR / hop) + 9]
+        if seg.max() > thr:
+            bad.append(round(p, 2))
+    return bad
 
 
 def render(x, ops):
@@ -437,7 +447,7 @@ def main():
             b["pause"] *= fmt["scale"]
     marks = jload(v / "pause_marks.json", default={}) or {}
     mfound, mmiss = apply_marks(T, B, marks.get("marks", []) if isinstance(marks, dict) else marks)
-    mp, cover = map_tokens(T, W)
+    mp, exact, cover = map_tokens(T, W)
     if cover < 0.6:
         die(f"сценарій озвучки ({src.name}) збігся з розпізнаним лише на {cover:.0%} — озвучено інший текст?")
     x_raw = read_pcm(raw_wav)
@@ -460,7 +470,7 @@ def main():
 
     def plan(t):
         x_, W_ = stretch(t)
-        ops_, stat_, sk_ = plan_ops(x_, W_, B, mp, prof, np.random.default_rng(len(W_) + int(dur_raw)))
+        ops_, stat_, sk_ = plan_ops(x_, W_, B, mp, exact, prof, np.random.default_rng(len(W_) + int(dur_raw)))
         return x_, W_, ops_, stat_, sk_
 
     tempo = float(prof.get("tempo", 1.0))
@@ -484,6 +494,9 @@ def main():
     if add > budget:
         scale = budget / add if add else 1.0
         ops = [(p, o, d * scale if o == "add" else d) for p, o, d in ops]
+    bad = audit(x, ops, prof)
+    if bad:
+        die(f"запобіжник: {len(bad)} вставок біля мови ({bad[:5]}…) — нічого не записано, повідом розробнику")
     y, shifts = render(x, ops)
     sf = shift_fn(shifts)
     write_pcm(wav, y)
