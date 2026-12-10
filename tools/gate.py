@@ -498,6 +498,8 @@ def gate_package(vdir):
                     continue
                 if len(e["title"]) > 70:
                     p.append(f"localized.json [{l}]: заголовок довший за 70 символів")
+    from text_guard import problems as _tg, report_lines as _tl   # без ШІ/голосу/«our team» (власник 10.12.2026)
+    p += _tl(_tg([pkg]), vdir)
     report("package", p)
 
 
